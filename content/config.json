@@ -1,0 +1,24 @@
+{
+  "academyName": "Академия Вересковых Башен",
+  "tagline": "Твоя магия начинается с письма",
+  "seasonName": "Первый звон",
+  "seasonTagline": "Четыре дома. Семь ветров. Один пропущенный звон.",
+  "timezone": "Europe/Moscow",
+  "dailyPoints": [2, 3, 5],
+  "weeklyPointsPerQuestion": 2,
+  "weeklyRequiredPractices": 3,
+  "studySlotHours": 8,
+  "studyPoints": { "spells": 2, "potion": 3, "herbology": 2 },
+  "weeklyChestId": "forged",
+  "welcomeChestId": "travel",
+  "dustChestId": "travel",
+  "dustChestPrice": 60,
+  "chapterRewardDust": 15,
+  "leaderboardSize": 5,
+  "streakRewards": [
+    { "day": 3, "chestId": "travel" },
+    { "day": 7, "chestId": "forged" },
+    { "day": 14, "chestId": "stellar" },
+    { "day": 28, "chestId": "stellar" }
+  ]
+}

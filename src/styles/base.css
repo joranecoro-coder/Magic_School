@@ -1,0 +1,717 @@
+/* ===== Базовые токены, сброс и общие компоненты ===== */
+
+:root {
+  --bg: #070b1c;
+  --bg-2: #0c1433;
+  --bg-3: #151f4a;
+  --ink: #f4eee2;
+  --ink-soft: #d6d2c8;
+  --muted: #9aa5c6;
+  --faint: #6f7a9d;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.17);
+  --card: rgba(255, 255, 255, 0.045);
+  --card-2: rgba(255, 255, 255, 0.075);
+  --gold: #e8b86a;
+  --gold-2: #f6d9a4;
+  --gold-deep: #b8843c;
+  --parchment: #f4e8d0;
+  --parchment-ink: #3b2b1d;
+  --parchment-muted: #7a6348;
+  --ok: #7ad6a4;
+  --danger: #ff8a8a;
+  --accent: var(--gold);
+  --radius-lg: 26px;
+  --radius: 20px;
+  --radius-sm: 13px;
+  --font-display: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    radial-gradient(1100px 700px at 50% -12%, #1c2a66 0%, transparent 62%),
+    radial-gradient(800px 600px at 108% 108%, rgba(232, 184, 106, 0.12) 0%, transparent 58%),
+    radial-gradient(700px 520px at -10% 60%, rgba(79, 143, 232, 0.12) 0%, transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+}
+
+svg {
+  flex: none;
+}
+
+::selection {
+  background: rgba(232, 184, 106, 0.35);
+}
+
+/* ===== Типографика ===== */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(31px, 8.4vw, 42px);
+  line-height: 1.04;
+  letter-spacing: -0.005em;
+  color: #fff8ea;
+  text-wrap: balance;
+}
+
+.display--center {
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  line-height: 1.4;
+}
+
+.lead {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.lead--center {
+  text-align: center;
+}
+
+.card-text {
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.card-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.card-note svg {
+  margin-top: 2px;
+}
+
+.card-note > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.link-btn {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ===== Кнопки ===== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, filter 0.2s ease, background 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  color: #2a1a0a;
+  background: linear-gradient(180deg, #fae3b8 0%, #e8b86a 55%, #d29a4a 100%);
+  box-shadow: 0 10px 26px -12px rgba(232, 184, 106, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.btn--secondary {
+  color: var(--ink);
+  background: var(--card-2);
+  border-color: var(--line-strong);
+}
+
+.btn--ghost {
+  color: var(--muted);
+  background: transparent;
+}
+
+.btn--accent {
+  color: #16101f;
+  background: linear-gradient(180deg, var(--house-soft, #f6d9a4) 0%, var(--house, #e8b86a) 100%);
+}
+
+.btn--sm {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
+.btn--lg {
+  min-height: 56px;
+  border-radius: 18px;
+  font-size: 16px;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+/* ===== Карточки ===== */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.062), rgba(255, 255, 255, 0.028));
+  box-shadow: 0 22px 44px -34px rgba(0, 0, 0, 0.95);
+}
+
+.card--clickable {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ===== Чипы, пилюли, редкость ===== */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.chip--topic {
+  color: var(--gold-2);
+  background: rgba(232, 184, 106, 0.12);
+  border-color: rgba(232, 184, 106, 0.28);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.pill--gold {
+  color: #f9dca8;
+  background: rgba(232, 184, 106, 0.14);
+  border-color: rgba(232, 184, 106, 0.36);
+}
+
+.pill--accent {
+  color: #fff3dd;
+  background: color-mix(in srgb, var(--house, #e8b86a) 22%, transparent);
+  border-color: color-mix(in srgb, var(--house, #e8b86a) 48%, transparent);
+}
+
+.pill--flame {
+  color: #ffd9b8;
+  background: rgba(255, 138, 92, 0.16);
+  border-color: rgba(255, 138, 92, 0.38);
+}
+
+.rarity-chip {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.rarity-chip--common { color: #c6cde2; background: rgba(150, 160, 190, 0.15); border-color: rgba(150, 160, 190, 0.32); }
+.rarity-chip--rare { color: #9fc7ff; background: rgba(79, 143, 232, 0.17); border-color: rgba(79, 143, 232, 0.42); }
+.rarity-chip--epic { color: #d8b8ff; background: rgba(176, 108, 240, 0.17); border-color: rgba(176, 108, 240, 0.42); }
+.rarity-chip--legendary { color: #ffd68c; background: rgba(232, 180, 90, 0.17); border-color: rgba(232, 180, 90, 0.44); }
+.rarity-chip--mythic { color: #ffb29c; background: rgba(255, 122, 89, 0.19); border-color: rgba(255, 122, 89, 0.48); }
+
+/* ===== Плитки предметов ===== */
+
+.item-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  color: #fff;
+}
+
+.item-tile .item-glyph {
+  width: 62%;
+  height: 62%;
+  display: block;
+}
+
+.item-tile__wand {
+  display: block;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.wand-art--asset {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.38));
+}
+
+.item-tile--sm { width: 44px; height: 44px; border-radius: 13px; }
+.item-tile--md { width: 62px; height: 62px; }
+.item-tile--lg { width: 84px; height: 84px; border-radius: 20px; }
+.item-tile--xl { width: 116px; height: 116px; border-radius: 30px; border-width: 1.5px; }
+
+.item-tile--common { --tile-deep: #161b30; color: #e7eaf3; background: linear-gradient(150deg, #5d6682, #262c47); }
+.item-tile--rare { --tile-deep: #0e1c42; color: #dbe9ff; background: linear-gradient(150deg, #3f7bd8, #172a5e); box-shadow: 0 0 24px -10px rgba(79, 143, 232, 0.8); }
+.item-tile--epic { --tile-deep: #2a1252; color: #f1e2ff; background: linear-gradient(150deg, #a55cf0, #3c1c6e); box-shadow: 0 0 26px -10px rgba(165, 92, 240, 0.75); }
+.item-tile--legendary { --tile-deep: #5a320c; color: #fff3d6; background: linear-gradient(150deg, #f0b95a, #7a4512); box-shadow: 0 0 28px -10px rgba(240, 185, 90, 0.85); }
+.item-tile--mythic { --tile-deep: #5c1220; color: #fff0e0; background: linear-gradient(150deg, #ff8a5c, #a3202e 62%, #4a0f24); box-shadow: 0 0 32px -8px rgba(255, 138, 92, 0.9); }
+
+/* ===== Прогресс и точки ===== */
+
+.progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.085);
+  overflow: hidden;
+}
+
+.progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--progress, #e8b86a), color-mix(in srgb, var(--progress, #e8b86a) 55%, #ffffff));
+  transition: width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dots__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dots__dot.is-done {
+  background: var(--dots, #e8b86a);
+  border-color: transparent;
+  box-shadow: 0 0 10px -1px var(--dots, #e8b86a);
+}
+
+/* ===== Загрузка и состояния ===== */
+
+.screen-center {
+  display: grid;
+  place-items: center;
+  min-height: 62dvh;
+  padding: 24px;
+}
+
+.spinner-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+}
+
+.spinner-wrap__label {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(232, 184, 106, 0.2);
+  border-top-color: var(--gold);
+  animation: spin 0.9s linear infinite;
+}
+
+.state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 28px 20px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025));
+}
+
+.state-card--soft {
+  border-style: dashed;
+}
+
+.state-card__icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  color: var(--gold);
+  background: rgba(232, 184, 106, 0.12);
+  border: 1px solid rgba(232, 184, 106, 0.28);
+}
+
+.state-card__icon--error {
+  color: var(--danger);
+  background: rgba(255, 138, 138, 0.12);
+  border-color: rgba(255, 138, 138, 0.3);
+}
+
+.state-card h3 {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 600;
+  color: #fff8ea;
+}
+
+.state-card p {
+  max-width: 34ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.state-card .btn {
+  margin-top: 6px;
+}
+
+.error-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60dvh;
+  padding: 12px 0;
+}
+
+.error-screen .state-card {
+  width: 100%;
+}
+
+.error-screen__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* ===== Поля ввода ===== */
+
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.input::placeholder {
+  color: var(--faint);
+}
+
+.input:focus {
+  border-color: var(--gold);
+}
+
+/* ===== Модальное окно / нижний лист ===== */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(4, 7, 18, 0.82);
+  animation: fadeIn 0.22s ease;
+}
+
+.modal__sheet {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 28px 20px calc(24px + var(--safe-bottom));
+  border: 1px solid var(--line-strong);
+  border-bottom: none;
+  border-radius: 28px 28px 0 0;
+  background: linear-gradient(180deg, #1a2557 0%, #0c1230 100%);
+  box-shadow: 0 -24px 70px -24px rgba(0, 0, 0, 0.85);
+  animation: sheetUp 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.modal__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@media (min-width: 560px) {
+  .modal {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .modal__sheet {
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 28px;
+    padding-bottom: 26px;
+  }
+}
+
+/* ===== Всплывающие уведомления ===== */
+
+.toasts {
+  position: fixed;
+  /* Над нижними вкладками: уведомление не должно перекрывать кнопку «Назад» в шапке. */
+  bottom: calc(84px + var(--safe-bottom));
+  left: 50%;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(92vw, 440px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: rgba(15, 21, 50, 0.95);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.85);
+  animation: toastIn 0.26s ease;
+  /* Уведомление — только подсказка: клики и тапы проходят сквозь него. */
+  pointer-events: none;
+}
+
+.toast--success { border-color: rgba(122, 214, 164, 0.45); }
+.toast--success svg { color: var(--ok); }
+.toast--error { border-color: rgba(255, 138, 138, 0.5); }
+.toast--error svg { color: var(--danger); }
+.toast--info svg { color: var(--gold); }
+
+/* ===== Анимации ===== */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(36px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-9px) rotate(2deg); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.82) translateY(14px); }
+  60% { opacity: 1; transform: scale(1.04) translateY(-3px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes crestIn {
+  0% { opacity: 0; transform: scale(0.6) rotate(-8deg); filter: blur(6px); }
+  60% { opacity: 1; transform: scale(1.06) rotate(2deg); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 184, 106, 0.35); }
+  50% { box-shadow: 0 0 0 12px rgba(232, 184, 106, 0); }
+}
+
+@keyframes drift {
+  from { transform: translateX(-4%); }
+  to { transform: translateX(4%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

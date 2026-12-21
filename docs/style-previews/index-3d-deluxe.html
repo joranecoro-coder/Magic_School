@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Академия Вересковых Башен — Deluxe 3D: живая ткань</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #05070f;
+    color: #f4eee2;
+    font-family: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+    padding: 28px 24px 48px;
+  }
+  a { color: #ffd88a; }
+  .page { max-width: 1240px; margin: 0 auto; }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
+  .top h1 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 40px; line-height: 1.04; color: #fff8ea; }
+  .top h1 span { color: #ffcf7a; }
+  .top p { margin: 9px 0 0; max-width: 850px; font-size: 13.5px; line-height: 1.55; color: #a9b2cf; }
+  .navlinks { display: flex; gap: 8px; flex-wrap: wrap; }
+  .navlinks a { padding: 8px 12px; border: 1px solid rgba(255,210,130,.3); border-radius: 999px; background: rgba(255,210,130,.08); font-size: 12px; font-weight: 700; text-decoration: none; color: #ffe3ab; }
+
+  .board {
+    position: relative;
+    padding: 22px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 199, 128, 0.36);
+    background:
+      radial-gradient(90% 50% at 50% 0%, rgba(52, 62, 160, .55), transparent 70%),
+      linear-gradient(180deg, #0d1233, #060917 82%);
+    box-shadow: 0 34px 70px -38px #000, inset 0 1px 0 rgba(255,255,255,.1);
+    overflow: hidden;
+  }
+  .board__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+  .board__num { font-size: 11px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; color: #ffd27a; }
+  .board__title { margin: 4px 0 4px; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; line-height: 1.04; color: #fff8ea; }
+  .board__sub { font-size: 13px; font-weight: 600; line-height: 1.4; color: #b3bcd8; }
+  .board__badge { flex: none; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(255,210,122,.55); background: rgba(255,210,122,.14); color: #fff0cf; font-size: 11px; font-weight: 800; white-space: nowrap; }
+
+  .stage3d {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 960 / 764;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #040713;
+    border: 1px solid rgba(255, 205, 130, 0.45);
+    box-shadow: 0 26px 50px -28px #000, inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .stage3d [data-deluxe] { position: absolute; inset: 0; }
+  .stage3d__caption {
+    position: absolute; top: 14px; left: 14px; z-index: 3;
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 7px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 14px;
+    background: rgba(6,9,26,.62); backdrop-filter: blur(6px);
+  }
+  .stage3d__caption strong { font-family: Georgia, 'Times New Roman', serif; font-size: 21px; line-height: 1; color: #fff8ea; }
+  .stage3d__caption span { font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #f4c15d; }
+  .stage3d__live {
+    position: absolute; top: 14px; right: 14px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px;
+    background: rgba(6,9,26,.66); color: #fff3dc; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    backdrop-filter: blur(6px);
+  }
+  .stage3d__live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #7dffb2; box-shadow: 0 0 8px #7dffb2; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .controls button {
+    appearance: none; cursor: pointer;
+    padding: 9px 15px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.06);
+    color: #e8ecfa; font: 700 12.5px 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+    transition: background .18s, border-color .18s, transform .18s;
+  }
+  .controls button:hover { background: rgba(255,255,255,.12); border-color: rgba(255,215,140,.5); transform: translateY(-1px); }
+  .controls button.is-active { background: linear-gradient(180deg, #ffdf9c, #e7ae52); color: #24180a; border-color: #ffe6b2; }
+  .controls button.cast { border-color: rgba(130, 220, 255, .5); background: rgba(80, 180, 255, .14); color: #d9f3ff; }
+  .controls button.cast:hover { background: rgba(80, 180, 255, .26); }
+  .controls button.crest { border-color: rgba(255, 210, 122, .32); background: rgba(255, 210, 122, .07); color: #ffe3ab; }
+  .controls button.crest:hover { background: rgba(255, 210, 122, .16); border-color: rgba(255, 215, 140, .6); }
+  .controls button.crest.is-active { background: linear-gradient(180deg, #ffdf9c, #e7ae52); color: #24180a; border-color: #ffe6b2; }
+
+  .lower { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 20px; }
+  @media (max-width: 760px) { .lower { grid-template-columns: 1fr; } .top h1 { font-size: 31px; } }
+  .story-preview {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    width: 100%; align-self: start; justify-self: start;
+    aspect-ratio: 9 / 16; padding: 12px 10px 14px; border-radius: 22px; overflow: hidden; text-align: center;
+    border: 2px solid #ffe1a0;
+    background:
+      radial-gradient(70% 45% at 50% 30%, rgba(255, 150, 90, .5), transparent 70%),
+      radial-gradient(85% 60% at 15% 82%, rgba(90, 160, 255, .55), transparent 70%),
+      linear-gradient(180deg, #2b2f8a, #0b0e30 76%);
+    box-shadow: inset 0 0 0 3px #10173f, inset 0 0 28px rgba(0,0,0,.5), 0 16px 26px -18px #000;
+  }
+  .story-preview__size { position: absolute; top: 9px; left: 9px; z-index: 3; padding: 3px 7px; border-radius: 7px; background: rgba(5,8,22,.7); font-size: 8px; font-weight: 800; letter-spacing: .06em; color: #ffe2a8; }
+  .story-preview__crest { position: absolute; top: 4px; left: 50%; width: 112px; margin-left: -56px; z-index: 1; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+  .story-preview__crest svg { width: 100%; height: auto; display: block; }
+  .story-preview__spark { position: absolute; inset: 0; z-index: 0; background: radial-gradient(2px 2px at 20% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 78% 22%, #ffe6ad, transparent), radial-gradient(1.5px 1.5px at 65% 62%, #fff, transparent), radial-gradient(2px 2px at 28% 72%, #cfe2ff, transparent), radial-gradient(1px 1px at 82% 78%, #fff, transparent); opacity: .8; }
+  .story-preview__title { position: relative; z-index: 2; font-family: Georgia, 'Times New Roman', serif; font-size: 14px; font-weight: 700; line-height: 1.12; color: #fff8ea; text-shadow: 0 2px 8px #000; }
+  .story-preview__sub { position: relative; z-index: 2; margin-top: 3px; font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #ffe2a8; }
+
+  .info { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+  .info h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; line-height: 1.12; color: #fff8ea; }
+  .info p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #b7bfda; }
+  .feat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 620px) { .feat { grid-template-columns: 1fr; } }
+  .feat div { padding: 11px 13px; border: 1px solid rgba(255,255,255,.1); border-radius: 15px; background: rgba(255,255,255,.035); }
+  .feat strong { display: block; margin-bottom: 3px; font-size: 12.5px; color: #ffe2a8; }
+  .feat span { font-size: 12px; line-height: 1.45; color: #b7bfda; }
+
+  .section-title { margin: 34px 0 14px; font-family: Georgia, 'Times New Roman', serif; font-size: 28px; line-height: 1.1; color: #fff8ea; }
+  .section-sub { margin: -6px 0 16px; font-size: 13px; line-height: 1.5; color: #a9b2cf; }
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .gallery--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; }
+  .gallery--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 4px; }
+  @media (max-width: 1000px) { .gallery--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 800px) { .gallery, .gallery--3 { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .gallery--4 { grid-template-columns: 1fr; } }
+  .gallery figure { margin: 0; display: flex; flex-direction: column; gap: 9px; }
+  .gallery img { width: 100%; height: auto; display: block; border-radius: 20px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 22px 40px -24px #000; background: #070b1c; }
+  .gallery figcaption { font-size: 12.5px; line-height: 1.5; color: #b7bfda; }
+  .gallery figcaption strong { color: #ffe2a8; }
+  .gallery .wide { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="top">
+      <div>
+        <h1>Deluxe 3D: <span>живая ткань</span>, человечный герой и расписные гербы</h1>
+        <p>Обновлённый Deluxe-вариант. Персонаж стал человечнее: голова меньше (≈6,2 головы в росте), шире плечи, естественнее пропорции и посадка глаз, спокойнее взгляд, тоньше брови и аккуратнее нос и губы. Одежда по-прежнему живая — мантия, полы камзола и шарф симулируются как ткань. А гербы домов теперь — не плоские значки, а расписные медальоны: у каждого свой пейзаж (огненный закат, золотая осень, звёздная ночь, изумрудный туман), золотой рельефный обод с самоцветами, лента с именем дома, бегущий блик по эмали и парящие искры.</p>
+      </div>
+      <div class="navlinks">
+        <a href="index-3d.html">← Варианты A / B</a>
+        <a href="heraldry.html">Гербы и зал →</a>
+        <a href="index.html">2D-стили</a>
+      </div>
+    </div>
+
+    <section class="board" id="style-3d-deluxe">
+      <div class="board__head">
+        <div>
+          <div class="board__num">3D-вариант C · Deluxe</div>
+          <h2 class="board__title">Кинематографичное 3D с живой тканью</h2>
+          <div class="board__sub">Симуляция ткани · человечные пропорции · расписные медальоны-гербы · заклинание · готический зал</div>
+        </div>
+        <div class="board__badge">Максимум детализации</div>
+      </div>
+
+      <div class="stage3d">
+        <div data-deluxe></div>
+        <div class="stage3d__caption"><strong>Алдер</strong><span>Дом Арденор</span></div>
+        <div class="stage3d__live">LIVE 3D</div>
+      </div>
+
+      <div class="controls" id="deluxe-controls">
+        <button type="button" data-view="wide" class="is-active">Общий план</button>
+        <button type="button" data-view="bust">Крупный план</button>
+        <button type="button" data-view="wand">Палочка</button>
+        <button type="button" data-view="cloth">Ткань в движении</button>
+        <button type="button" class="cast" id="deluxe-cast">✦ Заклинание</button>
+        <button type="button" data-view="crest-vspolokh" class="crest">Герб · Арденор</button>
+        <button type="button" data-view="crest-korney" class="crest">Герб · Терранор</button>
+        <button type="button" data-view="crest-zerkala" class="crest">Герб · Астровин</button>
+        <button type="button" data-view="crest-tumana" class="crest">Герб · Морвейн</button>
+      </div>
+
+      <div class="lower">
+        <div class="story-preview">
+          <span class="story-preview__size">1080×1920</span>
+          <div class="story-preview__crest" data-crest="vspolokh"></div>
+          <div class="story-preview__spark"></div>
+          <div class="story-preview__title">Палочка выбрала меня</div>
+          <div class="story-preview__sub">Арденор · Рябиновый страж</div>
+        </div>
+        <div class="info">
+          <h3>Что именно стало «живым» и детальным</h3>
+          <p>Кнопками под сценой можно приблизить героя, палочку, тканью в движении и каждый из четырёх гербов, а также запустить заклинание. Ниже — крупные планы персонажа, палочки, фаз ткани и всех расписных гербов.</p>
+          <div class="feat">
+            <div><strong>Человечнее персонаж</strong><span>Голова меньше, плечи шире, лицо с мягкой линией челюсти, глаза естественного размера и посажены глубже, спокойные брови, аккуратный нос и губы, румянец; волосы без «шлема», с пробором и прядями.</span></div>
+            <div><strong>Ткань (Verlet-симуляция)</strong><span>Мантия на плечах, две полы камзола и два конца шарфа: гравитация, порывы ветра, турбулентность, коллизии с телом и пьедесталом.</span></div>
+            <div><strong>Расписные гербы</strong><span>Четыре миниатюрных пейзажа: огненный закат с замком, золотая осень, звёздная ночь со шпилями, изумрудный туман с водопадом. Поверх — герб, золотой обод с 8 самоцветами, лента с именем дома, бегущий блик и искры.</span></div>
+            <div><strong>Костюм</strong><span>Тканые текстуры с плетением, вышитая золотая кайма, жилет с дамасским узором, латунные пуговицы, наручи, сапоги с ремнями и пряжками; полы камзола чуть короче — видны сапоги.</span></div>
+            <div><strong>Палочка</strong><span>Резной ствол, витой побег, филигрань, гарда с лапами, гранёный кристалл, орбитальные кольца и осколки, искры и тёплый свет; при заклинании — вспышка и разлёт частиц.</span></div>
+            <div><strong>Сцена и анимация</strong><span>Витраж с розой и ланцетами, колонны, плавающие свечи, звёзды, угольки, вращающийся магический круг, рунический пьедестал; дыхание, моргание, взгляд на палочку, подъём руки, импульс ткани, парение гербов и свечей.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Расписные гербы домов</h2>
+    <div class="section-sub">Каждый медальон — маленькая картина: пейзаж в цветах дома, герб на эмали, золотой обод с самоцветами и лента с именем. В живой сцене по эмали бежит блик, вокруг парят искры, а сам медальон покачивается.</div>
+    <div class="gallery gallery--4">
+      <figure>
+        <img src="deluxe-crest-vspolokh.png" alt="Герб дома Арденор — огненный закат" />
+        <figcaption><strong>Арденор.</strong> Огненный закат, скалы и замок на утёсе; алый с золотом.</figcaption>
+      </figure>
+      <figure>
+        <img src="deluxe-crest-korney.png" alt="Герб дома Терранор — золотая осень" />
+        <figcaption><strong>Терранор.</strong> Золотая осень, холмы и янтарные рощи; тёплый янтарь.</figcaption>
+      </figure>
+      <figure>
+        <img src="deluxe-crest-zerkala.png" alt="Герб дома Астровин — звёздная ночь" />
+        <figcaption><strong>Астровин.</strong> Звёздная ночь, серп луны, шпили и ветряные ленты; синий с бронзой.</figcaption>
+      </figure>
+      <figure>
+        <img src="deluxe-crest-tumana.png" alt="Герб дома Морвейн — изумрудный туман" />
+        <figcaption><strong>Морвейн.</strong> Изумрудный туман, лунная вода, водопад и тростник; зелёный с серебром.</figcaption>
+      </figure>
+    </div>
+
+    <h2 class="section-title">Крупные планы из сцены</h2>
+    <div class="section-sub">Кадры сделаны прямо из работающей 3D-сцены (без ретуши) в разных ракурсах и фазах движения ткани.</div>
+    <div class="gallery">
+      <figure>
+        <img src="deluxe-closeup-character.png" alt="Deluxe: крупный план персонажа" />
+        <figcaption><strong>Персонаж и костюм.</strong> Лицо, волосы, жилет с дамасским узором, вышитая кайма мантии, шарф и застёжка-цепь.</figcaption>
+      </figure>
+      <figure>
+        <img src="deluxe-closeup-wand.png" alt="Deluxe: крупный план палочки" />
+        <figcaption><strong>Палочка и рука.</strong> Резной ствол с побегом и филигранью, гарда с лапами, кристалл в кольцах, пальцы, обхватывающие рукоять.</figcaption>
+      </figure>
+    </div>
+
+    <div class="gallery gallery--3">
+      <figure>
+        <img src="deluxe-cloth-1.png" alt="Deluxe: ткань в покое" />
+        <figcaption><strong>1 · Покой.</strong> Ткань висит под собственным весом, повторяя формы тела: мантия лежит на плечах, полы камзола расходятся спереди, шарф спокойно драпируется на груди.</figcaption>
+      </figure>
+      <figure>
+        <img src="deluxe-cloth-2.png" alt="Deluxe: ткань на порыве ветра и заклинании" />
+        <figcaption><strong>2 · Порыв ветра и заклинание.</strong> Герой поднимает палочку; импульс раздувает мантию, отбрасывает полы камзола в сторону и вскидывает концы шарфа.</figcaption>
+      </figure>
+      <figure>
+        <img src="deluxe-cloth-3.png" alt="Deluxe: ткань после импульса" />
+        <figcaption><strong>3 · Инерция и затухание.</strong> После импульса ткань не «выключается», а продолжает колыхаться, постепенно успокаиваясь, — как настоящее сукно.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <script src="preview3d.data.js"></script>
+  <script>
+    (function () {
+      var data = window.__PREVIEW3D__;
+      if (!data) return;
+      document.querySelectorAll('[data-crest]').forEach(function (el) {
+        var slug = el.getAttribute('data-crest');
+        if (data.crests && data.crests[slug]) el.innerHTML = data.crests[slug];
+      });
+      var controls = document.getElementById('deluxe-controls');
+      if (controls) {
+        controls.addEventListener('click', function (ev) {
+          var btn = ev.target.closest('button');
+          if (!btn) return;
+          if (btn.id === 'deluxe-cast') {
+            if (window.__deluxeCast) window.__deluxeCast();
+            return;
+          }
+          var view = btn.getAttribute('data-view');
+          if (window.__deluxeSetView) window.__deluxeSetView(view);
+          controls.querySelectorAll('button[data-view]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        });
+      }
+    })();
+  </script>
+  <script src="preview3d-deluxe.bundle.js"></script>
+</body>
+</html>

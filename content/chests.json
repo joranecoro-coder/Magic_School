@@ -1,0 +1,77 @@
+[
+  {
+    "id": "travel",
+    "name": "Дорожный сундук",
+    "subtitle": "Первый шаг в коллекцию",
+    "description": "Сундук с вещами, которые пригодятся любому ученику: тёплый плащ, надёжная метла и немного волшебства.",
+    "accent": "#8FD3C0",
+    "sources": ["Приветственный подарок", "Серия из 3 дней"],
+    "entries": [
+      { "itemId": "mantle-travel", "weight": 160 },
+      { "itemId": "wand-birch", "weight": 160 },
+      { "itemId": "broom-herald", "weight": 160 },
+      { "itemId": "pet-paper-crane", "weight": 160 },
+      { "itemId": "frame-ink", "weight": 160 },
+      { "itemId": "mantle-midnight", "weight": 55 },
+      { "itemId": "wand-emerald", "weight": 55 },
+      { "itemId": "broom-azure", "weight": 55 },
+      { "itemId": "pet-glass-swallow", "weight": 55 },
+      { "itemId": "frame-frost", "weight": 55 },
+      { "itemId": "mantle-sunset", "weight": 18 },
+      { "itemId": "wand-sunfeather", "weight": 18 },
+      { "itemId": "broom-ember", "weight": 18 },
+      { "itemId": "pet-fire-salamander", "weight": 18 }
+    ],
+    "pity": null
+  },
+  {
+    "id": "forged",
+    "name": "Кованый сундук",
+    "subtitle": "Награда за упорство",
+    "description": "Плотный сундук с серебряной окантовкой. Внутри — редкие и эпические находки, а иногда и нечто большее.",
+    "accent": "#E8B45A",
+    "sources": ["Серия из 7 дней", "Большой практикум"],
+    "entries": [
+      { "itemId": "mantle-midnight", "weight": 100 },
+      { "itemId": "wand-emerald", "weight": 100 },
+      { "itemId": "broom-azure", "weight": 100 },
+      { "itemId": "pet-glass-swallow", "weight": 100 },
+      { "itemId": "frame-frost", "weight": 100 },
+      { "itemId": "mantle-sunset", "weight": 100 },
+      { "itemId": "wand-sunfeather", "weight": 100 },
+      { "itemId": "broom-ember", "weight": 100 },
+      { "itemId": "pet-fire-salamander", "weight": 100 },
+      { "itemId": "mantle-aurora", "weight": 80 },
+      { "itemId": "wand-dawn", "weight": 80 },
+      { "itemId": "broom-moon", "weight": 80 },
+      { "itemId": "pet-lunar-crane", "weight": 80 },
+      { "itemId": "mantle-starfall", "weight": 30 },
+      { "itemId": "pet-phoenix", "weight": 40 },
+      { "itemId": "frame-seven-winds", "weight": 20 }
+    ],
+    "pity": { "every": 40, "itemId": "pet-phoenix" }
+  },
+  {
+    "id": "stellar",
+    "name": "Звёздный сундук",
+    "subtitle": "Когда небо особенно щедро",
+    "description": "Сундук из тёмного стекла с золотыми звёздами внутри. Каждое открытие — заметное событие в коллекции.",
+    "accent": "#8EA4F2",
+    "sources": ["Серия из 14 дней", "Серия из 28 дней"],
+    "entries": [
+      { "itemId": "mantle-sunset", "weight": 100 },
+      { "itemId": "wand-sunfeather", "weight": 100 },
+      { "itemId": "broom-ember", "weight": 100 },
+      { "itemId": "pet-fire-salamander", "weight": 100 },
+      { "itemId": "mantle-aurora", "weight": 100 },
+      { "itemId": "wand-dawn", "weight": 100 },
+      { "itemId": "broom-moon", "weight": 100 },
+      { "itemId": "pet-lunar-crane", "weight": 100 },
+      { "itemId": "mantle-starfall", "weight": 70 },
+      { "itemId": "broom-starfall", "weight": 70 },
+      { "itemId": "pet-phoenix", "weight": 300 },
+      { "itemId": "frame-seven-winds", "weight": 100 }
+    ],
+    "pity": { "every": 10, "itemId": "pet-phoenix" }
+  }
+]

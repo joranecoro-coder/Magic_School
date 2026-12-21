@@ -1,0 +1,97 @@
+{
+  "key": "wand",
+  "title": "Испытание палочки",
+  "intro": "В мастерской Теи Ланн палочки сами отзываются на характер. Нет неправильных ответов — есть твой.",
+  "questions": [
+    {
+      "id": "w1",
+      "prompt": "В незнакомой комнате гаснет свет. Что ты делаешь первым делом?",
+      "options": [
+        { "id": "w1a", "text": "Ищу источник света и проверяю, кто рядом", "wands": { "rowan-spark": 3, "cedar-lantern": 2, "maple-bell": 1 } },
+        { "id": "w1b", "text": "Замираю и слушаю: темнота тоже умеет говорить", "wands": { "ash-star": 3, "willow-moon": 2, "alder-tide": 1 } },
+        { "id": "w1c", "text": "Нащупываю выход и запоминаю планировку", "wands": { "juniper-wind": 3, "alder-tide": 2, "willow-moon": 1 } },
+        { "id": "w1d", "text": "Успокаиваю того, кто испугался громче меня", "wands": { "birch-sun": 3, "cedar-lantern": 2, "maple-bell": 1 } }
+      ]
+    },
+    {
+      "id": "w2",
+      "prompt": "Какой звук тебе приятнее всего слышать?",
+      "options": [
+        { "id": "w2a", "text": "Гром первого грома", "wands": { "rowan-spark": 3, "juniper-wind": 2, "ash-star": 1 } },
+        { "id": "w2b", "text": "Тихий смех друга", "wands": { "birch-sun": 3, "maple-bell": 2, "cedar-lantern": 1 } },
+        { "id": "w2c", "text": "Шорох страницы, которую переворачивают впервые", "wands": { "ash-star": 3, "willow-moon": 2, "alder-tide": 1 } },
+        { "id": "w2d", "text": "Точный щелчок замка, который наконец открылся", "wands": { "alder-tide": 3, "willow-moon": 2, "juniper-wind": 1 } }
+      ]
+    },
+    {
+      "id": "w3",
+      "prompt": "Ты нашёл(ла) старую карту без подписей. Что делаешь?",
+      "options": [
+        { "id": "w3a", "text": "Иду по ней и проверяю, куда она приведёт", "wands": { "juniper-wind": 3, "rowan-spark": 2, "maple-bell": 1 } },
+        { "id": "w3b", "text": "Сравниваю с другими картами и ищу закономерность", "wands": { "ash-star": 3, "alder-tide": 2, "cedar-lantern": 1 } },
+        { "id": "w3c", "text": "Спрашиваю у того, кто эту карту потерял", "wands": { "willow-moon": 3, "maple-bell": 2, "birch-sun": 1 } },
+        { "id": "w3d", "text": "Придумываю, как подписать её, чтобы она стала понятной всем", "wands": { "cedar-lantern": 3, "maple-bell": 2, "birch-sun": 1 } }
+      ]
+    },
+    {
+      "id": "w4",
+      "prompt": "В споре друзей ты чаще всего...",
+      "options": [
+        { "id": "w4a", "text": "Говорю правду, даже если она неудобна", "wands": { "rowan-spark": 3, "alder-tide": 1, "cedar-lantern": 1 } },
+        { "id": "w4b", "text": "Ищу решение, которое устроит всех", "wands": { "willow-moon": 3, "birch-sun": 2, "maple-bell": 1 } },
+        { "id": "w4c", "text": "Задаю вопрос, который меняет угол зрения", "wands": { "ash-star": 3, "cedar-lantern": 2, "alder-tide": 1 } },
+        { "id": "w4d", "text": "Беру паузу, чтобы всё обдумать, и возвращаюсь с планом", "wands": { "alder-tide": 3, "ash-star": 1, "maple-bell": 1 } }
+      ]
+    },
+    {
+      "id": "w5",
+      "prompt": "Какое испытание ты выбрал(а) бы добровольно?",
+      "options": [
+        { "id": "w5a", "text": "Ночь в заброшенной башне", "wands": { "juniper-wind": 3, "rowan-spark": 2, "ash-star": 1 } },
+        { "id": "w5b", "text": "День, чтобы объяснить сложную вещь тому, кто отчаялся", "wands": { "cedar-lantern": 3, "birch-sun": 2, "maple-bell": 1 } },
+        { "id": "w5c", "text": "Турнир, где нужно переиграть соперника", "wands": { "alder-tide": 3, "willow-moon": 2, "rowan-spark": 1 } },
+        { "id": "w5d", "text": "Путь через город, где никто не говорит на твоём языке", "wands": { "juniper-wind": 2, "willow-moon": 3, "ash-star": 2 } }
+      ]
+    },
+    {
+      "id": "w6",
+      "prompt": "Что для тебя самое ценное в подарке?",
+      "options": [
+        { "id": "w6a", "text": "Что его выбрали именно для меня", "wands": { "maple-bell": 3, "birch-sun": 2, "willow-moon": 1 } },
+        { "id": "w6b", "text": "Что он открывает новые возможности", "wands": { "ash-star": 3, "juniper-wind": 2, "rowan-spark": 1 } },
+        { "id": "w6c", "text": "Что он красивый и сделан с душой", "wands": { "birch-sun": 3, "cedar-lantern": 2, "willow-moon": 1 } },
+        { "id": "w6d", "text": "Что он надёжный и не подведёт", "wands": { "rowan-spark": 3, "alder-tide": 2, "maple-bell": 1 } }
+      ]
+    },
+    {
+      "id": "w7",
+      "prompt": "У тебя появился свободный день без занятий. Ты...",
+      "options": [
+        { "id": "w7a", "text": "Соберу друзей и устрою что-нибудь незабываемое", "wands": { "maple-bell": 3, "rowan-spark": 2, "juniper-wind": 1 } },
+        { "id": "w7b", "text": "Уйду в мастерскую или библиотеку разбираться с тем, что давно интересовало", "wands": { "ash-star": 3, "alder-tide": 2, "cedar-lantern": 1 } },
+        { "id": "w7c", "text": "Пойду туда, где ещё не был(а)", "wands": { "juniper-wind": 3, "rowan-spark": 2, "willow-moon": 1 } },
+        { "id": "w7d", "text": "Проведу день с тем, кому давно не хватало времени", "wands": { "birch-sun": 3, "cedar-lantern": 2, "willow-moon": 2 } }
+      ]
+    },
+    {
+      "id": "w8",
+      "prompt": "Каким ты видишь идеальное место для встреч с друзьями?",
+      "options": [
+        { "id": "w8a", "text": "Небольшая крепость, где каждый знает, что его прикроют", "wands": { "rowan-spark": 3, "maple-bell": 2, "cedar-lantern": 1 } },
+        { "id": "w8b", "text": "Тихая комната с картой на стене и запертой дверью", "wands": { "ash-star": 3, "alder-tide": 2, "willow-moon": 1 } },
+        { "id": "w8c", "text": "Место на перекрёстке дорог: сегодня здесь, завтра там", "wands": { "juniper-wind": 3, "willow-moon": 2, "rowan-spark": 1 } },
+        { "id": "w8d", "text": "Тёплая кухня, где всегда пахнет выпечкой", "wands": { "birch-sun": 3, "cedar-lantern": 2, "maple-bell": 1 } }
+      ]
+    },
+    {
+      "id": "w9",
+      "prompt": "Ты нашёл(ла) старый ключ, который пока ни к чему не подходит. Что с ним будет?",
+      "options": [
+        { "id": "w9a", "text": "Буду носить с собой: однажды он откроет нужную дверь", "wands": { "rowan-spark": 3, "maple-bell": 2, "cedar-lantern": 1 } },
+        { "id": "w9b", "text": "Изучу форму и следы на нём — ключ многое расскажет о хозяине", "wands": { "ash-star": 3, "alder-tide": 2, "willow-moon": 1 } },
+        { "id": "w9c", "text": "Покажу тому, кто умеет слушать вещи", "wands": { "willow-moon": 3, "birch-sun": 2, "ash-star": 1 } },
+        { "id": "w9d", "text": "Повешу на видное место и придумаю легенду о нём", "wands": { "maple-bell": 3, "cedar-lantern": 2, "birch-sun": 1 } }
+      ]
+    }
+  ]
+}

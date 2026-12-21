@@ -1,0 +1,69 @@
+{
+  "spells": {
+    "title": "Заклинания",
+    "subtitle": "Запомни порядок рун и повтори его",
+    "sequenceLength": 4,
+    "showMs": 3500,
+    "timeLimitSec": 15,
+    "runes": [
+      { "id": "flame", "name": "Искра", "color": "#FF8A5C", "glyph": "flame" },
+      { "id": "wave", "name": "Волна", "color": "#6EC6F2", "glyph": "wave" },
+      { "id": "wind", "name": "Ветер", "color": "#B9C8F2", "glyph": "wind" },
+      { "id": "stone", "name": "Камень", "color": "#D6B27A", "glyph": "stone" },
+      { "id": "star", "name": "Звезда", "color": "#F6D27A", "glyph": "star" },
+      { "id": "moon", "name": "Луна", "color": "#C9B6F5", "glyph": "moon" }
+    ]
+  },
+  "potion": {
+    "title": "Зельеварение",
+    "subtitle": "Запомни рецепт, собери ингредиенты и помешай",
+    "recipeLength": 4,
+    "boardSize": 8,
+    "showMs": 10000,
+    "collectSec": 25,
+    "stirSec": 12,
+    "recipes": [
+      { "id": "sleep", "name": "Сонный отвар", "description": "Тянет в сон и пахнет прохладной мятой." },
+      { "id": "vigor", "name": "Отвар бодрости", "description": "Искрится и возвращает ясность мыслей." },
+      { "id": "fog", "name": "Зелье тумана", "description": "Густеет на глазах и прячет от чужих взглядов." },
+      { "id": "ink", "name": "Чернильный эликсир", "description": "Тёмный, как ночное небо, и стойкий, как клятва." }
+    ],
+    "ingredients": [
+      { "id": "mint", "name": "Мята-туманница", "color": "#7AD6A4", "glyph": "leaf" },
+      { "id": "ember", "name": "Тлеющий уголёк", "color": "#FF8A5C", "glyph": "ember" },
+      { "id": "dew", "name": "Утренняя роса", "color": "#8FD3E8", "glyph": "drop" },
+      { "id": "root", "name": "Корень шептуна", "color": "#C99762", "glyph": "root" },
+      { "id": "mushroom", "name": "Шляпка полуночницы", "color": "#B591E8", "glyph": "mushroom" },
+      { "id": "berry", "name": "Ягода зарянки", "color": "#F27A8A", "glyph": "berry" },
+      { "id": "crystal", "name": "Осколок льда", "color": "#A9D8F5", "glyph": "crystal" },
+      { "id": "feather", "name": "Перо ветра", "color": "#E8D9B8", "glyph": "feather" },
+      { "id": "petal", "name": "Лепесток огнецвета", "color": "#F2A65C", "glyph": "flower" },
+      { "id": "thorn", "name": "Шип дикого тёрна", "color": "#9AA678", "glyph": "thorn" }
+    ]
+  },
+  "herbology": {
+    "title": "Травология",
+    "subtitle": "Разложи травы по корзинам",
+    "plantCount": 6,
+    "timeLimitSec": 25,
+    "baskets": [
+      { "id": "cauldron", "name": "В котёл", "hint": "Для зелий и отваров" },
+      { "id": "tea", "name": "В чай", "hint": "Согревает и бодрит" },
+      { "id": "poison", "name": "Опасно", "hint": "Ядовито или жжётся" }
+    ],
+    "plants": [
+      { "id": "mint", "name": "Мята-туманница", "hint": "Пахнет холодом и туманом", "basket": "cauldron", "color": "#7AD6A4", "glyph": "leaf" },
+      { "id": "dew", "name": "Роса-серебрянка", "hint": "Собирается на листьях до рассвета", "basket": "cauldron", "color": "#8FD3E8", "glyph": "drop" },
+      { "id": "ember", "name": "Уголёк-тлевец", "hint": "Не гаснет даже под дождём", "basket": "cauldron", "color": "#FF8A5C", "glyph": "ember" },
+      { "id": "root", "name": "Корень шептуна", "hint": "Шепчет, если прислушаться", "basket": "cauldron", "color": "#C99762", "glyph": "root" },
+      { "id": "chamomile", "name": "Ромашка-зарянка", "hint": "Пахнет мёдом и летом", "basket": "tea", "color": "#F6D27A", "glyph": "flower" },
+      { "id": "currant", "name": "Лист смородины", "hint": "Тёрпкий и душистый", "basket": "tea", "color": "#9AD67A", "glyph": "leaf" },
+      { "id": "berry", "name": "Ягода зарянки", "hint": "Кисло-сладкая, краснеет к вечеру", "basket": "tea", "color": "#F27A8A", "glyph": "berry" },
+      { "id": "linden", "name": "Липовый цвет", "hint": "Сладкий, как первый снег", "basket": "tea", "color": "#E8D08A", "glyph": "flower" },
+      { "id": "mushroom", "name": "Шляпка полуночницы", "hint": "Светится по ночам", "basket": "poison", "color": "#B591E8", "glyph": "mushroom" },
+      { "id": "thorn", "name": "Шип дикого тёрна", "hint": "Жжётся даже в перчатках", "basket": "poison", "color": "#9AA678", "glyph": "thorn" },
+      { "id": "nightshade", "name": "Падь-черника", "hint": "Чернеет от прикосновения", "basket": "poison", "color": "#8A6AD6", "glyph": "berry" },
+      { "id": "ashmoss", "name": "Серый мох", "hint": "Оставляет пепел на пальцах", "basket": "poison", "color": "#A8A8B0", "glyph": "moss" }
+    ]
+  }
+}

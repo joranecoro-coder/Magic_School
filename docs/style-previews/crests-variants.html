@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Гербы домов — выбери лучшие варианты</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #05070f; color: #f4eee2; font-family: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif; padding: 28px 22px 60px; }
+  .wrap { max-width: 1500px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; font-family: Georgia, 'Times New Roman', serif; font-size: 40px; line-height: 1.05; color: #fff8ea; }
+  h1 span { color: #ffcf7a; }
+  .lead { margin: 0 0 18px; max-width: 980px; font-size: 14px; line-height: 1.55; color: #a9b2cf; }
+  .how { display: inline-block; margin-bottom: 20px; padding: 11px 16px; border-radius: 16px; border: 1px solid rgba(255,210,130,.35); background: rgba(255,210,130,.09); color: #ffe3ab; font-size: 13.5px; line-height: 1.5; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .nav a { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); color: #e8ecfa; text-decoration: none; font-weight: 700; font-size: 13px; }
+  .nav a:hover { background: rgba(255,255,255,.12); }
+  .house { margin-bottom: 34px; padding: 22px; border-radius: 26px; border: 1px solid color-mix(in srgb, var(--p) 45%, transparent); background: radial-gradient(70% 50% at 30% 0%, color-mix(in srgb, var(--p) 24%, transparent), transparent 70%), linear-gradient(180deg, #0f1430, #070a18 85%); box-shadow: 0 24px 50px -32px #000; }
+  .house__head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .house__head h2 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 30px; color: var(--s); }
+  .house__head span { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #aeb8d6; }
+  .group { margin-top: 14px; }
+  .group__tag { margin-bottom: 9px; font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #c9d1ea; opacity: .9; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } body { padding: 18px 12px 44px; } h1 { font-size: 30px; } }
+  .card { margin: 0; position: relative; border-radius: 18px; overflow: hidden; background: #0a0e20; border: 2px solid rgba(255,255,255,.1); transition: transform .18s, border-color .18s, box-shadow .18s; }
+  .card:hover { transform: translateY(-3px); border-color: var(--s); box-shadow: 0 18px 30px -18px #000; }
+  .card.is-pick { border-color: #ffd98a; box-shadow: 0 0 0 2px rgba(255,217,138,.35), 0 18px 34px -18px #000; }
+  .card a { display: block; line-height: 0; }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 896 / 1152; object-fit: cover; background: #0a0e20; }
+  .card figcaption { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px 12px; font-size: 12.5px; color: #c7cfe8; }
+  .card .code { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 28px; padding: 0 9px; border-radius: 9px; background: linear-gradient(180deg, #ffdf9c, #e7ae52); color: #24180a; font-weight: 800; font-size: 15px; letter-spacing: .02em; }
+  .card .seed { color: #8f9ab8; font-size: 12px; }
+  .card .pick { margin-left: auto; color: #ffe3ab; font-weight: 800; font-size: 11.5px; }
+  .note { margin-top: 6px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.035); font-size: 13px; line-height: 1.55; color: #b7bfda; }
+  .back { display: inline-block; margin-top: 14px; color: #ffd88a; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Гербы домов: <span>выбери лучшие варианты</span></h1>
+    <p class="lead">Все варианты сгенерированы локально в ComfyUI (SDXL Turbo, 896×1152, 8 шагов). Нажми на картинку — откроется в полном размере. У каждого варианта есть код: <b>A</b> — Арденор, <b>T</b> — Терранор, <b>S</b> — Астровин, <b>M</b> — Морвейн.</p>
+    <div class="how">Напиши мне коды, которые нравятся, например: <b>«A3, T6, S5, M1»</b>. Можно выбрать по одному на дом или несколько, из которых соберём финальный. Помеченные «★ мой фаворит» — мои рекомендации.</div>
+    <div class="nav"><a href="#vspolokh">Арденор</a><a href="#korney">Терранор</a><a href="#zerkala">Астровин</a><a href="#tumana">Морвейн</a></div>
+    <section class="house" id="vspolokh" style="--p:#C8433F;--s:#F4C15D">
+    <div class="house__head"><h2>Арденор</h2><span>Лев · огонь · алый + золото</span></div>
+    <div class="group"><div class="group__tag">Щит-картуш</div><div class="grid"><figure class="card ">
+        <a href="crests/vspolokh-s11.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/vspolokh-s11.png" alt="Арденор — вариант A1" loading="lazy" />
+        </a>
+        <figcaption><span class="code">A1</span><span class="seed">seed 11</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/vspolokh-s22.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/vspolokh-s22.png" alt="Арденор — вариант A2" loading="lazy" />
+        </a>
+        <figcaption><span class="code">A2</span><span class="seed">seed 22</span></figcaption>
+      </figure>
+<figure class="card is-pick">
+        <a href="crests/vspolokh-s33.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/vspolokh-s33.png" alt="Арденор — вариант A3" loading="lazy" />
+        </a>
+        <figcaption><span class="code">A3</span><span class="seed">seed 33</span><span class="pick">★ мой фаворит</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/vspolokh-s44.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/vspolokh-s44.png" alt="Арденор — вариант A4" loading="lazy" />
+        </a>
+        <figcaption><span class="code">A4</span><span class="seed">seed 44</span></figcaption>
+      </figure></div></div>
+<div class="group"><div class="group__tag">Попытка полного герба: шлем, нашлемник, намет-крылья</div><div class="grid"><figure class="card ">
+        <a href="crests/vspolokh2-s301.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/vspolokh2-s301.png" alt="Арденор — вариант A5" loading="lazy" />
+        </a>
+        <figcaption><span class="code">A5</span><span class="seed">seed 301</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/vspolokh2-s302.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/vspolokh2-s302.png" alt="Арденор — вариант A6" loading="lazy" />
+        </a>
+        <figcaption><span class="code">A6</span><span class="seed">seed 302</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/vspolokh2-s303.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/vspolokh2-s303.png" alt="Арденор — вариант A7" loading="lazy" />
+        </a>
+        <figcaption><span class="code">A7</span><span class="seed">seed 303</span></figcaption>
+      </figure>
+<figure class="card is-pick">
+        <a href="crests/vspolokh2-s304.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/vspolokh2-s304.png" alt="Арденор — вариант A8" loading="lazy" />
+        </a>
+        <figcaption><span class="code">A8</span><span class="seed">seed 304</span><span class="pick">★ мой фаворит</span></figcaption>
+      </figure></div></div>
+  </section>
+<section class="house" id="korney" style="--p:#D79A3E;--s:#F3D58A">
+    <div class="house__head"><h2>Терранор</h2><span>Барсук · земля · янтарь + бледное золото</span></div>
+    <div class="group"><div class="group__tag">Первая попытка (вышли волк/лис — не барсук)</div><div class="grid"><figure class="card ">
+        <a href="crests/korney-s11.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/korney-s11.png" alt="Терранор — вариант T1" loading="lazy" />
+        </a>
+        <figcaption><span class="code">T1</span><span class="seed">seed 11</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/korney-s22.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/korney-s22.png" alt="Терранор — вариант T2" loading="lazy" />
+        </a>
+        <figcaption><span class="code">T2</span><span class="seed">seed 22</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/korney-s33.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/korney-s33.png" alt="Терранор — вариант T3" loading="lazy" />
+        </a>
+        <figcaption><span class="code">T3</span><span class="seed">seed 33</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/korney-s44.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/korney-s44.png" alt="Терранор — вариант T4" loading="lazy" />
+        </a>
+        <figcaption><span class="code">T4</span><span class="seed">seed 44</span></figcaption>
+      </figure></div></div>
+<div class="group"><div class="group__tag">Вторая попытка · барсук в овальной раме</div><div class="grid"><figure class="card ">
+        <a href="crests/korney2-s101.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/korney2-s101.png" alt="Терранор — вариант T5" loading="lazy" />
+        </a>
+        <figcaption><span class="code">T5</span><span class="seed">seed 101</span></figcaption>
+      </figure>
+<figure class="card is-pick">
+        <a href="crests/korney2-s102.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/korney2-s102.png" alt="Терранор — вариант T6" loading="lazy" />
+        </a>
+        <figcaption><span class="code">T6</span><span class="seed">seed 102</span><span class="pick">★ мой фаворит</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/korney2-s103.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/korney2-s103.png" alt="Терранор — вариант T7" loading="lazy" />
+        </a>
+        <figcaption><span class="code">T7</span><span class="seed">seed 103</span></figcaption>
+      </figure>
+<figure class="card is-pick">
+        <a href="crests/korney2-s104.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/korney2-s104.png" alt="Терранор — вариант T8" loading="lazy" />
+        </a>
+        <figcaption><span class="code">T8</span><span class="seed">seed 104</span><span class="pick">★ мой фаворит</span></figcaption>
+      </figure></div></div>
+  </section>
+<section class="house" id="zerkala" style="--p:#4B7FE0;--s:#E3C48A">
+    <div class="house__head"><h2>Астровин</h2><span>Ворон · воздух · синий + бронза</span></div>
+    <div class="group"><div class="group__tag">Первая попытка (вышли орлы — не ворон)</div><div class="grid"><figure class="card ">
+        <a href="crests/zerkala-s11.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/zerkala-s11.png" alt="Астровин — вариант S1" loading="lazy" />
+        </a>
+        <figcaption><span class="code">S1</span><span class="seed">seed 11</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/zerkala-s22.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/zerkala-s22.png" alt="Астровин — вариант S2" loading="lazy" />
+        </a>
+        <figcaption><span class="code">S2</span><span class="seed">seed 22</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/zerkala-s33.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/zerkala-s33.png" alt="Астровин — вариант S3" loading="lazy" />
+        </a>
+        <figcaption><span class="code">S3</span><span class="seed">seed 33</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/zerkala-s44.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/zerkala-s44.png" alt="Астровин — вариант S4" loading="lazy" />
+        </a>
+        <figcaption><span class="code">S4</span><span class="seed">seed 44</span></figcaption>
+      </figure></div></div>
+<div class="group"><div class="group__tag">Вторая попытка · ворон в барочной раме</div><div class="grid"><figure class="card is-pick">
+        <a href="crests/zerkala2-s201.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/zerkala2-s201.png" alt="Астровин — вариант S5" loading="lazy" />
+        </a>
+        <figcaption><span class="code">S5</span><span class="seed">seed 201</span><span class="pick">★ мой фаворит</span></figcaption>
+      </figure>
+<figure class="card is-pick">
+        <a href="crests/zerkala2-s202.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/zerkala2-s202.png" alt="Астровин — вариант S6" loading="lazy" />
+        </a>
+        <figcaption><span class="code">S6</span><span class="seed">seed 202</span><span class="pick">★ мой фаворит</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/zerkala2-s203.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/zerkala2-s203.png" alt="Астровин — вариант S7" loading="lazy" />
+        </a>
+        <figcaption><span class="code">S7</span><span class="seed">seed 203</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/zerkala2-s204.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/zerkala2-s204.png" alt="Астровин — вариант S8" loading="lazy" />
+        </a>
+        <figcaption><span class="code">S8</span><span class="seed">seed 204</span></figcaption>
+      </figure></div></div>
+  </section>
+<section class="house" id="tumana" style="--p:#2E9B74;--s:#B9DCCF">
+    <div class="house__head"><h2>Морвейн</h2><span>Змей · вода · изумруд + серебро</span></div>
+    <div class="group"><div class="group__tag">Щит-картуш</div><div class="grid"><figure class="card is-pick">
+        <a href="crests/tumana-s11.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/tumana-s11.png" alt="Морвейн — вариант M1" loading="lazy" />
+        </a>
+        <figcaption><span class="code">M1</span><span class="seed">seed 11</span><span class="pick">★ мой фаворит</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/tumana-s22.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/tumana-s22.png" alt="Морвейн — вариант M2" loading="lazy" />
+        </a>
+        <figcaption><span class="code">M2</span><span class="seed">seed 22</span></figcaption>
+      </figure>
+<figure class="card ">
+        <a href="crests/tumana-s33.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/tumana-s33.png" alt="Морвейн — вариант M3" loading="lazy" />
+        </a>
+        <figcaption><span class="code">M3</span><span class="seed">seed 33</span></figcaption>
+      </figure>
+<figure class="card is-pick">
+        <a href="crests/tumana-s44.png" target="_blank" rel="noopener" title="Открыть в полном размере">
+          <img src="crests/tumana-s44.png" alt="Морвейн — вариант M4" loading="lazy" />
+        </a>
+        <figcaption><span class="code">M4</span><span class="seed">seed 44</span><span class="pick">★ мой фаворит</span></figcaption>
+      </figure></div></div>
+  </section>
+    <div class="note">Что дальше: после твоего выбора я уберу фон (сделаю прозрачный PNG), при необходимости поправлю мелкие детали (лишние буквы/короны/цвета), приведу к единому размеру и встрою в холл — на стену и в витраж. Если ни один вариант не нравится — скажи, что именно не так (зверь, цвет, форма щита, стиль), и я догенерирую ещё партию.</div>
+    <a class="back" href="index-3d-deluxe.html">← Вернуться к Deluxe 3D</a>
+  </div>
+</body>
+</html>
