@@ -104,9 +104,9 @@ export function formatCountdown(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
-/** Процент для шансов сундука: 0.5 → '0,5%', 30 → '30%'. */
+/** Процент для шансов сундука: 0.025 → '0,025%', 17.5 → '17,5%', 30 → '30%'. */
 export function formatPercent(value: number): string {
-  const rounded = Math.round(value * 10) / 10;
+  const rounded = Math.round(value * 1000) / 1000;
   return `${String(rounded).replace('.', ',')}%`;
 }
 

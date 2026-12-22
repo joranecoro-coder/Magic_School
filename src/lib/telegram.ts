@@ -12,6 +12,8 @@ export interface TelegramWebApp {
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
   disableVerticalSwipes?: () => void;
+  openInvoice?: (url: string, callback?: (status: string) => void) => void;
+  openTelegramLink?: (url: string) => void;
   BackButton?: {
     isVisible?: boolean;
     show: () => void;
@@ -56,6 +58,32 @@ export function isTelegramEnvironment(): boolean {
 
 export function getStartParam(): string {
   return getWebApp()?.initDataUnsafe?.start_param ?? '';
+}
+
+/** Открывает счёт Telegram Stars внутри Mini App. Возвращает false, если метод недоступен. */
+export function openInvoice(url: string, callback?: (status: string) => void): boolean {
+  const webApp = getWebApp();
+  if (!webApp || typeof webApp.openInvoice !== 'function') return false;
+  try {
+    webApp.openInvoice(url, callback);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Открывает ссылку t.me через Telegram (или новую вкладку в обычном браузере). */
+export function openTelegramLink(url: string): void {
+  const webApp = getWebApp();
+  if (webApp && typeof webApp.openTelegramLink === 'function') {
+    try {
+      webApp.openTelegramLink(url);
+      return;
+    } catch {
+      // fallback ниже
+    }
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 export function initTelegram(): void {

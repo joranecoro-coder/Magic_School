@@ -1,4 +1,5 @@
-import type { Chest } from '../../shared/types';
+import type { Chest, ChestRarityOdds, ChestView, Item, Rarity } from '../../shared/types';
+import { RARITY_META } from '../../shared/constants';
 
 export interface ChestRollResult {
   itemId: string;
@@ -7,6 +8,8 @@ export interface ChestRollResult {
   counterAfter: number;
   random: number;
 }
+
+const RARITY_ORDER: Rarity[] = ['common', 'rare', 'epic', 'mythic'];
 
 /** Выбор взвешенного элемента. random — число в [0, 1). */
 export function pickWeighted(entries: { itemId: string; weight: number }[], random: number): string {
@@ -49,4 +52,34 @@ export function chestOdds(chest: Chest): { itemId: string; weight: number; perce
     weight: entry.weight,
     percent: total > 0 ? (entry.weight / total) * 100 : 0,
   }));
+}
+
+/** Суммарные шансы редкостей в сундуке (в процентах). */
+export function chestRarityOdds(chest: Chest, itemById: Map<string, Item>): ChestRarityOdds[] {
+  const total = chest.entries.reduce((sum, entry) => sum + entry.weight, 0);
+  const byRarity = new Map<Rarity, number>();
+  for (const entry of chest.entries) {
+    const rarity = itemById.get(entry.itemId)?.rarity;
+    if (!rarity) continue;
+    byRarity.set(rarity, (byRarity.get(rarity) ?? 0) + entry.weight);
+  }
+  return RARITY_ORDER.filter((rarity) => byRarity.has(rarity)).map((rarity) => ({
+    rarity,
+    percent: total > 0 ? ((byRarity.get(rarity) ?? 0) / total) * 100 : 0,
+  }));
+}
+
+/** Публичное представление сундука: только проценты, без внутренних весов. */
+export function toChestView(chest: Chest, itemById: Map<string, Item>): ChestView {
+  const { entries: _entries, ...rest } = chest;
+  const odds = chestOdds(chest);
+  return {
+    ...rest,
+    entries: odds.map((entry) => ({ itemId: entry.itemId, percent: entry.percent })),
+    rarityOdds: chestRarityOdds(chest, itemById),
+  };
+}
+
+export function rarityLabel(rarity: Rarity): string {
+  return RARITY_META[rarity].label;
 }

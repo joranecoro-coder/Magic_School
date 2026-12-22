@@ -18,7 +18,7 @@ import { getPlayerById, type AppContext, type PlayerRow } from '../context';
 import { transaction } from '../db';
 import { badRequest, conflict, forbidden, notFound } from '../errors';
 import { equippedCoefficientHundredths, grantStarterCollection, readEquipment, setEquipmentSlot, starterBroom, starterMantle } from '../game/equipment';
-import { rollChest } from '../game/loot';
+import { rollChest, toChestView } from '../game/loot';
 import { addDays, localTimeToUtc, weekInfo } from '../time';
 import { parseBody, requireReady } from './helpers';
 
@@ -203,7 +203,7 @@ export function buildWardrobe(ctx: AppContext, playerId: number): WardrobeRespon
     inventory,
     unopened,
     recentOpened,
-    chests: ctx.content.chests,
+    chests: ctx.content.chests.map((chest) => toChestView(chest, ctx.content.itemById)),
     catalog: ctx.content.items,
     dustChestUsage,
   };

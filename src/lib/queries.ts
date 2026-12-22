@@ -11,6 +11,7 @@ export const queryKeys = {
   study: ['study'] as const,
   houseCup: ['houseCup'] as const,
   wardrobe: ['wardrobe'] as const,
+  referrals: ['referrals'] as const,
   wandTest: ['onboarding', 'wandTest'] as const,
   wandResult: ['onboarding', 'wandResult'] as const,
   sortingTest: ['onboarding', 'sortingTest'] as const,

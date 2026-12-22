@@ -26,7 +26,7 @@ describe('контент', () => {
       const students = portraits.filter((character) => character.houseSlug === house.slug);
       expect(students.map((character) => character.gender).sort()).toEqual(['female', 'male']);
     }
-    expect(content.items).toHaveLength(80);
+    expect(content.items).toHaveLength(100);
     expect(content.chests.map((c) => c.id)).toEqual(['travel', 'forged', 'stellar']);
     expect(content.daily).toHaveLength(24);
     expect(content.weekly).toHaveLength(5);
@@ -39,6 +39,11 @@ describe('контент', () => {
       { chestId: 'forged', price: 150, weeklyLimit: 3 },
       { chestId: 'stellar', price: 500, weeklyLimit: 1 },
     ]);
+    expect(content.config.starsChests).toEqual([
+      { chestId: 'forged', price: 49 },
+      { chestId: 'stellar', price: 299 },
+    ]);
+    expect(content.config.referral).toEqual({ rewardChestId: 'forged', thresholdPoints: 25 });
     expect(content.study.spells.runes).toHaveLength(12);
     expect(content.study.potion.ingredients).toHaveLength(12);
     expect(Object.keys(content.study)).toEqual(['spells', 'potion', 'astrology']);
@@ -49,22 +54,23 @@ describe('контент', () => {
     expect(content.study.astrology).toMatchObject({ startLength: 5, maxLength: 20, basePoints: 5, pointsPerLevel: 2 });
   });
 
-  it('предметы: 4 варианта каждого слота и цвета; серые не выпадают, синие и выше — в сундуках', () => {
+  it('предметы: 4 стартовых и 4 выпадающих обычных, по 4 редких/эпических/мифических; все выпадающие — в сундуках', () => {
     const types = ['hat', 'mantle', 'wand', 'broom', 'pet'] as const;
     const rarities = ['common', 'rare', 'epic', 'mythic'] as const;
     for (const type of types) {
       for (const rarity of rarities) {
         const group = content.items.filter((item) => item.type === type && item.rarity === rarity);
-        expect(group, `${type}/${rarity}`).toHaveLength(4);
-        for (const item of group) {
-          expect(item.lootable, `${item.id} lootable`).toBe(rarity !== 'common');
+        if (rarity === 'common') {
+          expect(group.filter((item) => !item.lootable), `${type}/common стартовые`).toHaveLength(4);
+          expect(group.filter((item) => item.lootable), `${type}/common выпадающие`).toHaveLength(4);
+        } else {
+          expect(group, `${type}/${rarity}`).toHaveLength(4);
+          expect(group.every((item) => item.lootable), `${type}/${rarity} lootable`).toBe(true);
         }
       }
     }
-    const commonIds = content.items.filter((item) => item.rarity === 'common').map((item) => item.id);
-    expect(commonIds).toHaveLength(20);
-    expect(content.chests.every((chest) => chest.entries.every((entry) => !commonIds.includes(entry.itemId)))).toBe(true);
     const lootableIds = new Set(content.items.filter((item) => item.lootable).map((item) => item.id));
+    expect(lootableIds.size).toBe(80);
     const chestIds = new Set(content.chests.flatMap((chest) => chest.entries.map((entry) => entry.itemId)));
     expect(chestIds).toEqual(lootableIds);
     for (const chest of content.chests) {
@@ -75,6 +81,28 @@ describe('контент', () => {
       const typesInChest = new Set([...chest.entries].map((entry) => content.itemById.get(entry.itemId)?.type));
       expect(typesInChest, `все слоты в сундуке ${chest.id}`).toEqual(new Set(types));
     }
+  });
+
+  it('шансы сундуков по редкостям: Дорожный 80/17,5/2/0,5, Кованый 80/15/5, Звёздный 80/20', () => {
+    const odds = (chestId: string) => {
+      const chest = content.chestById.get(chestId)!;
+      const total = chest.entries.reduce((sum, entry) => sum + entry.weight, 0);
+      const byRarity = new Map<string, number>();
+      for (const entry of chest.entries) {
+        const rarity = content.itemById.get(entry.itemId)!.rarity;
+        byRarity.set(rarity, (byRarity.get(rarity) ?? 0) + entry.weight);
+      }
+      return Object.fromEntries([...byRarity.entries()].map(([rarity, weight]) => [rarity, (weight / total) * 100]));
+    };
+    const travel = odds('travel');
+    expect(travel.common).toBeCloseTo(80, 8);
+    expect(travel.rare).toBeCloseTo(17.5, 8);
+    expect(travel.epic).toBeCloseTo(2, 8);
+    expect(travel.mythic).toBeCloseTo(0.5, 8);
+    const forged = odds('forged');
+    expect(forged).toEqual({ rare: 80, epic: 15, mythic: 5 });
+    const stellar = odds('stellar');
+    expect(stellar).toEqual({ epic: 80, mythic: 20 });
   });
 
   it('в контенте нет старых названий и отсылок к чужой франшизе', () => {

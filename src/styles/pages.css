@@ -4195,3 +4195,210 @@ a.task-card:active {
 .cup-info .btn {
   margin-top: 4px;
 }
+
+/* ===== Шансы сундуков: вероятности по редкостям ===== */
+
+.odds-rarity-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.odds-rarity {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--rarity, #b8bdcc) 45%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--rarity, #b8bdcc) 13%, rgba(255, 255, 255, 0.03));
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.odds-rarity span {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--rarity, #b8bdcc) 55%, #fff);
+}
+
+.odds-rarity b {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff8ea;
+  font-variant-numeric: tabular-nums;
+}
+
+.odds-rarity-list--compact {
+  gap: 4px;
+}
+
+.odds-rarity-list--compact .odds-rarity {
+  gap: 4px;
+  padding: 4px 7px;
+  font-size: 10px;
+}
+
+.odds-rarity-list--compact .odds-rarity b {
+  font-size: 11px;
+}
+
+.odds-rows-head {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  padding: 0 0 2px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.dust-shop--stars {
+  border-color: color-mix(in srgb, var(--chest, #e8b86a) 50%, transparent);
+}
+
+/* ===== Друзья: реферальная программа ===== */
+
+.friends-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.referral-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-color: color-mix(in srgb, var(--chest, #e8b86a) 42%, transparent);
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--chest, #e8b86a) 14%, rgba(255, 255, 255, 0.035)),
+    rgba(255, 255, 255, 0.025) 65%
+  );
+}
+
+.referral-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.referral-card__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--chest, #e8b86a) 24%, rgba(255, 255, 255, 0.06));
+  color: #fff3dc;
+}
+
+.referral-card__head strong {
+  display: block;
+  font-size: 14px;
+  color: #fff8ea;
+}
+
+.referral-card__head span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.referral-link {
+  width: 100%;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.referral-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.referral-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.referral-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.referral-row {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 13px;
+}
+
+.referral-row__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.referral-row__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--entry-color, #e8b86a) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--entry-color, #e8b86a) 28%, rgba(255, 255, 255, 0.06));
+  color: #fff8ea;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.referral-row__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.referral-row__info strong {
+  overflow: hidden;
+  font-size: 14px;
+  color: #fff8ea;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.referral-row__info span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.referral-row__points {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold-2, #f4d39a);
+}
+
+.referral-row__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.referral-row__status.is-done {
+  color: #9fe0b0;
+}

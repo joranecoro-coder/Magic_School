@@ -56,10 +56,13 @@ export function starterBroom(content: AppContent): Item | null {
   return content.items.find((item) => item.type === 'broom' && item.rarity === 'common' && !item.lootable) ?? null;
 }
 
-/** Базовый серый набор: все обычные вещи, кроме чужих домовых мантий. */
+/** Базовый серый набор: стартовые обычные вещи (не из сундуков), кроме чужих домовых мантий. */
 export function starterCollection(content: AppContent, houseSlug: string | null): Item[] {
   return content.items.filter(
-    (item) => item.rarity === 'common' && (item.type !== 'mantle' || !item.houseSlug || item.houseSlug === houseSlug),
+    (item) =>
+      item.rarity === 'common' &&
+      !item.lootable &&
+      (item.type !== 'mantle' || !item.houseSlug || item.houseSlug === houseSlug),
   );
 }
 

@@ -13,6 +13,7 @@ import {
 import { transaction, type Db } from '../db';
 import { conflict } from '../errors';
 import { equippedCoefficientHundredths, personalAwardHundredths } from '../game/equipment';
+import { maybeRewardReferrer } from '../game/referrals';
 import {
   dailyQuizKey,
   gradePracticeQuiz,
@@ -216,6 +217,7 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
             info.weekKey,
             nowIso,
           );
+        maybeRewardReferrer(ctx, fresh.id, nowIso);
       }
       return result;
     });
@@ -347,6 +349,7 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
             info.weekKey,
             nowIso,
           );
+        maybeRewardReferrer(ctx, fresh.id, nowIso);
       }
       return result;
     });

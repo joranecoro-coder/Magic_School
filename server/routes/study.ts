@@ -5,6 +5,7 @@ import { getPlayerById, type AppContext, type PlayerRow } from '../context';
 import { transaction } from '../db';
 import { conflict, notFound } from '../errors';
 import { equippedCoefficientHundredths, personalAwardHundredths } from '../game/equipment';
+import { maybeRewardReferrer } from '../game/referrals';
 import {
   buildStudyTask,
   gradeStudyTask,
@@ -251,6 +252,7 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
             info.weekKey,
             nowIso,
           );
+        maybeRewardReferrer(ctx, fresh.id, nowIso);
       }
 
       return result;

@@ -1,6 +1,23 @@
 import type { AppContext } from './context';
+import { completeChestPayment, validatePreCheckout } from './game/payments';
 
 const TELEGRAM_API = 'https://api.telegram.org';
+
+export interface TelegramPreCheckoutQuery {
+  id: string;
+  from?: { id?: number };
+  currency?: string;
+  total_amount?: number;
+  invoice_payload?: string;
+}
+
+export interface TelegramSuccessfulPayment {
+  currency: string;
+  total_amount: number;
+  invoice_payload: string;
+  telegram_payment_charge_id: string;
+  provider_payment_charge_id?: string;
+}
 
 interface TelegramUpdate {
   update_id?: number;
@@ -8,7 +25,9 @@ interface TelegramUpdate {
     message_id?: number;
     chat?: { id?: number };
     text?: string;
+    successful_payment?: TelegramSuccessfulPayment;
   };
+  pre_checkout_query?: TelegramPreCheckoutQuery;
 }
 
 interface TelegramApiResult {
@@ -16,7 +35,11 @@ interface TelegramApiResult {
   description?: string;
 }
 
-async function callTelegram<T = TelegramApiResult>(botToken: string, method: string, payload: Record<string, unknown>): Promise<T> {
+export async function callTelegram<T = TelegramApiResult>(
+  botToken: string,
+  method: string,
+  payload: Record<string, unknown>,
+): Promise<T> {
   const response = await fetch(`${TELEGRAM_API}/bot${botToken}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -40,15 +63,23 @@ export function welcomeText(academyName: string): string {
   ].join('\n');
 }
 
-export function buildStartReply(ctx: AppContext, chatId: number): Record<string, unknown> {
+export function startRefFromText(text: string): string | null {
+  const parts = text.trim().split(/\s+/);
+  if (parts.length < 2) return null;
+  const payload = (parts[1] ?? '').trim();
+  return /^[A-Za-z0-9_-]{4,64}$/.test(payload) ? payload : null;
+}
+
+export function buildStartReply(ctx: AppContext, chatId: number, refCode?: string | null): Record<string, unknown> {
   const hasHttps = ctx.appUrl.startsWith('https://');
+  const appUrl = refCode ? `${ctx.appUrl}/?ref=${encodeURIComponent(refCode)}` : ctx.appUrl;
   return {
     chat_id: chatId,
     text: welcomeText(ctx.content.config.academyName),
     ...(hasHttps
       ? {
           reply_markup: {
-            inline_keyboard: [[{ text: 'Открыть письмо', web_app: { url: ctx.appUrl } }]],
+            inline_keyboard: [[{ text: 'Открыть письмо', web_app: { url: appUrl } }]],
           },
         }
       : {}),
@@ -56,14 +87,39 @@ export function buildStartReply(ctx: AppContext, chatId: number): Record<string,
 }
 
 export async function handleTelegramUpdate(ctx: AppContext, update: TelegramUpdate): Promise<void> {
-  if (!ctx.botToken) return;
+  if (update.pre_checkout_query) {
+    const query = update.pre_checkout_query;
+    const check = validatePreCheckout(ctx, query);
+    if (ctx.botToken) {
+      await callTelegram(ctx.botToken, 'answerPreCheckoutQuery', {
+        pre_checkout_query_id: query.id,
+        ok: check.ok,
+        ...(check.ok ? {} : { error_message: check.error_message }),
+      });
+    }
+    return;
+  }
+
   const message = update.message;
+  if (message?.successful_payment) {
+    const payment = message.successful_payment;
+    completeChestPayment(ctx, {
+      payload: payment.invoice_payload,
+      chargeId: payment.telegram_payment_charge_id,
+      providerChargeId: payment.provider_payment_charge_id ?? null,
+      amount: payment.total_amount,
+      currency: payment.currency,
+    });
+    return;
+  }
+
+  if (!ctx.botToken) return;
   const chatId = message?.chat?.id;
   const text = message?.text?.trim() ?? '';
   if (!chatId) return;
 
   if (text.startsWith('/start')) {
-    await callTelegram(ctx.botToken, 'sendMessage', buildStartReply(ctx, chatId));
+    await callTelegram(ctx.botToken, 'sendMessage', buildStartReply(ctx, chatId, startRefFromText(text)));
     return;
   }
   if (text.startsWith('/help')) {
@@ -86,7 +142,7 @@ export async function setupTelegramWebhook(params: {
   await callTelegram(botToken, 'setWebhook', {
     url: webhookUrl,
     secret_token: webhookSecret || undefined,
-    allowed_updates: ['message'],
+    allowed_updates: ['message', 'pre_checkout_query'],
     drop_pending_updates: true,
   });
   const menuButton = await callTelegram(botToken, 'setChatMenuButton', {

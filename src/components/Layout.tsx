@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ChevronLeft, Compass, Gift, GraduationCap, Sparkles, Trophy } from 'lucide-react';
+import { ChevronLeft, Compass, Gift, GraduationCap, Sparkles, Trophy, Users } from 'lucide-react';
 import { initials } from '../lib/format';
 import { useAppBack } from '../lib/navigation';
 import { useMe } from '../lib/queries';
@@ -14,9 +14,10 @@ const TABS = [
   { to: '/story', label: 'Обучение', icon: GraduationCap, end: false },
   { to: '/house', label: 'Кубок школы', icon: Trophy, end: false },
   { to: '/wardrobe', label: 'Гардероб', icon: Sparkles, end: false },
+  { to: '/friends', label: 'Друзья', icon: Users, end: false },
 ];
 
-const TAB_PATHS = new Set(['/', '/story', '/house', '/wardrobe']);
+const TAB_PATHS = new Set(['/', '/story', '/house', '/wardrobe', '/friends']);
 
 export function AppShell() {
   const { data: me } = useMe();

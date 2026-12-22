@@ -1,5 +1,7 @@
 import type {
   ApiErrorShape,
+  BindReferralResponse,
+  BuyChestResponse,
   BuyDustChestResponse,
   DestroyItemResponse,
   DailyPracticeResponse,
@@ -8,8 +10,10 @@ import type {
   HomeResponse,
   MeResponse,
   OpenChestResponse,
+  PaymentStatusResponse,
   PracticeResult,
   PublicQuiz,
+  ReferralsResponse,
   SortingResultResponse,
   StoryChapterResponse,
   StoryChooseResponse,
@@ -141,6 +145,14 @@ export const api = {
   equip: (slot: EquipmentSlot, itemId: string | null) =>
     request<EquipResponse>('/wardrobe/equip', { method: 'POST', body: { slot, itemId } }),
   destroyItem: (itemId: string) => request<DestroyItemResponse>('/wardrobe/destroy', { method: 'POST', body: { itemId } }),
+
+  // Покупка сундуков за Telegram Stars
+  buyStarsChest: (chestId: string) => request<BuyChestResponse>('/payments/chest', { method: 'POST', body: { chestId } }),
+  getPayment: (paymentId: number) => request<PaymentStatusResponse>(`/payments/${paymentId}`),
+
+  // Друзья (рефералы)
+  getReferrals: () => request<ReferralsResponse>('/referrals'),
+  bindReferral: (code: string) => request<BindReferralResponse>('/referrals/bind', { method: 'POST', body: { code } }),
 };
 
 export type WardrobeItemDto = WardrobeItem;

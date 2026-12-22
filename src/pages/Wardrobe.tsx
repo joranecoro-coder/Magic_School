@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Gift, Info, Sparkles, Trash2 } from 'lucide-react';
-import type { EquipmentSlot, Item, OpenChestResponse, WardrobeItem } from '@shared/types';
+import { ChevronDown, Gift, Info, Sparkles, Star, Trash2 } from 'lucide-react';
+import type { BuyChestResponse, EquipmentSlot, Item, OpenChestResponse, PaymentStatusResponse, WardrobeItem } from '@shared/types';
 import { ITEM_TYPE_LABELS, RARITY_META, SLOT_LABELS, SLOT_ORDER, isProtectedStarterItem } from '@shared/constants';
 import { api, errorMessage } from '../lib/api';
 import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
-import { haptic } from '../lib/telegram';
+import { haptic, openInvoice } from '../lib/telegram';
 import { ChestArt, GameCrest, HouseCrest, ItemTile, WandArt } from '../components/Art';
 import { CharacterVisual } from '../components/Character';
 import { ShareCardButton } from '../components/ShareCard';
@@ -17,6 +17,19 @@ import { Button, Card, EmptyState, ErrorState, Modal, ProgressBar, RarityChip, S
 const DUST_NOTE = 'Дубликаты и стёртые в пыль вещи превращаются в пыль: обычный предмет — 5, синий — 12, фиолетовый — 30, золотой — 200. Пыль можно обменять на сундуки в разделе «Сундуки».';
 const LEFT_SLOTS: EquipmentSlot[] = ['hat', 'mantle', 'wand'];
 const RIGHT_SLOTS: EquipmentSlot[] = ['broom', 'pet'];
+
+const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/** После оплаты счёта вебхук Telegram может прийти с небольшой задержкой — ждём подтверждения. */
+async function waitForPaidPayment(paymentId: number): Promise<PaymentStatusResponse | null> {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const payment = await api.getPayment(paymentId);
+    if (payment.status === 'paid') return payment;
+    if (payment.status === 'failed') throw new Error('Оплата не прошла. Попробуй ещё раз.');
+    await sleep(900);
+  }
+  return null;
+}
 
 export function WardrobePage() {
   const { data: me } = useMe();
@@ -61,6 +74,40 @@ export function WardrobePage() {
       haptic('error');
       toast.show(errorMessage(error), 'error');
       await invalidate(queryKeys.wardrobe, queryKeys.me);
+    },
+  });
+
+  const buyStarsChest = useMutation({
+    mutationFn: async (chestId: string) => {
+      const response: BuyChestResponse = await api.buyStarsChest(chestId);
+      if (response.mode === 'demo') return { chestName: response.chestName };
+      if (!response.invoiceUrl) throw new Error('Не удалось получить ссылку на оплату');
+      const invoiceUrl = response.invoiceUrl;
+      await new Promise<void>((resolve, reject) => {
+        const opened = openInvoice(invoiceUrl, (status) => {
+          if (status === 'paid') {
+            waitForPaidPayment(response.paymentId)
+              .then(() => resolve())
+              .catch((error: unknown) => reject(error));
+          } else if (status === 'cancelled') {
+            reject(new Error('Оплата отменена'));
+          } else {
+            reject(new Error('Оплата не завершена. Попробуй ещё раз.'));
+          }
+        });
+        if (!opened) reject(new Error('Открой приложение в Telegram, чтобы оплатить звёздами'));
+      });
+      return { chestName: response.chestName };
+    },
+    onSuccess: async (result) => {
+      haptic('success');
+      toast.show(`«${result.chestName}» ждёт в закрытых сундуках`, 'success');
+      await invalidate(queryKeys.wardrobe, queryKeys.me, queryKeys.home);
+    },
+    onError: async (error) => {
+      haptic('error');
+      toast.show(errorMessage(error), 'error');
+      await invalidate(queryKeys.wardrobe, queryKeys.me, queryKeys.home);
     },
   });
 
@@ -118,6 +165,9 @@ export function WardrobePage() {
   const dustOffers = me.config.dustChests
     .map((offer) => ({ offer, chest: data.chests.find((chest) => chest.id === offer.chestId) ?? null }))
     .filter((entry): entry is { offer: (typeof me.config.dustChests)[number]; chest: (typeof data.chests)[number] } => entry.chest !== null);
+  const starsOffers = me.config.starsChests
+    .map((offer) => ({ offer, chest: data.chests.find((chest) => chest.id === offer.chestId) ?? null }))
+    .filter((entry): entry is { offer: (typeof me.config.starsChests)[number]; chest: (typeof data.chests)[number] } => entry.chest !== null);
 
   const pickerItems = pickerSlot ? inventory.filter((entry) => entry.item.type === pickerSlot) : [];
   const pickerEquippedId = pickerSlot ? data.equipment[pickerSlot] : null;
@@ -323,6 +373,63 @@ export function WardrobePage() {
             </>
           )}
 
+          {starsOffers.length > 0 && (
+            <>
+              <SectionTitle
+                title="Купить за Telegram Stars"
+                hint="Оплата проходит через Telegram; сундук появится в закрытых сундуках"
+                action={
+                  <span className="pill pill--gold">
+                    <Star size={13} /> Telegram Stars
+                  </span>
+                }
+              />
+              <div className="dust-shop-list">
+                {starsOffers.map(({ offer, chest }) => {
+                  const busy = buyStarsChest.isPending && buyStarsChest.variables === chest.id;
+                  return (
+                    <div key={chest.id} className="dust-shop dust-shop--stars" style={vars({ '--chest': chest.accent })}>
+                      <ChestArt chest={chest} size={68} />
+                      <div className="dust-shop__body">
+                        <div className="dust-shop__head">
+                          <div className="dust-shop__title">
+                            <strong>{chest.name}</strong>
+                            <span>{chest.subtitle}</span>
+                          </div>
+                          <span className="pill pill--gold">
+                            <Star size={13} /> {offer.price} ⭐
+                          </span>
+                        </div>
+                        <div className="odds-rarity-list odds-rarity-list--compact" aria-label={`Шансы редкостей в «${chest.name}»`}>
+                          {chest.rarityOdds.map((row) => (
+                            <span
+                              key={row.rarity}
+                              className="odds-rarity"
+                              style={vars({ '--rarity': RARITY_META[row.rarity].color })}
+                            >
+                              <span>{RARITY_META[row.rarity].label}</span>
+                              <b>{formatPercent(row.percent)}</b>
+                            </span>
+                          ))}
+                        </div>
+                        <Button
+                          size="md"
+                          full
+                          loading={busy}
+                          icon={<Star size={16} />}
+                          disabled={buyStarsChest.isPending && !busy}
+                          onClick={() => buyStarsChest.mutate(chest.id)}
+                        >
+                          {`Купить за ${offer.price} ⭐`}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
           {data.unopened.length === 0 ? (
             <EmptyState
               icon={<Gift size={24} />}
@@ -377,10 +484,9 @@ export function WardrobePage() {
           )}
 
           {/* Шансы сундуков */}
-          <SectionTitle title="Шансы сундуков" hint="Честно и без тайных процентов" />
+          <SectionTitle title="Шансы сундуков" hint="Вероятности редкостей и каждого предмета — без скрытых весов" />
           <div className="odds-list">
             {data.chests.map((chest) => {
-              const totalWeight = chest.entries.reduce((sum, entry) => sum + entry.weight, 0);
               const pityItem = chest.pity ? catalogById.get(chest.pity.itemId) : null;
               return (
                 <details key={chest.id} className="odds-card" style={vars({ '--chest': chest.accent })}>
@@ -394,12 +500,28 @@ export function WardrobePage() {
                   </summary>
                   <div className="odds-card__body">
                     <p className="card-text">{chest.description}</p>
+                    <div className="odds-rarity-list" aria-label={`Шансы редкостей в «${chest.name}»`}>
+                      {chest.rarityOdds.map((row) => (
+                        <span
+                          key={row.rarity}
+                          className="odds-rarity"
+                          style={vars({ '--rarity': RARITY_META[row.rarity].color })}
+                        >
+                          <span>{RARITY_META[row.rarity].label}</span>
+                          <b>{formatPercent(row.percent)}</b>
+                        </span>
+                      ))}
+                    </div>
                     <div className="odds-card__sources">
                       {chest.sources.map((source) => (
                         <span key={source} className="pill">
                           {source}
                         </span>
                       ))}
+                    </div>
+                    <div className="odds-rows-head">
+                      <span>Предмет</span>
+                      <span>Шанс</span>
                     </div>
                     <ul className="odds-rows">
                       {chest.entries.map((entry) => {
@@ -413,7 +535,7 @@ export function WardrobePage() {
                               <span>{ITEM_TYPE_LABELS[item.type]}</span>
                             </div>
                             <RarityChip rarity={item.rarity} />
-                            <b className="odds-row__percent">{formatPercent((entry.weight / totalWeight) * 100)}</b>
+                            <b className="odds-row__percent">{formatPercent(entry.percent)}</b>
                           </li>
                         );
                       })}

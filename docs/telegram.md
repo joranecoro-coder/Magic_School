@@ -26,6 +26,7 @@ DATABASE_PATH=./data/academy.sqlite
 CONTENT_DIR=./content
 
 TELEGRAM_BOT_TOKEN=123456789:AA...
+TELEGRAM_BOT_USERNAME=my_academy_bot
 TELEGRAM_WEBHOOK_SECRET=<длинная случайная строка>
 
 DEMO_MODE=false
@@ -58,7 +59,7 @@ npm run telegram:setup
 
 Скрипт `scripts/telegram-setup.ts` читает `.env` и вызывает Telegram Bot API:
 
-- `setWebhook` → `https://<APP_URL>/api/telegram/webhook` с `secret_token` и `allowed_updates: ["message"]`;
+- `setWebhook` → `https://<APP_URL>/api/telegram/webhook` с `secret_token` и `allowed_updates: ["message", "pre_checkout_query"]`;
 - `setChatMenuButton` → кнопка меню «Открыть академию» с типом `web_app` и адресом `APP_URL`;
 - `setMyCommands` → команды `/start` («Открыть письмо из академии») и `/help` («Как играть»).
 
@@ -105,7 +106,8 @@ curl "https://api.telegram.org/bot<TOKEN>/getWebhookInfo"
 - Если задан `TELEGRAM_WEBHOOK_SECRET`, сервер сверяет заголовок `X-Telegram-Bot-Api-Secret-Token`; при несовпадении — `401`.
 - Если секрет пуст, вебхук принимается только при `DEMO_MODE=true`, иначе — `403`.
 - Обработчик отвечает `200 {"ok":true}` почти всегда, чтобы Telegram не повторял доставку; ошибки обработки пишутся в лог.
-- Сейчас бот отвечает только на `/start` и `/help`. Уведомления и рассылки — в [roadmap.md](roadmap.md).
+- Бот отвечает на `/start` (в том числе `/start <реферальный_код>` — открывает Mini App с `?ref=<код>`) и `/help`, обрабатывает `pre_checkout_query` и `successful_payment` для покупки сундуков за Telegram Stars. После обновления кода перезапустите `npm run telegram:setup`, чтобы вебхук подписался на `pre_checkout_query`. Уведомления и рассылки — в [roadmap.md](roadmap.md).
+- Для ссылок-приглашений задайте `TELEGRAM_BOT_USERNAME` (без `@`). Без него ссылка в демо-режиме ведёт на `APP_URL/?ref=<код>`.
 
 ## Если что-то не работает
 

@@ -1,9 +1,12 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { errorMessage } from './lib/api';
+import { api, errorMessage } from './lib/api';
 import { useMe } from './lib/queries';
+import { getStartParam } from './lib/telegram';
 import { AppShell } from './components/Layout';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ErrorState, ScreenLoader } from './components/Ui';
+import { FriendsPage } from './pages/Friends';
 import { HomePage } from './pages/Home';
 import { HousePage } from './pages/House';
 import { PracticePage } from './pages/Practice';
@@ -20,6 +23,27 @@ import { WandFlow } from './pages/onboarding/WandFlow';
 
 export function App() {
   const meQuery = useMe();
+  const playerId = meQuery.data?.player.id ?? null;
+
+  // Привязка к пригласившему: код приходит из start_param Telegram или ?ref= в демо-режиме.
+  useEffect(() => {
+    if (!playerId) return;
+    const url = new URL(window.location.href);
+    const code = (getStartParam() || url.searchParams.get('ref') || '').trim();
+    if (!code) return;
+    const attemptKey = `academy.referral.${playerId}.${code}`;
+    try {
+      if (window.sessionStorage.getItem(attemptKey)) return;
+      window.sessionStorage.setItem(attemptKey, '1');
+    } catch {
+      // приватный режим — привязка всё равно идемпотентна на сервере
+    }
+    void api.bindReferral(code).catch(() => undefined);
+    if (url.searchParams.has('ref')) {
+      url.searchParams.delete('ref');
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, [playerId]);
 
   if (meQuery.isPending) {
     return (
@@ -74,6 +98,7 @@ export function App() {
           <Route path="study/:subject" element={<StudyGamePage />} />
           <Route path="house" element={<HousePage />} />
           <Route path="wardrobe" element={<WardrobePage />} />
+          <Route path="friends" element={<FriendsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

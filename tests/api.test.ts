@@ -5,14 +5,18 @@ import { createApp, type CreateAppOptions } from '../server/app';
 import type { AppContext } from '../server/context';
 import { cycleIndex } from '../server/time';
 import type {
+  BindReferralResponse,
+  BuyChestResponse,
   BuyDustChestResponse,
   DailyPracticeResponse,
   DestroyItemResponse,
   HomeResponse,
   MeResponse,
   OpenChestResponse,
+  PaymentStatusResponse,
   PracticeResult,
   PublicQuiz,
+  ReferralsResponse,
   SortingResultResponse,
   StoryChapterResponse,
   StoryListResponse,
@@ -98,9 +102,12 @@ function answerCorrect(ctx: AppContext, quiz: PublicQuiz, kind: 'daily' | 'weekl
   );
 }
 
-async function completeOnboarding(t: TestApp, user = 'tester') {
+async function completeOnboarding(t: TestApp, user = 'tester', options: { sortingOption?: 0 | 1 } = {}) {
   const post = <T>(url: string, payload?: unknown) => t.post<T>(url, payload, user);
   const get = <T>(url: string) => t.get<T>(url, user);
+  const finalSortingOption = options.sortingOption ?? 1;
+  const finalHouseSlug = finalSortingOption === 1 ? 'tumana' : 'vspolokh';
+  const finalHouseName = finalSortingOption === 1 ? 'Морвейн' : 'Арденор';
   const letter = await post<MeResponse>('/api/onboarding/letter/read');
   expect(letter.status).toBe(200);
   expect(letter.body.player.stage).toBe('wand_test');
@@ -147,30 +154,34 @@ async function completeOnboarding(t: TestApp, user = 'tester') {
   expect(sortingFirst.body.scores[0]?.percent).toBeGreaterThanOrEqual(45);
 
   const sortingRetake = await post<SortingResultResponse>('/api/onboarding/sorting/submit', {
-    answers: answerAll(sortingResponse.body.quiz, 1),
+    answers: answerAll(sortingResponse.body.quiz, finalSortingOption),
   });
   expect(sortingRetake.status).toBe(200);
-  expect(sortingRetake.body.house.slug).toBe('tumana');
+  expect(sortingRetake.body.house.slug).toBe(finalHouseSlug);
 
   const sortingConfirm = await post<MeResponse>('/api/onboarding/sorting/confirm');
   expect(sortingConfirm.status).toBe(200);
   expect(sortingConfirm.body.player.stage).toBe('character');
-  expect(sortingConfirm.body.player.houseSlug).toBe('tumana');
-  expect(sortingConfirm.body.house?.name).toBe('Морвейн');
+  expect(sortingConfirm.body.player.houseSlug).toBe(finalHouseSlug);
+  expect(sortingConfirm.body.house?.name).toBe(finalHouseName);
   expect(sortingConfirm.body.starterWand?.id).toBe('ash-star');
   expect(sortingConfirm.body.unopenedChestsCount).toBe(1);
-  expect(sortingConfirm.body.equipped.mantle?.id).toBe('mantle-starter-tumana');
+  expect(sortingConfirm.body.equipped.mantle?.id).toBe(`mantle-starter-${finalHouseSlug}`);
   expect(sortingConfirm.body.equipped.broom?.id).toBe('broom-starter');
 
   // После распределения доступны только два портрета своего дома.
-  const wrongHouseCharacter = await post<{ error: { code: string } }>('/api/character', { characterId: 'portrait-a1' });
+  const housePortraits = t.ctx.content.characters.filter((c) => c.portrait && c.houseSlug === finalHouseSlug);
+  const otherPortrait = t.ctx.content.characters.find((c) => c.portrait && c.houseSlug && c.houseSlug !== finalHouseSlug)!;
+  const chosenPortrait = housePortraits[1]!;
+  const lockedPortrait = housePortraits[0]!;
+  const wrongHouseCharacter = await post<{ error: { code: string } }>('/api/character', { characterId: otherPortrait.id });
   expect(wrongHouseCharacter.status).toBe(400);
   expect(wrongHouseCharacter.body.error.code).toBe('CHARACTER_HOUSE_MISMATCH');
-  const chosen = await post<MeResponse>('/api/character', { characterId: 'portrait-m2' });
+  const chosen = await post<MeResponse>('/api/character', { characterId: chosenPortrait.id });
   expect(chosen.status).toBe(200);
   expect(chosen.body.player.stage).toBe('ready');
-  expect(chosen.body.character?.houseSlug).toBe('tumana');
-  const lockedCharacter = await post<{ error: { code: string } }>('/api/character', { characterId: 'portrait-m1' });
+  expect(chosen.body.character?.houseSlug).toBe(finalHouseSlug);
+  const lockedCharacter = await post<{ error: { code: string } }>('/api/character', { characterId: lockedPortrait.id });
   expect(lockedCharacter.status).toBe(409);
   expect(lockedCharacter.body.error.code).toBe('CHARACTER_LOCKED');
   return chosen.body;
@@ -424,8 +435,8 @@ describe('API: полный игровой путь', () => {
     const travelChests = wardrobe0.body.unopened.filter((c) => c.chestId === 'travel');
     const forgedChest = wardrobe0.body.unopened.find((c) => c.chestId === 'forged')!;
 
-    // Первое открытие: random 0.01 → первый предмет таблицы (mantle-travel).
-    t.setRng(0.01);
+    // Первое открытие: random 0.001 → первый предмет таблицы (mantle-travel).
+    t.setRng(0.001);
     const open1 = await t.post<OpenChestResponse>(`/api/chests/${travelChests[0]!.id}/open`);
     expect(open1.status).toBe(200);
     expect(open1.body.item.id).toBe('mantle-travel');
@@ -746,6 +757,186 @@ describe('API: полный игровой путь', () => {
 
     const ledgerCount = (t.ctx.db.prepare('SELECT COUNT(*) AS count FROM point_ledger WHERE player_id = ?').get(ready.player.id) as { count: number }).count;
     expect(ledgerCount).toBe(1);
+  });
+
+  it('покупка сундука за Telegram Stars в демо-режиме и идемпотентный вебхук оплаты', async () => {
+    const t = await makeApp();
+    const ready = await completeOnboarding(t);
+
+    const wardrobe0 = await t.get<WardrobeResponse>('/api/wardrobe');
+    expect(wardrobe0.body.unopened).toHaveLength(1);
+    const travelOdds = wardrobe0.body.chests.find((chest) => chest.id === 'travel')!;
+    expect(travelOdds.rarityOdds).toEqual([
+      { rarity: 'common', percent: 80 },
+      { rarity: 'rare', percent: 17.5 },
+      { rarity: 'epic', percent: 2 },
+      { rarity: 'mythic', percent: 0.5 },
+    ]);
+    expect(Object.keys(travelOdds.entries[0]!)).toEqual(['itemId', 'percent']);
+    expect(wardrobe0.body.chests.find((chest) => chest.id === 'forged')!.rarityOdds).toEqual([
+      { rarity: 'rare', percent: 80 },
+      { rarity: 'epic', percent: 15 },
+      { rarity: 'mythic', percent: 5 },
+    ]);
+    expect(wardrobe0.body.chests.find((chest) => chest.id === 'stellar')!.rarityOdds).toEqual([
+      { rarity: 'epic', percent: 80 },
+      { rarity: 'mythic', percent: 20 },
+    ]);
+
+    // В демо-режиме вне Telegram покупка сразу выдаёт сундук.
+    const buy = await t.post<BuyChestResponse>('/api/payments/chest', { chestId: 'forged' });
+    expect(buy.status).toBe(200);
+    expect(buy.body).toMatchObject({ mode: 'demo', chestId: 'forged', chestName: 'Кованый сундук', stars: 49 });
+    const payment = await t.get<PaymentStatusResponse>(`/api/payments/${buy.body.paymentId}`);
+    expect(payment.status).toBe(200);
+    expect(payment.body).toMatchObject({ chestId: 'forged', stars: 49, status: 'paid', granted: true });
+    await completeOnboarding(t, 'tester2');
+    const foreignPayment = await t.get<{ error: { code: string } }>(`/api/payments/${buy.body.paymentId}`, 'tester2');
+    expect(foreignPayment.status).toBe(404);
+
+    const notOffered = await t.post<{ error: { code: string } }>('/api/payments/chest', { chestId: 'travel' });
+    expect(notOffered.status).toBe(400);
+    expect(notOffered.body.error.code).toBe('CHEST_NOT_OFFERED');
+    const unknown = await t.post<{ error: { code: string } }>('/api/payments/chest', { chestId: 'unknown' });
+    expect(unknown.status).toBe(400);
+
+    const wardrobe1 = await t.get<WardrobeResponse>('/api/wardrobe');
+    expect(wardrobe1.body.unopened.filter((entry) => entry.chestId === 'forged')).toHaveLength(1);
+    expect(wardrobe1.body.unopened.find((entry) => entry.chestId === 'forged')?.sourceLabel).toBe('Покупка за Telegram Stars');
+
+    // Вебхук successful_payment: платёж отмечается оплаченным, сундук выдаётся ровно один раз.
+    const nowIso = new Date().toISOString();
+    t.ctx.db
+      .prepare(
+        `INSERT INTO payments (player_id, chest_id, stars, status, payload, created_at)
+         VALUES (?, 'stellar', 299, 'pending', 'chest:test-webhook', ?)`,
+      )
+      .run(ready.player.id, nowIso);
+    const update = {
+      update_id: 100,
+      message: {
+        chat: { id: 123 },
+        successful_payment: {
+          currency: 'XTR',
+          total_amount: 299,
+          invoice_payload: 'chest:test-webhook',
+          telegram_payment_charge_id: 'charge-test-1',
+          provider_payment_charge_id: 'provider-1',
+        },
+      },
+    };
+    const hook1 = await t.app.inject({ method: 'POST', url: '/api/telegram/webhook', payload: update });
+    expect(hook1.statusCode).toBe(200);
+    const hook2 = await t.app.inject({ method: 'POST', url: '/api/telegram/webhook', payload: update });
+    expect(hook2.statusCode).toBe(200);
+    const stellarRows = t.ctx.db
+      .prepare("SELECT COUNT(*) AS count FROM player_chests WHERE player_id = ? AND chest_id = 'stellar'")
+      .get(ready.player.id) as { count: number };
+    expect(stellarRows.count).toBe(1);
+    const paidRow = t.ctx.db.prepare("SELECT status, telegram_payment_charge_id FROM payments WHERE payload = 'chest:test-webhook'").get() as {
+      status: string;
+      telegram_payment_charge_id: string;
+    };
+    expect(paidRow).toEqual({ status: 'paid', telegram_payment_charge_id: 'charge-test-1' });
+
+    // Некорректный pre_checkout_query обрабатывается без падения (в демо-режиме без токена бота).
+    const preCheckout = await t.app.inject({
+      method: 'POST',
+      url: '/api/telegram/webhook',
+      payload: { update_id: 101, pre_checkout_query: { id: 'q1', currency: 'XTR', total_amount: 1, invoice_payload: 'unknown' } },
+    });
+    expect(preCheckout.statusCode).toBe(200);
+  });
+
+  it('рефералы: привязка по коду, 25 очков друга → один «Кованый сундук» пригласившему, список приглашённых', async () => {
+    const t = await makeApp();
+    const inviter = await completeOnboarding(t, 'tester');
+
+    const referrals0 = await t.get<ReferralsResponse>('/api/referrals');
+    expect(referrals0.status).toBe(200);
+    expect(referrals0.body.code).toMatch(/^[a-z0-9]{4,64}$/);
+    expect(referrals0.body.link).toBe(`http://localhost:5173/?ref=${referrals0.body.code}`);
+    expect(referrals0.body.thresholdPoints).toBe(25);
+    expect(referrals0.body.rewardChestId).toBe('forged');
+    expect(referrals0.body.rewardChestName).toBe('Кованый сундук');
+    expect(referrals0.body.invited).toEqual([]);
+    const code = referrals0.body.code;
+
+    // Сам себя пригласить нельзя; неизвестный код отклоняется.
+    const selfBind = await t.post<BindReferralResponse>('/api/referrals/bind', { code });
+    expect(selfBind.status).toBe(200);
+    expect(selfBind.body).toEqual({ bound: false, reason: 'self' });
+    const unknownBind = await t.post<BindReferralResponse>('/api/referrals/bind', { code: 'zzzzzzzz' }, 'tester2');
+    expect(unknownBind.body).toEqual({ bound: false, reason: 'unknown_code' });
+
+    // Новый игрок tester2 привязывается до онбординга; повторная привязка невозможна.
+    const bind = await t.post<BindReferralResponse>('/api/referrals/bind', { code }, 'tester2');
+    expect(bind.status).toBe(200);
+    expect(bind.body).toEqual({ bound: true, reason: 'bound' });
+    const bindAgain = await t.post<BindReferralResponse>('/api/referrals/bind', { code }, 'tester2');
+    expect(bindAgain.body).toEqual({ bound: false, reason: 'already_bound' });
+
+    // Приглашённый проходит онбординг и попадает на другой факультет (Арденор, а не Морвейн).
+    const invitee = await completeOnboarding(t, 'tester2', { sortingOption: 0 });
+    expect(invitee.player.houseSlug).toBe('vspolokh');
+    expect(invitee.player.houseSlug).not.toBe(inviter.player.houseSlug);
+
+    const submitDaily = async (user: string) => {
+      const quiz = await t.get<DailyPracticeResponse>('/api/practice/daily', user);
+      expect(quiz.body.quiz).toBeDefined();
+      const result = await t.post<PracticeResult>(
+        '/api/practice/daily/submit',
+        { quizKey: quiz.body.quiz!.key, answers: answerCorrect(t.ctx, quiz.body.quiz!, 'daily') },
+        user,
+      );
+      expect(result.status).toBe(200);
+      expect(result.body.pointsAwarded).toBe(10);
+    };
+
+    // День 1: 10 очков — награды ещё нет.
+    await submitDaily('tester2');
+    const refs1 = await t.get<ReferralsResponse>('/api/referrals');
+    expect(refs1.body.invited).toHaveLength(1);
+    expect(refs1.body.invited[0]).toMatchObject({
+      displayName: 'Тестер Два',
+      houseSlug: 'vspolokh',
+      houseName: 'Арденор',
+      points: 10,
+      rewardGranted: false,
+    });
+
+    // День 2: 20 очков — награды ещё нет.
+    t.setNow(new Date('2026-12-15T09:00:00Z'));
+    await submitDaily('tester2');
+    let inviterWardrobe = await t.get<WardrobeResponse>('/api/wardrobe');
+    expect(inviterWardrobe.body.unopened.filter((entry) => entry.chestId === 'forged')).toHaveLength(0);
+
+    // День 3: 30 очков ≥ 25 — пригласивший получает один «Кованый сундук».
+    t.setNow(new Date('2026-12-16T09:00:00Z'));
+    await submitDaily('tester2');
+    const refs3 = await t.get<ReferralsResponse>('/api/referrals');
+    expect(refs3.body.invited[0]).toMatchObject({ points: 30, rewardGranted: true });
+    expect(refs3.body.rewardedCount).toBe(1);
+    expect(refs3.body.totalInvited).toBe(1);
+    inviterWardrobe = await t.get<WardrobeResponse>('/api/wardrobe');
+    const forgedChests = inviterWardrobe.body.unopened.filter((entry) => entry.chestId === 'forged');
+    expect(forgedChests).toHaveLength(1);
+    expect(forgedChests[0]?.sourceLabel).toBe('Друг набрал 25 очков');
+
+    // День 4: очки растут, но награда за того же друга повторно не выдаётся.
+    t.setNow(new Date('2026-12-17T09:00:00Z'));
+    await submitDaily('tester2');
+    inviterWardrobe = await t.get<WardrobeResponse>('/api/wardrobe');
+    expect(inviterWardrobe.body.unopened.filter((entry) => entry.chestId === 'forged')).toHaveLength(1);
+    const refs4 = await t.get<ReferralsResponse>('/api/referrals');
+    expect(refs4.body.invited[0]?.points).toBe(40);
+    expect(refs4.body.rewardedCount).toBe(1);
+
+    // У приглашённого своя вкладка «Друзья» пуста — его награда только у пригласившего.
+    const inviteeRefs = await t.get<ReferralsResponse>('/api/referrals', 'tester2');
+    expect(inviteeRefs.status).toBe(200);
+    expect(inviteeRefs.body.invited).toEqual([]);
+    expect(inviteeRefs.body.code).not.toBe(code);
   });
 
   it('закрывает API без Telegram initData, когда DEMO_MODE выключен', async () => {

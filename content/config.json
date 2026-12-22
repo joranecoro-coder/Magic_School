@@ -4,23 +4,64 @@
   "seasonName": "Первый звон",
   "seasonTagline": "Четыре дома. Семь ветров. Один пропущенный звон.",
   "timezone": "Europe/Moscow",
-  "dailyPoints": [2, 3, 5],
+  "dailyPoints": [
+    2,
+    3,
+    5
+  ],
   "weeklyPointsPerQuestion": 2,
   "weeklyRequiredPractices": 3,
   "studyCooldownHours": 12,
   "weeklyChestId": "forged",
   "welcomeChestId": "travel",
   "dustChests": [
-    { "chestId": "travel", "price": 60 },
-    { "chestId": "forged", "price": 150, "weeklyLimit": 3 },
-    { "chestId": "stellar", "price": 500, "weeklyLimit": 1 }
+    {
+      "chestId": "travel",
+      "price": 60
+    },
+    {
+      "chestId": "forged",
+      "price": 150,
+      "weeklyLimit": 3
+    },
+    {
+      "chestId": "stellar",
+      "price": 500,
+      "weeklyLimit": 1
+    }
   ],
   "chapterRewardDust": 15,
   "leaderboardSize": 5,
   "streakRewards": [
-    { "day": 3, "chestId": "travel" },
-    { "day": 7, "chestId": "forged" },
-    { "day": 14, "chestId": "stellar" },
-    { "day": 28, "chestId": "stellar" }
-  ]
+    {
+      "day": 3,
+      "chestId": "travel"
+    },
+    {
+      "day": 7,
+      "chestId": "forged"
+    },
+    {
+      "day": 14,
+      "chestId": "stellar"
+    },
+    {
+      "day": 28,
+      "chestId": "stellar"
+    }
+  ],
+  "starsChests": [
+    {
+      "chestId": "forged",
+      "price": 49
+    },
+    {
+      "chestId": "stellar",
+      "price": 299
+    }
+  ],
+  "referral": {
+    "rewardChestId": "forged",
+    "thresholdPoints": 25
+  }
 }

@@ -12,6 +12,7 @@ export interface AppOptions {
   demoMode?: boolean;
   demoSeed?: boolean;
   botToken?: string;
+  botUsername?: string;
   webhookSecret?: string;
   appUrl?: string;
   clock?: () => Date;
@@ -27,6 +28,7 @@ export interface AppContext {
   demoMode: boolean;
   demoSeed: boolean;
   botToken: string;
+  botUsername: string;
   webhookSecret: string;
   appUrl: string;
   authConfig: AuthConfig;
@@ -69,6 +71,7 @@ export function buildContext(options: AppOptions = {}): AppContext {
   const demoMode = options.demoMode ?? envBool(process.env.DEMO_MODE, !isProduction);
   const demoSeed = options.demoSeed ?? (envBool(process.env.DEMO_SEED, demoMode) && demoMode);
   const botToken = options.botToken ?? process.env.TELEGRAM_BOT_TOKEN ?? '';
+  const botUsername = (options.botUsername ?? process.env.TELEGRAM_BOT_USERNAME ?? '').replace(/^@/, '').trim();
   const webhookSecret = options.webhookSecret ?? process.env.TELEGRAM_WEBHOOK_SECRET ?? '';
   const appUrl = (options.appUrl ?? process.env.APP_URL ?? (isProduction ? 'http://localhost:3000' : 'http://localhost:5173')).replace(/\/+$/, '');
   const content = loadContent(options.contentDir);
@@ -82,6 +85,7 @@ export function buildContext(options: AppOptions = {}): AppContext {
     demoMode,
     demoSeed,
     botToken,
+    botUsername,
     webhookSecret,
     appUrl,
     authConfig: { botToken, demoMode, maxAgeSeconds: maxAge },

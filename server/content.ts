@@ -130,6 +130,8 @@ const configSchema = z.object({
   dustChests: z
     .array(z.object({ chestId: z.string().min(2), price: z.number().int().positive(), weeklyLimit: z.number().int().positive().optional() }))
     .min(1),
+  starsChests: z.array(z.object({ chestId: z.string().min(2), price: z.number().int().positive() })).min(1),
+  referral: z.object({ rewardChestId: z.string().min(2), thresholdPoints: z.number().int().positive() }),
   chapterRewardDust: z.number().int().nonnegative(),
   leaderboardSize: z.number().int().positive(),
   streakRewards: z.array(z.object({ day: z.number().int().positive(), chestId: z.string().min(2) })),
@@ -394,7 +396,6 @@ export function loadContent(explicitDir?: string): AppContent {
   const lootableItems = items.filter((i) => i.lootable);
   if (lootableItems.length === 0) issues.push('items.json: нет предметов для сундуков (lootable: true)');
   for (const item of items) {
-    if (item.rarity === 'common' && item.lootable) issues.push(`items.json: обычный предмет «${item.id}» не должен выпадать из сундуков`);
     if (item.rarity !== 'common' && !item.lootable) issues.push(`items.json: редкий и выше предмет «${item.id}» должен участвовать в сундуках`);
     if (!item.color) issues.push(`items.json: у «${item.id}» не указан color`);
   }
@@ -402,6 +403,14 @@ export function loadContent(explicitDir?: string): AppContent {
   const rarities = ['common', 'rare', 'epic', 'mythic'] as const;
   for (const type of itemTypes) {
     for (const rarity of rarities) {
+      if (rarity === 'common') {
+        // Обычные вещи: 4 стартовых (lootable: false) и 4 выпадающих из сундуков (lootable: true).
+        const starterCount = items.filter((item) => item.type === type && item.rarity === 'common' && !item.lootable).length;
+        const dropCount = items.filter((item) => item.type === type && item.rarity === 'common' && item.lootable).length;
+        if (starterCount !== 4) issues.push(`items.json: для ${type}/common стартовых должно быть 4 варианта, сейчас ${starterCount}`);
+        if (dropCount !== 4) issues.push(`items.json: для ${type}/common выпадающих должно быть 4 варианта, сейчас ${dropCount}`);
+        continue;
+      }
       const count = items.filter((item) => item.type === type && item.rarity === rarity).length;
       if (count !== 4) issues.push(`items.json: для ${type}/${rarity} должно быть 4 варианта, сейчас ${count}`);
     }
@@ -438,6 +447,21 @@ export function loadContent(explicitDir?: string): AppContent {
   }
   if (new Set(config.dustChests.map((offer) => offer.chestId)).size !== config.dustChests.length) {
     issues.push('config.json: dustChests не должен повторять один и тот же сундук');
+  }
+  for (const offer of config.starsChests) {
+    if (!chestById.has(offer.chestId)) issues.push(`config.json: starsChests → «${offer.chestId}» не найден в chests.json`);
+  }
+  if (new Set(config.starsChests.map((offer) => offer.chestId)).size !== config.starsChests.length) {
+    issues.push('config.json: starsChests не должен повторять один и тот же сундук');
+  }
+  if (!chestById.has(config.referral.rewardChestId)) {
+    issues.push(`config.json: referral.rewardChestId «${config.referral.rewardChestId}» не найден в chests.json`);
+  }
+  const chestItemIds = new Set(chests.flatMap((chest) => chest.entries.map((entry) => entry.itemId)));
+  for (const item of items) {
+    if (item.lootable && !chestItemIds.has(item.id)) {
+      issues.push(`chests.json: выпадающий предмет «${item.id}» не входит ни в один сундук`);
+    }
   }
   for (const reward of config.streakRewards) {
     if (!chestById.has(reward.chestId)) issues.push(`config.json: streakRewards → «${reward.chestId}» не найден в chests.json`);

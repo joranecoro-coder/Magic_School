@@ -98,9 +98,38 @@ export interface Chest {
   pity: { every: number; itemId: string } | null;
 }
 
+/** Шанс конкретного предмета в сундуке (в процентах, сумма по сундуку — 100). */
+export interface ChestOddsEntry {
+  itemId: string;
+  percent: number;
+}
+
+/** Суммарный шанс редкости в сундуке (в процентах, сумма — 100). */
+export interface ChestRarityOdds {
+  rarity: Rarity;
+  percent: number;
+}
+
+/** Сундук для клиента: только вероятности, без внутренних весов. */
+export interface ChestView extends Omit<Chest, 'entries'> {
+  entries: ChestOddsEntry[];
+  rarityOdds: ChestRarityOdds[];
+}
+
 export interface StreakReward {
   day: number;
   chestId: string;
+}
+
+export interface StarsChestOffer {
+  chestId: string;
+  /** Цена в Telegram Stars (валюта XTR). */
+  price: number;
+}
+
+export interface ReferralConfig {
+  rewardChestId: string;
+  thresholdPoints: number;
 }
 
 export interface DustChestOffer {
@@ -133,6 +162,10 @@ export interface Config {
   welcomeChestId: string;
   /** Сундуки, которые можно купить за пыль, их цены и недельные лимиты. */
   dustChests: DustChestOffer[];
+  /** Сундуки, которые можно купить за Telegram Stars, и их цены в звёздах. */
+  starsChests: StarsChestOffer[];
+  /** Реферальная награда: сундук за достижение порога очков приглашённым. */
+  referral: ReferralConfig;
   chapterRewardDust: number;
   leaderboardSize: number;
   streakRewards: StreakReward[];
@@ -521,7 +554,7 @@ export interface WardrobeResponse {
   inventory: WardrobeItem[];
   unopened: UnopenedChest[];
   recentOpened: OpenedChestRecord[];
-  chests: Chest[];
+  chests: ChestView[];
   /** Каталог всех предметов — нужен, чтобы показывать названия в шансах сундуков. */
   catalog: Item[];
   /** Сколько обменов пыли на каждый сундук уже потрачено за текущую неделю. */
@@ -709,6 +742,57 @@ export interface StudyResponse {
 export type StudySubmission =
   | { taskKey: string; input: string[]; elapsedMs: number }
   | { taskKey: string; collected: string[]; stirred: boolean; elapsedMs: number };
+
+// ---------- Покупка сундуков за Telegram Stars ----------
+
+export interface BuyChestResponse {
+  mode: 'telegram' | 'demo';
+  paymentId: number;
+  chestId: string;
+  chestName: string;
+  stars: number;
+  /** Для Telegram-режима — ссылка на счёт, которую открывает WebApp.openInvoice. */
+  invoiceUrl?: string;
+}
+
+export interface PaymentStatusResponse {
+  id: number;
+  chestId: string;
+  stars: number;
+  status: 'pending' | 'paid' | 'failed';
+  granted: boolean;
+}
+
+// ---------- Рефералы («Друзья») ----------
+
+export interface ReferralInvited {
+  id: number;
+  displayName: string;
+  houseSlug: HouseSlug | null;
+  houseName: string | null;
+  points: number;
+  joinedAt: string;
+  rewardGranted: boolean;
+  rewardGrantedAt: string | null;
+}
+
+export interface ReferralsResponse {
+  code: string;
+  /** Готовая ссылка-приглашение; пустая строка — собрать на клиенте из code. */
+  link: string;
+  thresholdPoints: number;
+  rewardChestId: string;
+  rewardChestName: string;
+  rewardChestAccent: string;
+  invited: ReferralInvited[];
+  totalInvited: number;
+  rewardedCount: number;
+}
+
+export interface BindReferralResponse {
+  bound: boolean;
+  reason: 'bound' | 'already_bound' | 'self' | 'not_eligible' | 'unknown_code';
+}
 
 export interface ApiErrorShape {
   error: {

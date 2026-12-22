@@ -9,7 +9,9 @@ import { ApiError } from './errors';
 import { registerHouseRoutes } from './routes/house';
 import { registerMiscRoutes } from './routes/misc';
 import { registerOnboardingRoutes } from './routes/onboarding';
+import { registerPaymentsRoutes } from './routes/payments';
 import { registerPracticeRoutes } from './routes/practice';
+import { registerReferralsRoutes } from './routes/referrals';
 import { registerStoryRoutes } from './routes/story';
 import { registerStudyRoutes } from './routes/study';
 import { registerWardrobeRoutes } from './routes/wardrobe';
@@ -95,6 +97,8 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Created
       registerHouseRoutes(api, ctx);
       registerStudyRoutes(api, ctx);
       registerWardrobeRoutes(api, ctx);
+      registerReferralsRoutes(api, ctx);
+      registerPaymentsRoutes(api, ctx);
     },
     { prefix: '/api' },
   );
