@@ -26,7 +26,7 @@ describe('контент', () => {
       const students = portraits.filter((character) => character.houseSlug === house.slug);
       expect(students.map((character) => character.gender).sort()).toEqual(['female', 'male']);
     }
-    expect(content.items).toHaveLength(27);
+    expect(content.items).toHaveLength(80);
     expect(content.chests.map((c) => c.id)).toEqual(['travel', 'forged', 'stellar']);
     expect(content.daily).toHaveLength(24);
     expect(content.weekly).toHaveLength(5);
@@ -38,28 +38,42 @@ describe('контент', () => {
     expect(content.config.dustChestPrice).toBeGreaterThan(0);
     expect(content.study.spells.runes).toHaveLength(6);
     expect(content.study.potion.ingredients).toHaveLength(10);
-    expect(content.study.herbology.plants).toHaveLength(12);
-    expect(content.study.herbology.baskets).toHaveLength(3);
+    expect(content.study.creatures.creatures).toHaveLength(6);
+    expect(content.study.creatures.creatureCount).toBe(6);
     expect(content.config.studySlotHours).toBe(8);
-    expect(content.config.studyPoints).toEqual({ spells: 2, potion: 3, herbology: 2 });
+    expect(content.config.studyPoints).toEqual({ spells: 10, potion: 10, creatures: 10, astrology: 20 });
+    expect(content.config.studyMinimumPoints).toBe(5);
+    expect(content.study.astrology.starCount).toBe(20);
+    expect(content.study.astrology.initialSequenceLength).toBe(5);
+    expect(content.study.astrology.maxSequenceLength).toBe(20);
   });
 
-  it('мётлы: учебная стартовая не выпадает, остальные спрятаны в сундуках', () => {
-    const brooms = content.items.filter((item) => item.type === 'broom');
-    expect(brooms).toHaveLength(6);
-    const starters = brooms.filter((item) => !item.lootable);
-    expect(starters.map((item) => item.id)).toEqual(['broom-starter']);
-    const lootableIds = new Set(brooms.filter((item) => item.lootable).map((item) => item.id));
-    expect(lootableIds.size).toBe(5);
+  it('предметы: 4 варианта каждого слота и цвета; серые не выпадают, синие и выше — в сундуках', () => {
+    const types = ['hat', 'mantle', 'wand', 'broom', 'pet'] as const;
+    const rarities = ['common', 'rare', 'epic', 'mythic'] as const;
+    for (const type of types) {
+      for (const rarity of rarities) {
+        const group = content.items.filter((item) => item.type === type && item.rarity === rarity);
+        expect(group, `${type}/${rarity}`).toHaveLength(4);
+        for (const item of group) {
+          expect(item.lootable, `${item.id} lootable`).toBe(rarity !== 'common');
+        }
+      }
+    }
+    const commonIds = content.items.filter((item) => item.rarity === 'common').map((item) => item.id);
+    expect(commonIds).toHaveLength(20);
+    expect(content.chests.every((chest) => chest.entries.every((entry) => !commonIds.includes(entry.itemId)))).toBe(true);
+    const lootableIds = new Set(content.items.filter((item) => item.lootable).map((item) => item.id));
+    const chestIds = new Set(content.chests.flatMap((chest) => chest.entries.map((entry) => entry.itemId)));
+    expect(chestIds).toEqual(lootableIds);
     for (const chest of content.chests) {
       for (const entry of chest.entries) {
         const item = content.itemById.get(entry.itemId);
         expect(item, `неизвестный предмет ${entry.itemId} в сундуке ${chest.id}`).toBeDefined();
-        expect(item?.lootable).toBe(true);
       }
+      const typesInChest = new Set([...chest.entries].map((entry) => content.itemById.get(entry.itemId)?.type));
+      expect(typesInChest, `все слоты в сундуке ${chest.id}`).toEqual(new Set(types));
     }
-    const chestBroomIds = new Set(content.chests.flatMap((chest) => chest.entries.map((entry) => entry.itemId)).filter((id) => lootableIds.has(id)));
-    expect(chestBroomIds).toEqual(lootableIds);
   });
 
   it('в контенте нет старых названий и отсылок к чужой франшизе', () => {
@@ -92,7 +106,7 @@ describe('контент', () => {
 
   it('у каждого дома есть стартовая мантия, у каждого сундука — гарантия только на входящий предмет', () => {
     for (const house of content.houses) {
-      expect(content.items.some((i) => !i.lootable && i.type === 'mantle' && i.houseSlug === house.slug)).toBe(true);
+      expect(content.items.some((i) => i.rarity === 'common' && i.type === 'mantle' && i.houseSlug === house.slug)).toBe(true);
       expect(content.houses.find((h) => h.slug === house.slug)?.motto.length ?? 0).toBeGreaterThan(3);
     }
     for (const chest of content.chests) {

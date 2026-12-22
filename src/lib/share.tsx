@@ -142,12 +142,13 @@ function ShareItemGlyph({ type, color }: { type: Item['type']; color: string }) 
           <path d={star(96, 92, 9)} fill={GOLD} />
         </g>
       );
-    case 'frame':
+    case 'hat':
       return (
         <g>
-          <rect x="14" y="14" width="92" height="92" rx="24" fill="none" stroke={color} strokeWidth="9" />
-          <rect x="34" y="34" width="52" height="52" rx="14" fill={color} fillOpacity="0.25" />
-          <path d={star(60, 60, 16)} fill={color} />
+          <ellipse cx="60" cy="88" rx="48" ry="11" fill={color} />
+          <path d="M38 86 L48 26 Q60 14 72 26 L82 86 Z" fill={color} />
+          <path d="M44 76 Q60 82 76 76" fill="none" stroke={GOLD_SOFT} strokeWidth="5" />
+          <path d="M74 44 Q88 34 90 46 Q82 48 78 56 Z" fill={color} />
         </g>
       );
   }
@@ -226,7 +227,7 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
   }
 
   const equipped = { ...(data.equipped ?? {}) };
-  if (data.kind === 'loot' && ['mantle', 'wand', 'broom', 'pet', 'frame'].includes(data.item.type)) {
+  if (data.kind === 'loot' && ['hat', 'mantle', 'wand', 'broom', 'pet'].includes(data.item.type)) {
     equipped[data.item.type] = data.item;
   }
   const wandColor = data.kind === 'wand' ? data.wand.color : data.kind === 'loot' && data.item.type === 'wand' ? data.item.color : data.wandColor;
@@ -410,7 +411,7 @@ function PanelContent({ data, accent, soft }: { data: ShareCardData; accent: str
     return (
       <g>
         <text x="108" y="1024" fontFamily={BODY} fontSize="17" fontWeight="700" letterSpacing="2.4" fill={GOLD}>
-          {RARITY_META[data.item.rarity].label.toUpperCase()} · {data.item.type === 'broom' ? 'МЕТЛА' : data.item.type === 'mantle' ? 'МАНТИЯ' : data.item.type === 'wand' ? 'ПАЛОЧКА' : data.item.type === 'pet' ? 'ПИТОМЕЦ' : 'СИЯНИЕ'}
+          {RARITY_META[data.item.rarity].label.toUpperCase()} · {data.item.type === 'hat' ? 'ШЛЯПА' : data.item.type === 'broom' ? 'МЕТЛА' : data.item.type === 'mantle' ? 'МАНТИЯ' : data.item.type === 'wand' ? 'ПАЛОЧКА' : 'ПИТОМЕЦ'}
         </text>
         <Lines text={data.item.description} x={108} y={1070} size={27} lineHeight={35} maxChars={40} maxLines={2} fill={INK} font={BODY} weight={500} />
         <text x="108" y="1172" fontFamily={DISPLAY} fontSize="27" fontStyle="italic" fontWeight="600" fill={soft}>

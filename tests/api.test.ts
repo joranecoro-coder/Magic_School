@@ -409,9 +409,13 @@ describe('API: полный игровой путь', () => {
     expect(wardrobe0.body.unopened).toHaveLength(3);
     expect(wardrobe0.body.unopened.map((c) => c.chestId).sort()).toEqual(['forged', 'travel', 'travel']);
     expect(wardrobe0.body.starterWand.id).toBe('ash-star');
-    expect(wardrobe0.body.equipment).toEqual({ mantle: mantleId, wand: null, broom: 'broom-starter', pet: null, frame: null });
-    expect(wardrobe0.body.inventory).toHaveLength(2);
-    expect(wardrobe0.body.inventory.every((entry) => entry.equipped)).toBe(true);
+    expect(wardrobe0.body.equipment).toEqual({ hat: null, mantle: mantleId, wand: null, broom: 'broom-starter', pet: null });
+    expect(wardrobe0.body.coefficient).toBe(1);
+    // Базовый серый набор: 4 шляпы, мантия своего дома, 4 палочки, 4 метлы, 4 питомца.
+    expect(wardrobe0.body.inventory).toHaveLength(17);
+    expect(wardrobe0.body.inventory.filter((entry) => entry.equipped).map((entry) => entry.item.id).sort()).toEqual(
+      [mantleId, 'broom-starter'].sort(),
+    );
     expect(wardrobe0.body.chests.map((chest) => chest.entries.some((entry) => entry.itemId.startsWith('broom-')))).toEqual([true, true, true]);
     expect(wardrobe0.body.recentOpened).toEqual([]);
     expect(wardrobe0.body.chests).toHaveLength(3);
@@ -433,18 +437,19 @@ describe('API: полный игровой путь', () => {
     expect(open2.status).toBe(200);
     expect(open2.body.item.id).toBe('mantle-travel');
     expect(open2.body.isDuplicate).toBe(true);
-    expect(open2.body.dustGained).toBe(5);
-    expect(open2.body.dust).toBe(20);
+    expect(open2.body.dustGained).toBe(12);
+    expect(open2.body.dust).toBe(27);
     expect(open2.body.inventoryItem.quantity).toBe(2);
 
     const openAgain = await t.post<{ error: { code: string } }>(`/api/chests/${travelChests[1]!.id}/open`);
     expect(openAgain.status).toBe(409);
     expect(openAgain.body.error.code).toBe('CHEST_ALREADY_OPENED');
 
-    // Кованый сундук: первый предмет таблицы — редкая мантия.
+    // Кованый сундук: первый предмет таблицы — редкая шляпа «Морозный узор».
     const open3 = await t.post<OpenChestResponse>(`/api/chests/${forgedChest.id}/open`);
     expect(open3.status).toBe(200);
-    expect(open3.body.item.id).toBe('mantle-midnight');
+    expect(open3.body.item.id).toBe('frame-frost');
+    expect(open3.body.item.type).toBe('hat');
     expect(open3.body.isDuplicate).toBe(false);
 
     // Чужой игрок не может открыть сундук: сначала он вообще не проходит по онбордингу.
@@ -459,6 +464,10 @@ describe('API: полный игровой путь', () => {
     });
     expect(equip.status).toBe(200);
     expect(equip.body.equipment.mantle).toBe('mantle-travel');
+
+    // Синяя мантия даёт ×1.1; обычные метла и остальные слоты бонуса не дают.
+    const wardrobeAfterEquip = await t.get<WardrobeResponse>('/api/wardrobe');
+    expect(wardrobeAfterEquip.body.coefficient).toBe(1.1);
 
     const notOwned = await t.post<{ error: { code: string } }>('/api/wardrobe/equip', { slot: 'pet', itemId: 'pet-phoenix' });
     expect(notOwned.status).toBe(403);
@@ -509,7 +518,7 @@ describe('API: полный игровой путь', () => {
     expect(pityRow.counter).toBe(0);
 
     const wardrobe1 = await t.get<WardrobeResponse>('/api/wardrobe');
-    expect(wardrobe1.body.dust).toBe(20);
+    expect(wardrobe1.body.dust).toBe(27);
     expect(wardrobe1.body.unopened).toEqual([]);
     expect(wardrobe1.body.equipment.mantle).toBe('mantle-travel');
     expect(wardrobe1.body.inventory.find((i) => i.item.id === 'mantle-travel')?.equipped).toBe(true);

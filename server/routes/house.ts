@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { HouseCupResponse, HouseCupRow, HouseSlug } from '../../shared/types';
-import type { AppContext, PlayerRow } from '../context';
+import { personalPointsTotal, type AppContext, type PlayerRow } from '../context';
 import { weekInfo } from '../time';
 import { requireReady } from './helpers';
 
@@ -111,6 +111,8 @@ export function buildHouseCup(ctx: AppContext, player: PlayerRow): HouseCupRespo
       activeMembers: ownHouse?.activeMembers ?? 0,
       average: ownHouse?.average ?? 0,
       allTimePoints,
+      personalWeeklyPoints: personalPointsTotal(ctx.db, player.id, info.weekKey),
+      personalAllTimePoints: personalPointsTotal(ctx.db, player.id),
       houseTotalPoints,
       contributionShare,
     },

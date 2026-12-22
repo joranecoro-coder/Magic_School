@@ -13,7 +13,7 @@ import type {
 import { buildMe, getPlayerById, parseJson, type AppContext, type PlayerRow } from '../context';
 import { badRequest, conflict } from '../errors';
 import { resolveHouse, resolveWand, toPercentages } from '../game/onboarding';
-import { grantInventoryItem, setEquipmentSlot, starterBroom } from '../game/equipment';
+import { grantStarterCollection, setEquipmentSlot, starterBroom } from '../game/equipment';
 import { transaction } from '../db';
 import { assertCompleteAnswers, parseBody, requireStage, sendMe } from './helpers';
 
@@ -174,7 +174,9 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
     if (!house) throw conflict('NO_HOUSE_RESULT', 'Сначала пройдите распределение');
     if (!player.house_confirmed_at) {
       const nowIso = ctx.clock().toISOString();
-      const starterMantle = ctx.content.items.find((item) => !item.lootable && item.type === 'mantle' && item.houseSlug === house.slug);
+      const starterMantle = ctx.content.items.find(
+        (item) => item.rarity === 'common' && item.type === 'mantle' && item.houseSlug === house.slug,
+      );
       if (!starterMantle) throw badRequest('CONTENT_ERROR', 'Не найдена стартовая мантия дома');
       const broom = starterBroom(ctx.content);
       if (!broom) throw badRequest('CONTENT_ERROR', 'Не найдена стартовая метла');
@@ -185,8 +187,7 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
         ctx.db
           .prepare('UPDATE players SET house_confirmed_at = ?, onboarding_completed_at = ? WHERE id = ?')
           .run(nowIso, nowIso, player.id);
-        grantInventoryItem(ctx.db, player.id, starterMantle.id, nowIso);
-        grantInventoryItem(ctx.db, player.id, broom.id, nowIso);
+        grantStarterCollection(ctx.db, ctx.content, player.id, house.slug, nowIso);
         setEquipmentSlot(ctx.db, player.id, 'mantle', starterMantle.id, nowIso);
         setEquipmentSlot(ctx.db, player.id, 'broom', broom.id, nowIso);
         ctx.db

@@ -1,8 +1,60 @@
+import type { StudyTrack } from '@shared/types';
+
 /** Оригинальная векторная графика для магических занятий: руны, ингредиенты, травы, котёл. */
 
 function star4(cx: number, cy: number, radius: number): string {
   const k = radius * 0.24;
   return `M ${cx} ${cy - radius} Q ${cx + k} ${cy - k} ${cx + radius} ${cy} Q ${cx + k} ${cy + k} ${cx} ${cy + radius} Q ${cx - k} ${cy + k} ${cx - radius} ${cy} Q ${cx - k} ${cy - k} ${cx} ${cy - radius} Z`;
+}
+
+export function FootprintArt({ track, color, size = 72 }: { track: StudyTrack; color: string; size?: number }) {
+  const stroke = { fill: 'none', stroke: color, strokeWidth: 4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="study-glyph footprint-art">
+      {track === 'paw' && (
+        <g fill={color}>
+          <ellipse cx="32" cy="43" rx="14" ry="11" />
+          <ellipse cx="15" cy="27" rx="5.5" ry="8" transform="rotate(-24 15 27)" />
+          <ellipse cx="27" cy="20" rx="5.5" ry="8" transform="rotate(-8 27 20)" />
+          <ellipse cx="39" cy="20" rx="5.5" ry="8" transform="rotate(8 39 20)" />
+          <ellipse cx="50" cy="28" rx="5.5" ry="8" transform="rotate(24 50 28)" />
+        </g>
+      )}
+      {track === 'bird' && (
+        <g {...stroke}>
+          <path d="M32 52 V31 M32 38 L15 20 M32 38 L48 17 M32 32 L34 12" />
+          <path d="M15 20 L12 30 M15 20 L24 24 M48 17 L44 28 M48 17 L56 22 M34 12 L28 20" strokeWidth="3" />
+        </g>
+      )}
+      {track === 'hoof' && (
+        <g fill={color}>
+          <path d="M12 15 Q26 14 29 24 L25 51 Q20 57 13 52 Q7 45 9 29 Z" />
+          <path d="M52 15 Q38 14 35 24 L39 51 Q44 57 51 52 Q57 45 55 29 Z" />
+          <path d="M30 25 H34 V52 H30 Z" fill="#10152e" opacity="0.8" />
+        </g>
+      )}
+      {track === 'serpent' && (
+        <g {...stroke}>
+          <path d="M17 11 C50 12 50 25 18 27 C1 29 8 44 31 43 C52 42 57 49 45 56" strokeWidth="7" />
+          <circle cx="17" cy="11" r="5" fill={color} stroke="none" />
+          <circle cx="45" cy="56" r="4" fill={color} stroke="none" />
+        </g>
+      )}
+      {track === 'crab' && (
+        <g {...stroke}>
+          <ellipse cx="32" cy="34" rx="10" ry="13" fill={color} fillOpacity="0.22" />
+          <path d="M22 27 L12 20 M21 34 L8 32 M22 41 L12 48 M42 27 L52 20 M43 34 L56 32 M42 41 L52 48" />
+          <path d="M12 20 L8 16 M8 32 L5 28 M12 48 L8 53 M52 20 L56 16 M56 32 L59 28 M52 48 L56 53" strokeWidth="3" />
+        </g>
+      )}
+      {track === 'webbed' && (
+        <g {...stroke}>
+          <path d="M32 54 C26 44 21 38 12 23 C10 19 14 16 17 20 L29 34 L20 13 C18 8 24 6 27 11 L34 31 L33 10 C33 5 40 5 41 10 L42 32 L49 17 C51 12 57 15 55 20 C51 33 46 45 38 54 Z" fill={color} fillOpacity="0.2" />
+          <path d="M29 34 L32 48 M34 31 L34 48 M42 32 L38 48" />
+        </g>
+      )}
+    </svg>
+  );
 }
 
 export function RuneGlyph({ glyph, color, size = 44 }: { glyph: string; color: string; size?: number }) {

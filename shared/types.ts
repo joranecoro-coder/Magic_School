@@ -2,8 +2,8 @@
 // клиент не хранит правильные ответы и шансы сундуков.
 
 export type HouseSlug = 'vspolokh' | 'tumana' | 'zerkala' | 'korney';
-export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
-export type ItemType = 'mantle' | 'wand' | 'broom' | 'pet' | 'frame';
+export type Rarity = 'common' | 'rare' | 'epic' | 'mythic';
+export type ItemType = 'hat' | 'mantle' | 'wand' | 'broom' | 'pet';
 export type EquipmentSlot = ItemType;
 export type Stage = 'letter' | 'wand_test' | 'wand_result' | 'character' | 'sorting_test' | 'sorting_result' | 'ready';
 
@@ -74,6 +74,10 @@ export interface Item {
   color?: string;
   /** Дополнительный цвет отделки (мантия, метла). */
   trim?: string;
+  /** Ключ варианта отрисовки внутри слота. */
+  glyph?: string;
+  /** Вариант 1–4 для подбора силуэта. */
+  variant?: number;
   description: string;
   flavor: string;
 }
@@ -112,6 +116,8 @@ export interface Config {
   studySlotHours: number;
   /** Максимум очков дому за каждое занятие. */
   studyPoints: Record<StudySubject, number>;
+  /** Минимум за успешно завершённое занятие; скорость добавляет очки до максимума. */
+  studyMinimumPoints: number;
   weeklyChestId: string;
   welcomeChestId: string;
   /** Базовый сундук, который можно купить за пыль. */
@@ -248,6 +254,10 @@ export interface PracticeResult {
   feedback: QuizFeedback[];
   chestsGranted: GrantedChest[];
   streakAfter?: number;
+  /** Суммарный коэффициент надетых вещей на момент награды. */
+  coefficient?: number;
+  /** Очки личного рейтинга с учётом коэффициента (может быть дробным). */
+  personalPointsAwarded?: number;
   gameDay: string;
   weekKey: string;
 }
@@ -266,6 +276,8 @@ export interface PlayerState {
   streakBest: number;
   lastPracticeDay: string | null;
   practiceCount: number;
+  /** Личные очки с учётом коэффициента образа; не уменьшают вклад дома. */
+  personalPoints: number;
   createdAt: string;
 }
 
@@ -453,8 +465,12 @@ export interface HouseCupResponse {
     weeklyRank: number | null;
     activeMembers: number;
     average: number;
-    /** Все очки игрока за всё время (личная копилка). */
+    /** Все очки вклада игрока в дом за всё время (без коэффициента). */
     allTimePoints: number;
+    /** Личные очки за неделю с учётом коэффициента образа. */
+    personalWeeklyPoints: number;
+    /** Личные очки за всё время с учётом коэффициента образа. */
+    personalAllTimePoints: number;
     /** Суммарные очки родного дома за текущую неделю. */
     houseTotalPoints: number;
     /** Доля игрока в очках дома за неделю, в процентах (0–100). */
@@ -491,6 +507,8 @@ export interface WardrobeResponse {
   dust: number;
   starterWand: Wand;
   equipment: Record<EquipmentSlot, string | null>;
+  /** Суммарный коэффициент надетых вещей (обычные дают 1.0). */
+  coefficient: number;
   inventory: WardrobeItem[];
   unopened: UnopenedChest[];
   recentOpened: OpenedChestRecord[];
@@ -521,7 +539,7 @@ export interface BuyDustChestResponse {
 
 // ---------- Магические занятия («Обучение») ----------
 
-export type StudySubject = 'spells' | 'potion' | 'herbology';
+export type StudySubject = 'spells' | 'potion' | 'creatures' | 'astrology';
 
 export interface StudyRune {
   id: string;
@@ -543,23 +561,20 @@ export interface StudyRecipe {
   description: string;
 }
 
-export interface StudyBasket {
-  id: string;
-  name: string;
-  hint: string;
-}
+export type StudyTrack = 'paw' | 'bird' | 'hoof' | 'serpent' | 'crab' | 'webbed';
 
-/** Растение, которое видит клиент (без правильной корзины). */
-export interface StudyPlant {
+export interface StudyCreature {
   id: string;
   name: string;
-  hint: string;
   color: string;
-  glyph: string;
+  track: StudyTrack;
 }
 
-export interface StudyPlantContent extends StudyPlant {
-  basket: string;
+export interface StudyTrackRound {
+  id: string;
+  track: StudyTrack;
+  color: string;
+  options: StudyCreature[];
 }
 
 export interface StudyContent {
@@ -582,32 +597,42 @@ export interface StudyContent {
     recipes: StudyRecipe[];
     ingredients: StudyIngredient[];
   };
-  herbology: {
+  creatures: {
     title: string;
     subtitle: string;
-    plantCount: number;
+    creatureCount: number;
+    optionCount: number;
     timeLimitSec: number;
-    baskets: StudyBasket[];
-    plants: StudyPlantContent[];
+    creatures: StudyCreature[];
+  };
+  astrology: {
+    title: string;
+    subtitle: string;
+    starCount: number;
+    initialSequenceLength: number;
+    maxSequenceLength: number;
+    showMsPerStar: number;
+    baseTimeSec: number;
+    secondsPerStar: number;
   };
 }
 
-export interface SpellTask {
-  subject: 'spells';
+export interface TimedStudyTask {
   taskKey: string;
   title: string;
   maxPoints: number;
-  showMs: number;
   timeLimitSec: number;
+}
+
+export interface SpellTask extends TimedStudyTask {
+  subject: 'spells';
+  showMs: number;
   runes: StudyRune[];
   sequence: StudyRune[];
 }
 
-export interface PotionTask {
+export interface PotionTask extends TimedStudyTask {
   subject: 'potion';
-  taskKey: string;
-  title: string;
-  maxPoints: number;
   showMs: number;
   collectSec: number;
   stirSec: number;
@@ -617,18 +642,28 @@ export interface PotionTask {
   board: StudyIngredient[];
 }
 
-export interface HerbologyTask {
-  subject: 'herbology';
-  taskKey: string;
-  title: string;
-  maxPoints: number;
-  timeLimitSec: number;
-  plantCount: number;
-  plants: StudyPlant[];
-  baskets: StudyBasket[];
+export interface CreatureTracksTask extends TimedStudyTask {
+  subject: 'creatures';
+  rounds: StudyTrackRound[];
 }
 
-export type StudyTask = SpellTask | PotionTask | HerbologyTask;
+export interface StudyStar {
+  id: string;
+  x: number;
+  y: number;
+  size: number;
+}
+
+export interface AstrologyTask extends TimedStudyTask {
+  subject: 'astrology';
+  sequenceLength: number;
+  maxSequenceLength: number;
+  showMsPerStar: number;
+  stars: StudyStar[];
+  sequence: string[];
+}
+
+export type StudyTask = SpellTask | PotionTask | CreatureTracksTask | AstrologyTask;
 
 export interface StudyResult {
   subject: StudySubject;
@@ -639,6 +674,13 @@ export interface StudyResult {
   pointsAwarded: number;
   correctCount: number;
   totalCount: number;
+  elapsedMs: number;
+  sequenceLength?: number;
+  nextSequenceLength?: number;
+  /** Суммарный коэффициент надетых вещей на момент награды. */
+  coefficient?: number;
+  /** Очки личного рейтинга с учётом коэффициента (может быть дробным). */
+  personalPointsAwarded?: number;
   note: string;
   gameDay: string;
   weekKey: string;
@@ -668,9 +710,9 @@ export interface StudyResponse {
 }
 
 export type StudySubmission =
-  | { taskKey: string; input: string[] }
-  | { taskKey: string; collected: string[]; stirred: boolean }
-  | { taskKey: string; answers: Record<string, string> };
+  | { taskKey: string; input: string[]; elapsedMs: number }
+  | { taskKey: string; collected: string[]; stirred: boolean; elapsedMs: number }
+  | { taskKey: string; answers: Record<string, string>; elapsedMs: number };
 
 export interface ApiErrorShape {
   error: {

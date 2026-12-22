@@ -29,6 +29,8 @@ interface CharacterProps {
   className?: string;
   animated?: boolean;
   casting?: boolean;
+  /** Показывать палочку в руке в спокойной стойке (гардероб). */
+  showWand?: boolean;
   /** Подпись для скринридеров; в декоративных местах можно отключить. */
   ariaLabel?: string;
 }
@@ -38,16 +40,36 @@ interface CharacterProps {
  * keep the layered SVG rig; selected house portraits use the generated artwork.
  */
 export function CharacterVisual(props: CharacterProps) {
-  const { character, house, size = 260, className, animated = true, ariaLabel, casting } = props;
+  const { character, house, equipped, size = 260, className, animated = true, ariaLabel, casting, showWand } = props;
+  const uid = useMemo(() => `cp${++nextUid}`, []);
   const portraitMatchesHouse = !character.houseSlug || character.houseSlug === house?.slug;
   if (character.portrait && portraitMatchesHouse) {
     const height = Math.round((size * 1152) / 896);
     const wandPath = wandAssetPath(props.wandId ?? props.equipped?.wand?.id);
+    const hat = equipped?.hat ?? null;
+    const mantle = equipped?.mantle ?? null;
+    const broom = equipped?.broom ?? null;
+    const pet = equipped?.pet ?? null;
     return (
       <span
-        className={cx('student-portrait-frame', className, casting && 'student-portrait-frame--casting')}
+        className={cx(
+          'student-portrait-frame',
+          animated && 'student-portrait-frame--animated',
+          casting && 'student-portrait-frame--casting',
+          className,
+        )}
         style={{ width: size, height }}
       >
+        {broom && (
+          <svg className="student-portrait__broom" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+            <PortraitBroom broom={broom} />
+          </svg>
+        )}
+        {mantle && (
+          <svg className="student-portrait__mantle student-portrait__mantle--back" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+            <PortraitMantleBack mantle={mantle} uid={uid} />
+          </svg>
+        )}
         <img
           src={`/students/${character.portrait}.webp`}
           width={size}
@@ -57,14 +79,172 @@ export function CharacterVisual(props: CharacterProps) {
           loading="lazy"
           decoding="async"
         />
+        {mantle && (
+          <svg className="student-portrait__mantle student-portrait__mantle--front" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+            <PortraitMantleFront mantle={mantle} />
+          </svg>
+        )}
+        {hat && (
+          <svg className="student-portrait__hat" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+            <HatArt hat={hat} />
+          </svg>
+        )}
         {wandPath && (
-          <img className="student-portrait__wand" src={wandPath} alt="" aria-hidden="true" />
+          <img
+            className={cx('student-portrait__wand', showWand && 'is-visible')}
+            src={wandPath}
+            alt=""
+            aria-hidden="true"
+          />
+        )}
+        {pet && (
+          <svg className="student-portrait__pet" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <radialGradient id={`pet-glow-${uid}`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0.5" />
+                <stop offset="100%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <PetArt pet={pet} uid={uid} animated={false} />
+          </svg>
         )}
         <span className="student-portrait__spark" aria-hidden="true" />
       </span>
     );
   }
   return <Character {...props} />;
+}
+
+function PortraitMantleBack({ mantle, uid }: { mantle: Item; uid: string }) {
+  const color = mantle.color ?? '#5C6B8A';
+  const trim = mantle.trim ?? '#C9D3E8';
+  return (
+    <>
+      <defs>
+        <linearGradient id={`portrait-mantle-${uid}`} x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor={color} />
+          <stop offset="58%" stopColor={color} stopOpacity="0.96" />
+          <stop offset="100%" stopColor="#050814" stopOpacity="0.86" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M106 107 C82 130 78 202 78 282 L76 325 C104 344 133 351 160 351 C187 351 216 344 244 325 L242 282 C242 202 238 130 214 107 C196 100 178 99 160 101 C142 99 124 100 106 107 Z"
+        fill={`url(#portrait-mantle-${uid})`}
+      />
+      <path
+        d="M106 107 C82 130 78 202 78 282 L76 325 C104 344 133 351 160 351 C187 351 216 344 244 325 L242 282 C242 202 238 130 214 107"
+        fill="none"
+        stroke={trim}
+        strokeWidth="3.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity="0.92"
+      />
+      <path
+        d="M88 317 C114 333 139 339 160 339 C181 339 206 333 232 317"
+        fill="none"
+        stroke={trim}
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+    </>
+  );
+}
+
+function PortraitMantleFront({ mantle }: { mantle: Item }) {
+  const color = mantle.color ?? '#5C6B8A';
+  const trim = mantle.trim ?? '#C9D3E8';
+  return (
+    <>
+      <path
+        d="M105 108 Q126 100 145 117 L160 137 L175 117 Q194 100 215 108 L211 121 Q192 115 176 132 L160 152 L144 132 Q128 115 109 121 Z"
+        fill={color}
+        opacity="0.96"
+      />
+      <path
+        d="M109 120 Q129 114 145 131 L160 150 L175 131 Q191 114 211 120"
+        fill="none"
+        stroke={trim}
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M160 151 V 212" stroke={trim} strokeWidth="2" strokeLinecap="round" opacity="0.45" />
+    </>
+  );
+}
+
+function HatArt({ hat }: { hat: Item }) {
+  const color = hat.color ?? '#2F3A5F';
+  const trim = hat.trim ?? '#D6B77A';
+  const variant = ((hat.variant ?? 1) - 1) % 4;
+  return (
+    <g transform="translate(160 52)">
+      <ellipse cx="0" cy="4" rx="58" ry="13" fill="#000" opacity="0.2" />
+      {variant === 0 && (
+        <>
+          <path d="M-54 2 Q-18 -8 -22 -24 L-7 -70 Q0 -80 7 -70 L22 -24 Q18 -8 54 2 Q0 15 -54 2 Z" fill={color} />
+          <path d="M-23 -25 Q0 -17 23 -25 L18 -8 Q0 -1 -18 -8 Z" fill={trim} opacity="0.9" />
+          <path d="M-7 -70 Q0 -60 1 -32" fill="none" stroke="#fff" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />
+          <path d="M24 -42 Q36 -36 30 -27 Q23 -33 24 -42 Z" fill={trim} />
+        </>
+      )}
+      {variant === 1 && (
+        <>
+          <ellipse cx="0" cy="2" rx="62" ry="12" fill={color} />
+          <path d="M-32 1 Q-12 -10 -21 -28 Q-6 -54 18 -68 Q14 -45 26 -25 Q24 -10 34 1 Z" fill={color} />
+          <path d="M-24 -26 Q0 -18 24 -27 L21 -13 Q0 -5 -21 -13 Z" fill={trim} opacity="0.9" />
+          <path d="M8 -65 Q20 -50 14 -34" fill="none" stroke="#fff" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />
+          <path d="M26 -32 Q38 -28 34 -18 Q26 -22 26 -32 Z" fill={trim} />
+        </>
+      )}
+      {variant === 2 && (
+        <>
+          <path d="M-52 2 Q-20 -7 -18 -26 L-13 -62 Q0 -76 13 -62 L18 -26 Q20 -7 52 2 Q0 14 -52 2 Z" fill={color} />
+          <path d="M-19 -28 Q0 -21 19 -28 L16 -14 Q0 -8 -16 -14 Z" fill={trim} opacity="0.9" />
+          <path d={star(0, -48, 8)} fill={trim} />
+          <path d={star(-16, -35, 3)} fill="#fff6e2" opacity="0.8" />
+          <path d={star(17, -37, 3)} fill="#fff6e2" opacity="0.7" />
+        </>
+      )}
+      {variant === 3 && (
+        <>
+          <ellipse cx="0" cy="2" rx="56" ry="11" fill={color} />
+          <path d="M-38 0 Q-45 -22 -28 -40 Q0 -62 30 -39 Q44 -21 38 0 Q0 8 -38 0 Z" fill={color} />
+          <path d="M-32 -7 Q0 2 33 -7" fill="none" stroke={trim} strokeWidth="5" strokeLinecap="round" />
+          <path d="M24 -44 Q42 -56 48 -42 Q36 -34 34 -25 Q28 -34 24 -44 Z" fill={trim} />
+          <path d="M-32 -26 Q0 -44 28 -27" fill="none" stroke="#fff" strokeOpacity="0.16" strokeWidth="3" strokeLinecap="round" />
+        </>
+      )}
+    </g>
+  );
+}
+
+function PortraitBroom({ broom }: { broom: Item }) {
+  const wood = broom.color ?? '#9A6A3E';
+  const trim = broom.trim ?? '#D9C7A3';
+  return (
+    <g transform="translate(34 268) rotate(-74)">
+      <rect x="0" y="-4.5" width="138" height="9" rx="4.5" fill={wood} />
+      <rect x="3" y="-3.2" width="132" height="2.4" rx="1.2" fill="#fff" opacity="0.2" />
+      <rect x="108" y="-6.5" width="26" height="13" rx="5" fill={trim} opacity="0.9" />
+      <path
+        d="M0 -6.5 C-16 -25 -30 -29 -46 -28 C-30 -19 -18 -10 -6 0 C-20 0 -33 6 -44 15 C-28 14 -15 10 -2 7 C-13 13 -22 21 -29 29 C-16 24 -6 19 2 12 C-1 20 -3 26 -3 34 C3 21 6 10 6 0 Z"
+        fill={trim}
+      />
+      <path
+        d="M-3 -6.5 C-17 -10 -30 -16 -40 -23 M-3 1 C-17 2 -31 7 -40 11 M-2 8 C-12 14 -20 20 -27 27"
+        fill="none"
+        stroke={wood}
+        strokeWidth="1.5"
+        opacity="0.5"
+        strokeLinecap="round"
+      />
+      <rect x="-4" y="-7.5" width="14" height="15" rx="3.5" fill={wood} />
+      <path d="M1 -6.5 V 7 M6 -6.5 V 7" stroke={trim} strokeWidth="1.3" opacity="0.75" />
+    </g>
+  );
 }
 
 const SKIN_SHADOW = 'rgba(90, 40, 30, 0.18)';
@@ -82,10 +262,10 @@ export function Character({
   const uid = useMemo(() => `ch${++nextUid}`, []);
   const anim = (name: string) => (animated ? `char__${name}` : undefined);
 
+  const hat = equipped?.hat ?? null;
   const mantle = equipped?.mantle ?? null;
   const broom = equipped?.broom ?? null;
   const pet = equipped?.pet ?? null;
-  const frame = equipped?.frame ?? null;
   const wand = equipped?.wand ?? null;
 
   const houseAccent = house?.colors.primary ?? character.accent;
@@ -133,9 +313,6 @@ export function Character({
           <stop offset="100%" stopColor={broomColor} />
         </linearGradient>
       </defs>
-
-      {/* Сияние / рамка */}
-      <FrameAura frame={frame} accent={houseAccent} soft={houseSoft} uid={uid} animated={animated} />
 
       {/* Метла за спиной */}
       {broom && (
@@ -269,6 +446,7 @@ export function Character({
         )}
 
         <HairFront style={style} hair={hair} animated={animated} />
+        {hat && <HatArt hat={hat} />}
       </g>
 
       {/* Питомец */}
@@ -441,7 +619,7 @@ function PetArt({ pet, uid, animated }: { pet: Item; uid: string; animated: bool
 
   if (pet.id === 'pet-fire-salamander') {
     return (
-      <g className={className} transform="translate(224 322)">
+      <g className={className} transform="translate(268 82) scale(0.9)">
         <circle cx="8" cy="8" r="26" fill={`url(#pet-glow-${uid})`} />
         <ellipse cx="6" cy="12" rx="17" ry="9" fill={color} />
         <path d="M-8 10 Q-24 4 -30 -6 Q-18 -2 -12 2 Q-20 -8 -16 -16 Q-8 -6 -4 2 Z" fill={color} opacity="0.9" />
@@ -457,7 +635,7 @@ function PetArt({ pet, uid, animated }: { pet: Item; uid: string; animated: bool
   const isLunar = pet.id === 'pet-lunar-crane';
 
   return (
-    <g className={className} transform={isPhoenix ? 'translate(236 112) scale(1.25)' : 'translate(250 118)'}>
+    <g className={className} transform={isPhoenix ? 'translate(280 82) scale(0.92)' : 'translate(276 88) scale(0.9)'}>
       <circle cx="0" cy="0" r={isPhoenix ? 46 : 34} fill={`url(#pet-glow-${uid})`} />
       {isPhoenix ? (
         <g fill={color}>

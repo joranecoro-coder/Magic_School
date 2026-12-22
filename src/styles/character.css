@@ -10,9 +10,21 @@
   display: block;
   flex: none;
   max-width: 100%;
+  isolation: isolate;
+}
+
+.student-portrait-frame--animated {
+  transform-origin: 50% 92%;
+  animation: student-portrait-idle 4.2s ease-in-out infinite;
+}
+
+.student-portrait-frame--casting {
+  animation: none;
 }
 
 .student-portrait {
+  position: relative;
+  z-index: 2;
   display: block;
   width: 100%;
   height: 100%;
@@ -21,25 +33,73 @@
   filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.42));
 }
 
-.student-portrait--animated {
-  transform-origin: 50% 92%;
-  animation: student-portrait-idle 4.2s ease-in-out infinite;
+.student-portrait__aura,
+.student-portrait__broom,
+.student-portrait__mantle,
+.student-portrait__hat,
+.student-portrait__pet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.student-portrait__aura,
+.student-portrait__broom,
+.student-portrait__mantle--back {
+  z-index: 0;
+}
+
+.student-portrait__hat {
+  z-index: 3;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.35));
+}
+
+.student-portrait__mantle--back {
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3));
+}
+
+.student-portrait-frame--animated .student-portrait__broom {
+  animation: student-broom-float 4.8s ease-in-out infinite;
+}
+
+@keyframes student-broom-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(-1.2deg); }
+}
+
+.student-portrait__mantle--front {
+  z-index: 3;
+}
+
+.student-portrait__pet {
+  z-index: 5;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
 }
 
 .student-portrait__wand {
   position: absolute;
-  z-index: 2;
-  right: 12%;
+  z-index: 4;
+  right: 14%;
   bottom: 34%;
   width: 30%;
   height: auto;
   opacity: 0;
+  transform: rotate(4deg);
+  transform-origin: 40% 85%;
   pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.42));
+}
+
+.student-portrait__wand.is-visible {
+  opacity: 1;
 }
 
 .student-portrait__spark {
   position: absolute;
-  z-index: 3;
+  z-index: 6;
   top: 31%;
   right: 9%;
   width: 13%;
@@ -186,7 +246,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .student-portrait--animated,
+  .student-portrait-frame--animated,
+  .student-portrait-frame--animated .student-portrait__broom,
   .student-portrait-frame--casting .student-portrait,
   .student-portrait-frame--casting .student-portrait__wand,
   .student-portrait-frame--casting .student-portrait__spark,
@@ -342,64 +403,166 @@
   color: #fff8ea;
 }
 
-/* Витрина персонажа в гардеробе */
-.look-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+/* Гардероб: экран образа без прокрутки */
+.wardrobe-page--fit {
+  height: calc(100dvh - 188px - var(--safe-top) - var(--safe-bottom));
+  min-height: 400px;
+  overflow: hidden;
+  gap: 8px;
 }
 
-.look-bar {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+.wardrobe-look {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
   gap: 6px;
 }
 
-.look-chip {
+.wardrobe-dressing {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 60px minmax(0, 1fr) 60px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.wardrobe-slots {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 7px 4px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.035);
-  text-align: center;
+  justify-content: center;
+  gap: 8px;
   min-width: 0;
 }
 
-.look-chip.is-empty {
-  opacity: 0.55;
-}
-
-.look-chip__label {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
-.look-chip__name {
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 1.2;
+.wardrobe-slot {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.026));
   color: var(--ink-soft);
+  font-family: var(--font-body);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.wardrobe-slot:hover,
+.wardrobe-slot.is-open {
+  border-color: color-mix(in srgb, var(--accent, #e8b86a) 52%, transparent);
+  background: color-mix(in srgb, var(--accent, #e8b86a) 13%, rgba(255, 255, 255, 0.04));
+}
+
+.wardrobe-slot:active {
+  transform: scale(0.96);
+}
+
+.wardrobe-slot__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.wardrobe-slot__icon .item-tile {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.wardrobe-slot__plus {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  color: var(--faint);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.wardrobe-slot__label {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+
+.wardrobe-slot__name {
   display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--muted);
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
-.look-chip .item-tile {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+.wardrobe-slot.has-item .wardrobe-slot__name {
+  color: var(--ink-soft);
 }
 
-.look-chip__dot {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  border: 1px dashed var(--line-strong);
+.wardrobe-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 8px 10px 42px;
+  align-items: center;
+}
+
+.wardrobe-stage .char-stage__crest {
+  top: -10px;
+  right: -10px;
+  width: clamp(84px, 23vw, 130px);
+  height: auto;
+  opacity: 0.1;
+}
+
+.wardrobe-stage__char {
+  width: min(100%, calc((100svh - 375px) * 0.777)) !important;
+  height: auto !important;
+  max-height: 100%;
+  aspect-ratio: 896 / 1152;
+}
+
+.wardrobe-stage__char > .student-portrait {
+  width: 100%;
+  height: 100%;
+}
+
+.wardrobe-stage .char-stage__caption {
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+}
+
+.wardrobe-stage .char-stage__name strong {
+  font-size: 21px;
+}
+
+.wardrobe-coef {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.wardrobe-look__hint {
+  flex: none;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+  text-align: center;
 }

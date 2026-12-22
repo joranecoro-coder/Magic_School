@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Check, FlaskConical, GraduationCap, Leaf, Sparkles } from 'lucide-react';
+import { Check, FlaskConical, Footprints, GraduationCap, Sparkles, Star } from 'lucide-react';
 import type { StudySubject } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
 import { queryKeys } from '../lib/queries';
@@ -10,7 +10,8 @@ import { Button, Card, ErrorState, ScreenLoader, cx } from '../components/Ui';
 const STUDY_ICONS: Record<StudySubject, typeof Sparkles> = {
   spells: Sparkles,
   potion: FlaskConical,
-  herbology: Leaf,
+  creatures: Footprints,
+  astrology: Star,
 };
 
 /** Вкладка «Обучение»: только магические занятия текущей пары. */
@@ -36,7 +37,7 @@ export function StoryPage() {
           <GraduationCap size={14} /> Обучение
         </span>
         <h1 className="display">Магическое обучение</h1>
-        <p className="lead">Три занятия в каждой паре: заклинания, зельеварение и травология. За успехи — очки дому.</p>
+        <p className="lead">Четыре занятия в каждой паре: заклинания, зельеварение, следопытство и звёздная астрология. За успехи — очки дому.</p>
       </div>
 
       <section className="study-board" aria-label="Магические занятия">

@@ -41,29 +41,29 @@
       { "id": "thorn", "name": "Шип дикого тёрна", "color": "#9AA678", "glyph": "thorn" }
     ]
   },
-  "herbology": {
-    "title": "Травология",
-    "subtitle": "Разложи травы по корзинам",
-    "plantCount": 6,
-    "timeLimitSec": 25,
-    "baskets": [
-      { "id": "cauldron", "name": "В котёл", "hint": "Для зелий и отваров" },
-      { "id": "tea", "name": "В чай", "hint": "Согревает и бодрит" },
-      { "id": "poison", "name": "Опасно", "hint": "Ядовито или жжётся" }
-    ],
-    "plants": [
-      { "id": "mint", "name": "Мята-туманница", "hint": "Пахнет холодом и туманом", "basket": "cauldron", "color": "#7AD6A4", "glyph": "leaf" },
-      { "id": "dew", "name": "Роса-серебрянка", "hint": "Собирается на листьях до рассвета", "basket": "cauldron", "color": "#8FD3E8", "glyph": "drop" },
-      { "id": "ember", "name": "Уголёк-тлевец", "hint": "Не гаснет даже под дождём", "basket": "cauldron", "color": "#FF8A5C", "glyph": "ember" },
-      { "id": "root", "name": "Корень шептуна", "hint": "Шепчет, если прислушаться", "basket": "cauldron", "color": "#C99762", "glyph": "root" },
-      { "id": "chamomile", "name": "Ромашка-зарянка", "hint": "Пахнет мёдом и летом", "basket": "tea", "color": "#F6D27A", "glyph": "flower" },
-      { "id": "currant", "name": "Лист смородины", "hint": "Тёрпкий и душистый", "basket": "tea", "color": "#9AD67A", "glyph": "leaf" },
-      { "id": "berry", "name": "Ягода зарянки", "hint": "Кисло-сладкая, краснеет к вечеру", "basket": "tea", "color": "#F27A8A", "glyph": "berry" },
-      { "id": "linden", "name": "Липовый цвет", "hint": "Сладкий, как первый снег", "basket": "tea", "color": "#E8D08A", "glyph": "flower" },
-      { "id": "mushroom", "name": "Шляпка полуночницы", "hint": "Светится по ночам", "basket": "poison", "color": "#B591E8", "glyph": "mushroom" },
-      { "id": "thorn", "name": "Шип дикого тёрна", "hint": "Жжётся даже в перчатках", "basket": "poison", "color": "#9AA678", "glyph": "thorn" },
-      { "id": "nightshade", "name": "Падь-черника", "hint": "Чернеет от прикосновения", "basket": "poison", "color": "#8A6AD6", "glyph": "berry" },
-      { "id": "ashmoss", "name": "Серый мох", "hint": "Оставляет пепел на пальцах", "basket": "poison", "color": "#A8A8B0", "glyph": "moss" }
+  "creatures": {
+    "title": "Следы существ",
+    "subtitle": "Сравни отпечаток с образцами и выбери существо",
+    "creatureCount": 6,
+    "optionCount": 3,
+    "timeLimitSec": 45,
+    "creatures": [
+      { "id": "moon-fox", "name": "Лунный лис", "track": "paw", "color": "#C6A7FF" },
+      { "id": "spark-owl", "name": "Сова-искрница", "track": "bird", "color": "#F6D27A" },
+      { "id": "dusk-stag", "name": "Сумеречный олень", "track": "hoof", "color": "#B99871" },
+      { "id": "glow-serpent", "name": "Светящийся полоз", "track": "serpent", "color": "#7AD6C8" },
+      { "id": "stone-crab", "name": "Краб-камнеед", "track": "crab", "color": "#FF9A72" },
+      { "id": "dew-frog", "name": "Роса-прыг", "track": "webbed", "color": "#8FD3E8" }
     ]
+  },
+  "astrology": {
+    "title": "Астрология",
+    "subtitle": "Запомни звёздный узор и повтори его по порядку",
+    "starCount": 20,
+    "initialSequenceLength": 5,
+    "maxSequenceLength": 20,
+    "showMsPerStar": 450,
+    "baseTimeSec": 20,
+    "secondsPerStar": 2
   }
 }

@@ -12,6 +12,7 @@ import {
 } from '../context';
 import { transaction, type Db } from '../db';
 import { conflict } from '../errors';
+import { equippedCoefficientHundredths, personalAwardHundredths } from '../game/equipment';
 import {
   dailyQuizKey,
   gradePracticeQuiz,
@@ -162,8 +163,12 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
           sourceLabel: `Серия из ${reward.day} дней`,
         }));
       const granted = grantChests(ctx.db, ctx.content, fresh.id, streakGrants, nowIso);
+      const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, fresh.id, fresh.house_slug);
+      const personalHundredths = personalAwardHundredths(result.pointsAwarded, coefficientHundredths);
       result.streakAfter = streak;
       result.chestsGranted = granted;
+      result.coefficient = coefficientHundredths / 100;
+      result.personalPointsAwarded = personalHundredths / 100;
 
       ctx.db
         .prepare(
@@ -197,10 +202,20 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
       if (result.pointsAwarded > 0) {
         ctx.db
           .prepare(
-            `INSERT INTO point_ledger (player_id, house_slug, delta, reason, source_key, game_day, week_key, created_at)
-             VALUES (?, ?, ?, 'daily', ?, ?, ?, ?)`,
+            `INSERT INTO point_ledger
+              (player_id, house_slug, delta, personal_delta_hundredths, reason, source_key, game_day, week_key, created_at)
+             VALUES (?, ?, ?, ?, 'daily', ?, ?, ?, ?)`,
           )
-          .run(fresh.id, fresh.house_slug, result.pointsAwarded, info.gameDay, info.gameDay, info.weekKey, nowIso);
+          .run(
+            fresh.id,
+            fresh.house_slug,
+            result.pointsAwarded,
+            personalHundredths,
+            info.gameDay,
+            info.gameDay,
+            info.weekKey,
+            nowIso,
+          );
       }
       return result;
     });
@@ -290,7 +305,11 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
         [{ chestId: chest.id, sourceKey: `weekly:${info.weekKey}`, sourceLabel: 'Большой практикум' }],
         nowIso,
       );
+      const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, fresh.id, fresh.house_slug);
+      const personalHundredths = personalAwardHundredths(result.pointsAwarded, coefficientHundredths);
       result.chestsGranted = granted;
+      result.coefficient = coefficientHundredths / 100;
+      result.personalPointsAwarded = personalHundredths / 100;
       ctx.db
         .prepare(
           `INSERT INTO quiz_attempts
@@ -314,10 +333,20 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
       if (result.pointsAwarded > 0) {
         ctx.db
           .prepare(
-            `INSERT INTO point_ledger (player_id, house_slug, delta, reason, source_key, game_day, week_key, created_at)
-             VALUES (?, ?, ?, 'weekly', ?, ?, ?, ?)`,
+            `INSERT INTO point_ledger
+              (player_id, house_slug, delta, personal_delta_hundredths, reason, source_key, game_day, week_key, created_at)
+             VALUES (?, ?, ?, ?, 'weekly', ?, ?, ?, ?)`,
           )
-          .run(fresh.id, fresh.house_slug, result.pointsAwarded, info.weekKey, info.gameDay, info.weekKey, nowIso);
+          .run(
+            fresh.id,
+            fresh.house_slug,
+            result.pointsAwarded,
+            personalHundredths,
+            info.weekKey,
+            info.gameDay,
+            info.weekKey,
+            nowIso,
+          );
       }
       return result;
     });

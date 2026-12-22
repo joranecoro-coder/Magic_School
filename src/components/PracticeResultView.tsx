@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Check, Flame, Gift, X } from 'lucide-react';
 import type { PracticeResult } from '@shared/types';
-import { daysWord, plural } from '../lib/format';
+import { daysWord, formatPoints, plural } from '../lib/format';
 import { useMe } from '../lib/queries';
 import { CharacterVisual } from './Character';
 import { ShareCardButton } from './ShareCard';
@@ -67,6 +67,12 @@ export function PracticeResultView({ result, accent, houseName, onHome }: Practi
               </span>
             ) : (
               <span className="pill">Без очков сегодня — разбор поможет завтра</span>
+            )}
+            {result.personalPointsAwarded !== undefined && result.personalPointsAwarded > 0 && (
+              <span className="pill pill--gold">
+                +{formatPoints(result.personalPointsAwarded)} тебе
+                {result.coefficient ? ` · ×${formatPoints(result.coefficient)}` : ''}
+              </span>
             )}
             <span className="pill">
               {result.correctCount} из {result.totalCount} верно

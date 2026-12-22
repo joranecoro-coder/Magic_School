@@ -92,12 +92,14 @@ const wandSchema = z.object({
 const itemSchema = z.object({
   id: z.string().min(2),
   name: z.string().min(2),
-  type: z.enum(['mantle', 'wand', 'broom', 'pet', 'frame']),
-  rarity: z.enum(['common', 'rare', 'epic', 'legendary', 'mythic']),
+  type: z.enum(['hat', 'mantle', 'wand', 'broom', 'pet']),
+  rarity: z.enum(['common', 'rare', 'epic', 'mythic']),
   lootable: z.boolean(),
   houseSlug: z.enum(HOUSE_SLUGS).optional(),
   color: z.string().min(4).optional(),
   trim: z.string().min(4).optional(),
+  glyph: z.string().min(2).optional(),
+  variant: z.number().int().min(1).max(9).optional(),
   description: z.string().min(10),
   flavor: z.string().min(5),
 });
@@ -126,8 +128,10 @@ const configSchema = z.object({
   studyPoints: z.object({
     spells: z.number().int().positive(),
     potion: z.number().int().positive(),
-    herbology: z.number().int().positive(),
+    creatures: z.number().int().positive(),
+    astrology: z.number().int().positive(),
   }),
+  studyMinimumPoints: z.number().int().positive(),
   weeklyChestId: z.string().min(2),
   welcomeChestId: z.string().min(2),
   dustChestId: z.string().min(2),
@@ -193,6 +197,7 @@ const quizSchema = z.object({
 
 const RUNE_GLYPHS = ['flame', 'wave', 'wind', 'stone', 'star', 'moon'] as const;
 const STUDY_GLYPHS = ['leaf', 'drop', 'ember', 'root', 'flower', 'berry', 'mushroom', 'thorn', 'moss', 'crystal', 'feather'] as const;
+const STUDY_TRACKS = ['paw', 'bird', 'hoof', 'serpent', 'crab', 'webbed'] as const;
 
 const studySchema = z.object({
   spells: z.object({
@@ -234,26 +239,32 @@ const studySchema = z.object({
       )
       .min(4),
   }),
-  herbology: z.object({
+  creatures: z.object({
     title: z.string().min(2),
     subtitle: z.string().min(2),
-    plantCount: z.number().int().min(3).max(8),
+    creatureCount: z.number().int().min(3).max(10),
+    optionCount: z.number().int().min(2).max(5),
     timeLimitSec: z.number().int().min(5).max(120),
-    baskets: z
-      .array(z.object({ id: z.string().min(1), name: z.string().min(2), hint: z.string().min(2) }))
-      .min(2),
-    plants: z
+    creatures: z
       .array(
         z.object({
           id: z.string().min(1),
           name: z.string().min(2),
-          hint: z.string().min(3),
-          basket: z.string().min(1),
           color: z.string().min(4),
-          glyph: z.enum(STUDY_GLYPHS),
+          track: z.enum(STUDY_TRACKS),
         }),
       )
       .min(3),
+  }),
+  astrology: z.object({
+    title: z.string().min(2),
+    subtitle: z.string().min(2),
+    starCount: z.number().int().min(5).max(30),
+    initialSequenceLength: z.number().int().min(3).max(20),
+    maxSequenceLength: z.number().int().min(5).max(20),
+    showMsPerStar: z.number().int().min(100).max(2000),
+    baseTimeSec: z.number().int().min(5).max(90),
+    secondsPerStar: z.number().int().min(1).max(5),
   }),
 });
 
@@ -393,20 +404,25 @@ export function loadContent(explicitDir?: string): AppContent {
   const lootableItems = items.filter((i) => i.lootable);
   if (lootableItems.length === 0) issues.push('items.json: нет предметов для сундуков (lootable: true)');
   for (const item of items) {
-    if (!item.lootable && item.type !== 'mantle' && item.type !== 'broom') {
-      issues.push(`items.json: «${item.id}» не участвует в сундуках, но не является стартовой мантией или метлой`);
+    if (item.rarity === 'common' && item.lootable) issues.push(`items.json: обычный предмет «${item.id}» не должен выпадать из сундуков`);
+    if (item.rarity !== 'common' && !item.lootable) issues.push(`items.json: редкий и выше предмет «${item.id}» должен участвовать в сундуках`);
+    if (!item.color) issues.push(`items.json: у «${item.id}» не указан color`);
+  }
+  const itemTypes = ['hat', 'mantle', 'wand', 'broom', 'pet'] as const;
+  const rarities = ['common', 'rare', 'epic', 'mythic'] as const;
+  for (const type of itemTypes) {
+    for (const rarity of rarities) {
+      const count = items.filter((item) => item.type === type && item.rarity === rarity).length;
+      if (count !== 4) issues.push(`items.json: для ${type}/${rarity} должно быть 4 варианта, сейчас ${count}`);
     }
   }
   for (const house of houses) {
-    const starter = items.find((i) => !i.lootable && i.type === 'mantle' && i.houseSlug === house.slug);
+    const starter = items.find((i) => i.rarity === 'common' && i.type === 'mantle' && i.houseSlug === house.slug);
     if (!starter) issues.push(`items.json: нет стартовой мантии для дома «${house.slug}»`);
   }
-  const starterBrooms = items.filter((i) => !i.lootable && i.type === 'broom');
-  if (starterBrooms.length !== 1) issues.push('items.json: должна быть ровно одна стартовая метла (lootable: false, type: broom)');
-  for (const type of ['wand', 'broom'] as const) {
-    for (const item of items) {
-      if (item.type === type && !item.color) issues.push(`items.json: у «${item.id}» типа ${type} не указан color`);
-    }
+  const starterBroomItem = items.find((i) => i.id === 'broom-starter');
+  if (!starterBroomItem || starterBroomItem.type !== 'broom' || starterBroomItem.rarity !== 'common' || starterBroomItem.lootable) {
+    issues.push('items.json: нужна стартовая обычная метла broom-starter (lootable: false)');
   }
 
   const chestById = new Map<string, Chest>();
@@ -435,6 +451,9 @@ export function loadContent(explicitDir?: string): AppContent {
     issues.push('config.json: дни наград за серию не должны повторяться');
   }
   if (24 % config.studySlotHours !== 0) issues.push('config.json: studySlotHours должен делить 24 нацело');
+  if (config.studyMinimumPoints > Math.min(...Object.values(config.studyPoints))) {
+    issues.push('config.json: studyMinimumPoints не может быть выше максимума очков занятия');
+  }
 
   // Магические занятия («Обучение»).
   const runeIds = new Set<string>();
@@ -459,21 +478,25 @@ export function loadContent(explicitDir?: string): AppContent {
   if (new Set(study.potion.recipes.map((recipe) => recipe.id)).size !== study.potion.recipes.length) {
     issues.push('study.json: id рецептов должны быть уникальны');
   }
-  const basketIds = new Set(study.herbology.baskets.map((basket) => basket.id));
-  if (basketIds.size !== study.herbology.baskets.length) issues.push('study.json: id корзин должны быть уникальны');
-  const plantIds = new Set<string>();
-  const usedBaskets = new Set<string>();
-  for (const plant of study.herbology.plants) {
-    if (plantIds.has(plant.id)) issues.push(`study.json: повторяется id растения «${plant.id}»`);
-    plantIds.add(plant.id);
-    if (!basketIds.has(plant.basket)) issues.push(`study.json: растение «${plant.id}» ссылается на неизвестную корзину «${plant.basket}»`);
-    usedBaskets.add(plant.basket);
+  const creatureIds = new Set<string>();
+  const creatureTracks = new Set<string>();
+  for (const creature of study.creatures.creatures) {
+    if (creatureIds.has(creature.id)) issues.push(`study.json: повторяется id существа «${creature.id}»`);
+    if (creatureTracks.has(creature.track)) issues.push(`study.json: след «${creature.track}» должен однозначно вести к одному существу`);
+    creatureIds.add(creature.id);
+    creatureTracks.add(creature.track);
   }
-  for (const basket of study.herbology.baskets) {
-    if (!usedBaskets.has(basket.id)) issues.push(`study.json: в корзине «${basket.id}» нет ни одного растения`);
+  if (study.creatures.creatureCount > study.creatures.creatures.length) {
+    issues.push('study.json: creatureCount больше числа существ');
   }
-  if (study.herbology.plantCount > study.herbology.plants.length) {
-    issues.push('study.json: plantCount больше числа растений');
+  if (study.creatures.optionCount > study.creatures.creatures.length) {
+    issues.push('study.json: optionCount больше числа существ');
+  }
+  if (study.astrology.initialSequenceLength > study.astrology.maxSequenceLength) {
+    issues.push('study.json: начальная звёздная последовательность больше максимальной');
+  }
+  if (study.astrology.maxSequenceLength > study.astrology.starCount) {
+    issues.push('study.json: длина последовательности астрологии не может быть больше числа звёзд');
   }
 
   // Проверка тестов палочки и распределения.

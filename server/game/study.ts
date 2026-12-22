@@ -1,14 +1,16 @@
 import type {
-  HerbologyTask,
+  AstrologyTask,
+  CreatureTracksTask,
   PotionTask,
   SpellTask,
   StudyResult,
+  StudyStar,
   StudySubject,
   StudyTask,
 } from '../../shared/types';
 import type { AppContent } from '../content';
 
-export const STUDY_SUBJECTS: StudySubject[] = ['spells', 'potion', 'herbology'];
+export const STUDY_SUBJECTS: StudySubject[] = ['spells', 'potion', 'creatures', 'astrology'];
 
 export function studyTaskKey(sessionKey: string, subject: StudySubject): string {
   return `${sessionKey}:${subject}`;
@@ -86,6 +88,7 @@ function buildPotionTask(content: AppContent, playerId: number, sessionKey: stri
     taskKey: studyTaskKey(sessionKey, 'potion'),
     title: recipe.name,
     maxPoints,
+    timeLimitSec: config.collectSec + config.stirSec,
     showMs: config.showMs,
     collectSec: config.collectSec,
     stirSec: config.stirSec,
@@ -96,39 +99,98 @@ function buildPotionTask(content: AppContent, playerId: number, sessionKey: stri
   };
 }
 
-function buildHerbologyTask(content: AppContent, playerId: number, sessionKey: string, maxPoints: number): HerbologyTask {
-  const config = content.study.herbology;
-  const rng = mulberry32(hashSeed(`${playerId}|${sessionKey}|herbology`));
-  const picked = shuffle(config.plants, rng).slice(0, config.plantCount);
+function buildCreatureTracksTask(
+  content: AppContent,
+  playerId: number,
+  sessionKey: string,
+  maxPoints: number,
+): CreatureTracksTask {
+  const config = content.study.creatures;
+  const rng = mulberry32(hashSeed(`${playerId}|${sessionKey}|creatures`));
+  const targets = shuffle(config.creatures, rng).slice(0, config.creatureCount);
   return {
-    subject: 'herbology',
-    taskKey: studyTaskKey(sessionKey, 'herbology'),
-    title: 'Сбор трав',
+    subject: 'creatures',
+    taskKey: studyTaskKey(sessionKey, 'creatures'),
+    title: config.title,
     maxPoints,
     timeLimitSec: config.timeLimitSec,
-    plantCount: config.plantCount,
-    plants: picked.map((plant) => ({
-      id: plant.id,
-      name: plant.name,
-      hint: plant.hint,
-      color: plant.color,
-      glyph: plant.glyph,
-    })),
-    baskets: config.baskets,
+    rounds: targets.map((target, index) => {
+      const decoys = shuffle(config.creatures.filter((creature) => creature.id !== target.id), rng).slice(0, config.optionCount - 1);
+      return {
+        id: `track-${index + 1}`,
+        track: target.track,
+        color: target.color,
+        options: shuffle([target, ...decoys], rng),
+      };
+    }),
   };
 }
 
-/** Публичное задание занятия: ответы (порядок рун, рецепт, корзины) на клиент не уходят. */
+function buildAstrologyTask(
+  content: AppContent,
+  playerId: number,
+  sessionKey: string,
+  maxPoints: number,
+  sequenceLength: number,
+): AstrologyTask {
+  const config = content.study.astrology;
+  const rng = mulberry32(hashSeed(`${playerId}|${sessionKey}|astrology|${sequenceLength}`));
+  const stars: StudyStar[] = Array.from({ length: config.starCount }, (_, index) => {
+    const column = index % 5;
+    const row = Math.floor(index / 5);
+    return {
+      id: `star-${index + 1}`,
+      x: 10 + column * 20 + Math.round((rng() - 0.5) * 8),
+      y: 12 + row * 25 + Math.round((rng() - 0.5) * 8),
+      size: 15 + Math.floor(rng() * 12),
+    };
+  });
+  const sequence = shuffle(stars, rng).slice(0, sequenceLength).map((star) => star.id);
+  return {
+    subject: 'astrology',
+    taskKey: studyTaskKey(sessionKey, 'astrology'),
+    title: config.title,
+    maxPoints,
+    timeLimitSec: config.baseTimeSec + sequenceLength * config.secondsPerStar,
+    sequenceLength,
+    maxSequenceLength: config.maxSequenceLength,
+    showMsPerStar: config.showMsPerStar,
+    stars,
+    sequence,
+  };
+}
+
+/** Успешная серия повышает длину только в следующей подряд открывшейся паре. */
+export function nextAstrologySequenceLength(
+  previousAttempt: { session_key: string; result_json: string } | undefined,
+  expectedPreviousSessionKey: string,
+  config: AppContent['study']['astrology'],
+): number {
+  if (!previousAttempt || previousAttempt.session_key !== expectedPreviousSessionKey) {
+    return config.initialSequenceLength;
+  }
+  try {
+    const result = JSON.parse(previousAttempt.result_json) as StudyResult;
+    if (result.score <= 0 || !result.sequenceLength) return config.initialSequenceLength;
+    return Math.min(config.maxSequenceLength, result.sequenceLength + 1);
+  } catch {
+    return config.initialSequenceLength;
+  }
+}
+
+/** Публичное задание занятия не раскрывает серверный ключ верного ответа. */
 export function buildStudyTask(
   content: AppContent,
   subject: StudySubject,
   playerId: number,
   sessionKey: string,
   maxPoints: number,
+  astrologySequenceLength = content.study.astrology.initialSequenceLength,
 ): StudyTask {
   if (subject === 'spells') return buildSpellTask(content, playerId, sessionKey, maxPoints);
   if (subject === 'potion') return buildPotionTask(content, playerId, sessionKey, maxPoints);
-  return buildHerbologyTask(content, playerId, sessionKey, maxPoints);
+  if (subject === 'creatures') return buildCreatureTracksTask(content, playerId, sessionKey, maxPoints);
+  return buildAstrologyTask(content, playerId, sessionKey, maxPoints, astrologySequenceLength);
 }
 
 export interface StudyGradeInput {
@@ -137,111 +199,114 @@ export interface StudyGradeInput {
   playerId: number;
   sessionKey: string;
   maxPoints: number;
+  minPoints: number;
+  elapsedMs: number;
+  astrologySequenceLength?: number;
   gameDay: string;
   weekKey: string;
   submission: Record<string, unknown>;
 }
 
+function timedStudyScore(success: boolean, elapsedMs: number, timeLimitSec: number, minPoints: number, maxPoints: number): number {
+  const limitMs = timeLimitSec * 1000;
+  if (!success || !Number.isFinite(elapsedMs) || elapsedMs < 0 || elapsedMs > limitMs) return 0;
+  const remainingRatio = Math.max(0, (limitMs - elapsedMs) / limitMs);
+  return Math.min(maxPoints, minPoints + Math.floor((maxPoints - minPoints) * remainingRatio));
+}
+
 /**
- * Проверка ответа и начисление очков. Задание заново собирается из того же сида,
- * поэтому клиент не может подменить условия — только прислать свой ответ.
+ * Conditions are rebuilt from the same seed on the server. Successful timed
+ * runs score 5–10 by speed; any wrong/incomplete/late run scores zero.
  */
 export function gradeStudyTask(input: StudyGradeInput): StudyResult {
-  const { content, subject, playerId, sessionKey, maxPoints, gameDay, weekKey, submission } = input;
-  const task = buildStudyTask(content, subject, playerId, sessionKey, maxPoints);
-  const taskKey = task.taskKey;
+  const {
+    content,
+    subject,
+    playerId,
+    sessionKey,
+    maxPoints,
+    minPoints,
+    elapsedMs,
+    astrologySequenceLength,
+    gameDay,
+    weekKey,
+    submission,
+  } = input;
+  const task = buildStudyTask(content, subject, playerId, sessionKey, maxPoints, astrologySequenceLength);
+  const elapsed = Math.max(0, Math.floor(elapsedMs));
+  let correctCount = 0;
+  let totalCount = 0;
+  let success = false;
+  let note = 'Не получилось завершить задание в срок.';
+  let sequenceLength: number | undefined;
 
   if (task.subject === 'spells') {
     const expected = task.sequence.map((rune) => rune.id);
     const raw = Array.isArray(submission.input) ? submission.input : [];
-    const actual = raw.slice(0, expected.length).map((value) => String(value));
-    const matches = expected.reduce((count, id, index) => count + (actual[index] === id ? 1 : 0), 0);
-    const total = expected.length;
-    const score =
-      matches === total ? maxPoints : matches >= total - 1 ? Math.max(1, maxPoints - 1) : matches >= total - 2 ? 1 : 0;
-    const note =
-      matches === total
-        ? 'Идеальная связка рун!'
-        : matches >= total - 1
-          ? 'Почти получилось — одна руна не на месте.'
-          : matches >= 1
-            ? 'Связка рассыпалась, но начало верное.'
-            : 'Руны перепутались. Новые задания появятся после обновления.';
-    return {
-      subject,
-      taskKey,
-      title: task.title,
-      score,
-      maxScore: maxPoints,
-      pointsAwarded: score,
-      correctCount: matches,
-      totalCount: total,
-      note,
-      gameDay,
-      weekKey,
-    };
-  }
-
-  if (task.subject === 'potion') {
+    const actual = raw.slice(0, expected.length).map(String);
+    correctCount = expected.reduce((count, id, index) => count + Number(actual[index] === id), 0);
+    totalCount = expected.length;
+    success = correctCount === totalCount;
+    note = success ? 'Идеальная связка рун!' : 'Связка рун нарушена — очки начисляются за точный ответ.';
+  } else if (task.subject === 'potion') {
     const expected = task.recipe.map((ingredient) => ingredient.id);
     const raw = Array.isArray(submission.collected) ? submission.collected : [];
-    const actual = raw.slice(0, expected.length).map((value) => String(value));
-    const matches = expected.reduce((count, id, index) => count + (actual[index] === id ? 1 : 0), 0);
-    const stirred = submission.stirred === true;
-    const total = expected.length;
-    const score = !stirred
-      ? 0
-      : matches === total
-        ? maxPoints
-        : matches >= total - 1
-          ? Math.max(1, maxPoints - 1)
-          : matches >= 2
-            ? 1
-            : 0;
-    const note = !stirred
-      ? 'Зелье не помешали — оно осталось сырым.'
-      : matches === total
-        ? 'Идеальный отвар!'
-        : matches >= total - 1
-          ? 'Почти идеальный отвар.'
-          : matches >= 2
-            ? 'Отвар вышел слабоватым.'
-            : 'Котёл дымит — рецепт перепутан.';
-    return {
-      subject,
-      taskKey,
-      title: task.title,
-      score,
-      maxScore: maxPoints,
-      pointsAwarded: score,
-      correctCount: matches,
-      totalCount: total,
-      note,
-      gameDay,
-      weekKey,
-    };
+    const actual = raw.slice(0, expected.length).map(String);
+    correctCount = expected.reduce((count, id, index) => count + Number(actual[index] === id), 0);
+    totalCount = expected.length + 1;
+    success = correctCount === expected.length && submission.stirred === true;
+    if (success) correctCount += 1;
+    note = success ? 'Рецепт точный, зелье сварено!' : 'Для очков нужно точно собрать рецепт и помешать зелье.';
+  } else if (task.subject === 'creatures') {
+    const answers = submission.answers && typeof submission.answers === 'object' ? (submission.answers as Record<string, unknown>) : {};
+    const creatureByTrack = new Map(content.study.creatures.creatures.map((creature) => [creature.track, creature.id]));
+    correctCount = task.rounds.filter((round) => answers[round.id] === creatureByTrack.get(round.track)).length;
+    totalCount = task.rounds.length;
+    success = correctCount === totalCount;
+    note = success
+      ? 'Все отпечатки опознаны — отличный следопыт!'
+      : 'Нужно сопоставить каждый след с правильным существом.';
+  } else {
+    const raw = Array.isArray(submission.input) ? submission.input : [];
+    const actual = raw.slice(0, task.sequenceLength).map(String);
+    correctCount = task.sequence.reduce((count, id, index) => count + Number(actual[index] === id), 0);
+    totalCount = task.sequenceLength;
+    success = correctCount === totalCount;
+    sequenceLength = task.sequenceLength;
+    note = success ? 'Созвездие восстановлено! Серия продолжается.' : 'Узор сбился — в следующий раз начнёшь с пяти звёзд.';
   }
 
-  const answers = submission.answers && typeof submission.answers === 'object' ? (submission.answers as Record<string, unknown>) : {};
-  const basketByPlant = new Map(content.study.herbology.plants.map((plant) => [plant.id, plant.basket]));
-  const correct = task.plants.filter((plant) => answers[plant.id] === basketByPlant.get(plant.id)).length;
-  const total = task.plants.length;
-  const score = correct === total ? maxPoints : correct >= total - 2 ? Math.max(1, maxPoints - 1) : 0;
-  const note =
-    correct === total
-      ? 'Ни одной ошибки — травы разложены идеально.'
-      : correct >= total - 2
-        ? 'Почти все травы на месте.'
-        : 'Часть трав попала не в свою корзину.';
+  const onTime = Number.isFinite(elapsed) && elapsed <= task.timeLimitSec * 1000;
+  const score =
+    task.subject === 'astrology'
+      ? success && onTime
+        ? task.sequenceLength
+        : 0
+      : timedStudyScore(success, elapsed, task.timeLimitSec, minPoints, maxPoints);
+  if (score === 0 && success) {
+    success = false;
+    note = 'Время вышло — в следующий раз серия начнётся с пяти звёзд.';
+  } else if (score > 0) {
+    note = `${note} Время: ${(elapsed / 1000).toFixed(1)} с.`;
+  }
+
   return {
     subject,
-    taskKey,
+    taskKey: task.taskKey,
     title: task.title,
     score,
     maxScore: maxPoints,
     pointsAwarded: score,
-    correctCount: correct,
-    totalCount: total,
+    correctCount,
+    totalCount,
+    elapsedMs: elapsed,
+    ...(sequenceLength !== undefined && {
+      sequenceLength,
+      nextSequenceLength:
+        score > 0
+          ? Math.min(content.study.astrology.maxSequenceLength, sequenceLength + 1)
+          : content.study.astrology.initialSequenceLength,
+    }),
     note,
     gameDay,
     weekKey,

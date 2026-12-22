@@ -1,38 +1,42 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Check, Clock, FlaskConical, GraduationCap, Leaf, Sparkles } from 'lucide-react';
+import { Check, Clock, FlaskConical, Footprints, GraduationCap, Sparkles, Star } from 'lucide-react';
 import type {
-  HerbologyTask,
+  CreatureTracksTask,
   PotionTask,
   SpellTask,
   StudyIngredient,
   StudyRune,
+  AstrologyTask,
   StudySubject,
   StudySubmission,
   StudyTask,
 } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
+import { formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate } from '../lib/queries';
 import { haptic } from '../lib/telegram';
-import { CauldronArt, IngredientGlyph, RuneGlyph } from '../components/StudyArt';
+import { CauldronArt, FootprintArt, IngredientGlyph, RuneGlyph } from '../components/StudyArt';
 import { useToast } from '../components/Toast';
 import { Button, Card, ErrorState, ScreenLoader, cx, vars } from '../components/Ui';
 
 const SUBJECT_ICONS: Record<StudySubject, typeof Sparkles> = {
   spells: Sparkles,
   potion: FlaskConical,
-  herbology: Leaf,
+  creatures: Footprints,
+  astrology: Star,
 };
 
 const SUBJECT_TINTS: Record<StudySubject, string> = {
   spells: '#B9A8F5',
   potion: '#7AD6C8',
-  herbology: '#9AD67A',
+  creatures: '#A8C98A',
+  astrology: '#F6D27A',
 };
 
 function isStudySubject(value: string | undefined): value is StudySubject {
-  return value === 'spells' || value === 'potion' || value === 'herbology';
+  return value === 'spells' || value === 'potion' || value === 'creatures' || value === 'astrology';
 }
 
 export function StudyGamePage() {
@@ -107,7 +111,8 @@ export function StudyGamePage() {
         <div key={`${task.taskKey}:${round}`} className="study-game">
           {task.subject === 'spells' && <SpellsGame task={task} submitting={submit.isPending} onComplete={submitPayload} />}
           {task.subject === 'potion' && <PotionGame task={task} submitting={submit.isPending} onComplete={submitPayload} />}
-          {task.subject === 'herbology' && <HerbologyGame task={task} submitting={submit.isPending} onComplete={submitPayload} />}
+          {task.subject === 'creatures' && <CreatureTracksGame task={task} submitting={submit.isPending} onComplete={submitPayload} />}
+          {task.subject === 'astrology' && <AstrologyGame task={task} submitting={submit.isPending} onComplete={submitPayload} />}
         </div>
       ) : (
         <ErrorState message="Задание не найдено. Попробуй открыть занятие заново." onRetry={() => void studyQuery.refetch()} />
@@ -142,7 +147,18 @@ function StudyResultCard({
       <div className={cx('pill', success ? 'pill--gold' : 'pill--accent')}>
         <Sparkles size={14} /> {success ? `+${result.pointsAwarded} дому` : 'Без очков в этот раз'}
       </div>
+      {success && result.personalPointsAwarded !== undefined && (
+        <p className="card-note">
+          Тебе: +{formatPoints(result.personalPointsAwarded)} личных очков
+          {result.coefficient ? ` (коэффициент ×${formatPoints(result.coefficient)})` : ''}.
+        </p>
+      )}
       <p className="card-text">{result.note}</p>
+      {result.sequenceLength && result.nextSequenceLength && (
+        <p className="card-note">
+          Звёзд в этом уровне: {result.sequenceLength}. Следующее занятие начнётся с {result.nextSequenceLength}.
+        </p>
+      )}
       <p className="card-note">
         Верных шагов: {result.correctCount} из {result.totalCount}. Новые занятия появятся после обновления пары.
       </p>
@@ -199,15 +215,23 @@ function SpellsGame({ task, submitting, onComplete }: GameProps<SpellTask>) {
   const [input, setInput] = useState<string[]>([]);
   const inputRef = useRef<string[]>([]);
   const doneRef = useRef(false);
+  const startedAtRef = useRef<number | null>(null);
 
-  const finish = (value: string[]) => {
+  const finish = (value: string[], elapsedMs?: number) => {
     if (doneRef.current) return;
     doneRef.current = true;
-    onComplete({ taskKey: task.taskKey, input: value });
+    onComplete({
+      taskKey: task.taskKey,
+      input: value,
+      elapsedMs: elapsedMs ?? (startedAtRef.current === null ? task.timeLimitSec * 1000 : performance.now() - startedAtRef.current),
+    });
   };
 
-  const showLeft = useCountdown(task.showMs / 1000, phase === 'show', () => setPhase('play'));
-  const playLeft = useCountdown(task.timeLimitSec, phase === 'play' && !submitting, () => finish(inputRef.current));
+  const showLeft = useCountdown(task.showMs / 1000, phase === 'show', () => {
+    startedAtRef.current = performance.now();
+    setPhase('play');
+  });
+  const playLeft = useCountdown(task.timeLimitSec, phase === 'play' && !submitting, () => finish(inputRef.current, task.timeLimitSec * 1000));
 
   const tapRune = (rune: StudyRune) => {
     if (phase !== 'play' || submitting || doneRef.current) return;
@@ -285,11 +309,13 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
   const [collected, setCollected] = useState<string[]>([]);
   const collectedRef = useRef<string[]>([]);
   const doneRef = useRef(false);
+  const startedAtRef = useRef<number | null>(null);
 
   const finish = (stirred: boolean) => {
     if (doneRef.current) return;
     doneRef.current = true;
-    onComplete({ taskKey: task.taskKey, collected: collectedRef.current, stirred });
+    const elapsedMs = startedAtRef.current === null ? (task.collectSec + task.stirSec) * 1000 : performance.now() - startedAtRef.current;
+    onComplete({ taskKey: task.taskKey, collected: collectedRef.current, stirred, elapsedMs });
   };
 
   const showLeft = useCountdown(task.showMs / 1000, phase === 'show', () => setPhase('brew'));
@@ -378,7 +404,14 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
             ))}
           </ol>
         </div>
-        <Button variant="secondary" full onClick={() => setPhase('brew')}>
+        <Button
+          variant="secondary"
+          full
+          onClick={() => {
+            startedAtRef.current = performance.now();
+            setPhase('brew');
+          }}
+        >
           Я запомнил
         </Button>
       </Card>
@@ -479,67 +512,222 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
   );
 }
 
-// ---------- 3. Травология ----------
+// ---------- 3. Следопыт существ ----------
 
-function HerbologyGame({ task, submitting, onComplete }: GameProps<HerbologyTask>) {
+function CreatureTracksGame({ task, submitting, onComplete }: GameProps<CreatureTracksTask>) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const answersRef = useRef<Record<string, string>>({});
   const doneRef = useRef(false);
+  const startedAtRef = useRef(performance.now());
 
   const finish = (value: Record<string, string>) => {
     if (doneRef.current) return;
     doneRef.current = true;
-    onComplete({ taskKey: task.taskKey, answers: value });
+    onComplete({ taskKey: task.taskKey, answers: value, elapsedMs: performance.now() - startedAtRef.current });
   };
 
   const left = useCountdown(task.timeLimitSec, !submitting, () => finish(answersRef.current));
 
-  const choose = (basketId: string) => {
+  const choose = (creatureId: string) => {
     if (submitting || doneRef.current) return;
-    const plant = task.plants[index];
-    if (!plant) return;
-    const next = { ...answersRef.current, [plant.id]: basketId };
+    const round = task.rounds[index];
+    if (!round) return;
+    const next = { ...answersRef.current, [round.id]: creatureId };
     answersRef.current = next;
     setAnswers(next);
     haptic('select');
-    if (index + 1 >= task.plants.length) finish(next);
+    if (index + 1 >= task.rounds.length) finish(next);
     else setIndex(index + 1);
   };
 
-  const plant = task.plants[index];
+  const round = task.rounds[index];
 
   return (
-    <Card className="study-stage herb-stage">
+    <Card className="study-stage creature-stage">
       <div className="study-stage__bar">
         <TimerPill left={left} />
         <span className="study-stage__hint">
-          {Math.min(index + 1, task.plants.length)} из {task.plants.length}
+          След {Math.min(index + 1, task.rounds.length)} из {task.rounds.length}
         </span>
       </div>
-      <div className="herb-dots" aria-hidden="true">
-        {task.plants.map((entry, dotIndex) => (
-          <span key={entry.id} className={cx('herb-dot', answers[entry.id] && 'is-done', dotIndex === index && 'is-current')} />
+      <div className="creature-dots" aria-hidden="true">
+        {task.rounds.map((entry, dotIndex) => (
+          <span key={entry.id} className={cx('creature-dot', answers[entry.id] && 'is-done', dotIndex === index && 'is-current')} />
         ))}
       </div>
-      {plant && (
-        <div className="herb-card" style={vars({ '--herb': plant.color })}>
-          <span className="herb-card__glyph">
-            <IngredientGlyph glyph={plant.glyph} color={plant.color} size={96} />
-          </span>
-          <span className="eyebrow">Растение</span>
-          <h2 className="display">{plant.name}</h2>
-          <p className="herb-card__hint">{plant.hint}</p>
+      {round && (
+        <div className="track-clue" style={vars({ '--track-color': round.color })}>
+          <div className="track-clue__art">
+            <FootprintArt track={round.track} color={round.color} size={102} />
+          </div>
+          <div className="track-clue__copy">
+            <span className="eyebrow">Найди совпадающий след</span>
+            <h2 className="display">Кто прошёл?</h2>
+          </div>
         </div>
       )}
-      <div className="basket-grid" role="group" aria-label="Куда положить растение">
-        {task.baskets.map((basket) => (
-          <button key={basket.id} type="button" className="basket-btn" disabled={submitting} onClick={() => choose(basket.id)}>
-            <strong>{basket.name}</strong>
-            <span>{basket.hint}</span>
+      <p className="study-stage__hint study-stage__hint--center">Выбери существо с таким же отпечатком на карточке.</p>
+      <div className="creature-options" role="group" aria-label="Какое существо оставило след">
+        {round?.options.map((creature) => (
+          <button
+            key={creature.id}
+            type="button"
+            className="creature-option"
+            style={vars({ '--track-color': creature.color })}
+            disabled={submitting}
+            onClick={() => choose(creature.id)}
+          >
+            <FootprintArt track={creature.track} color={creature.color} size={48} />
+            <strong>{creature.name}</strong>
           </button>
         ))}
       </div>
+    </Card>
+  );
+}
+
+// ---------- 4. Астрология: запомни созвездие ----------
+
+function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask>) {
+  const [phase, setPhase] = useState<'ready' | 'show' | 'play'>('ready');
+  const [highlighted, setHighlighted] = useState<string | null>(null);
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const [input, setInput] = useState<string[]>([]);
+  const inputRef = useRef<string[]>([]);
+  const startedAtRef = useRef<number | null>(null);
+  const doneRef = useRef(false);
+
+  const finish = (value: string[], elapsedMs?: number) => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onComplete({
+      taskKey: task.taskKey,
+      input: value,
+      elapsedMs:
+        elapsedMs ??
+        (startedAtRef.current === null ? task.timeLimitSec * 1000 : performance.now() - startedAtRef.current),
+    });
+  };
+
+  useEffect(() => {
+    if (phase !== 'show') return;
+    let cancelled = false;
+    let timer = 0;
+    let sequenceIndex = 0;
+    const revealNext = () => {
+      if (cancelled) return;
+      if (sequenceIndex >= task.sequence.length) {
+        timer = window.setTimeout(() => {
+          if (cancelled) return;
+          startedAtRef.current = performance.now();
+          setPhase('play');
+        }, 500);
+        return;
+      }
+      const starId = task.sequence[sequenceIndex]!;
+      setPreviewIndex(sequenceIndex + 1);
+      setHighlighted(starId);
+      timer = window.setTimeout(() => {
+        setHighlighted(null);
+        sequenceIndex += 1;
+        timer = window.setTimeout(revealNext, 150);
+      }, task.showMsPerStar);
+    };
+    timer = window.setTimeout(revealNext, 450);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [phase, task.taskKey, task.sequence, task.showMsPerStar]);
+
+  const playLeft = useCountdown(task.timeLimitSec, phase === 'play' && !submitting, () =>
+    finish(inputRef.current, task.timeLimitSec * 1000),
+  );
+
+  const tapStar = (starId: string) => {
+    if (phase !== 'play' || submitting || doneRef.current || inputRef.current.length >= task.sequenceLength) return;
+    const next = [...inputRef.current, starId];
+    inputRef.current = next;
+    setInput(next);
+    haptic('select');
+    const expected = task.sequence[next.length - 1];
+    if (starId !== expected) {
+      haptic('error');
+      finish(next);
+    } else if (next.length === task.sequenceLength) {
+      haptic('success');
+      window.setTimeout(() => finish(next), 180);
+    }
+  };
+
+  return (
+    <Card className="study-stage astrology-stage">
+      <div className="study-stage__bar">
+        {phase === 'ready' ? (
+          <span className="pill pill--gold">
+            <Star size={13} /> Уровень {task.sequenceLength} · {task.sequenceLength} звёзд
+          </span>
+        ) : phase === 'show' ? (
+          <span className="pill pill--gold">
+            <Star size={13} /> Вспышка {previewIndex} из {task.sequenceLength}
+          </span>
+        ) : (
+          <TimerPill left={playLeft} />
+        )}
+        <span className="study-stage__hint">
+          {phase === 'ready' ? 'Сначала осмотрись' : phase === 'show' ? 'Запомни порядок вспышек' : `Шаг ${input.length + 1} из ${task.sequenceLength}`}
+        </span>
+      </div>
+      <div
+        className={cx('astro-sky', phase === 'show' && 'is-preview')}
+        role="group"
+        aria-label="Звёздное небо"
+      >
+        {task.stars.map((star, index) => {
+          const shown = highlighted === star.id;
+          const selected = input.includes(star.id);
+          return (
+            <button
+              key={star.id}
+              type="button"
+              className={cx('astro-star', shown && 'is-lit', selected && 'is-selected')}
+              style={{ left: `${star.x}%`, top: `${star.y}%`, width: star.size, height: star.size }}
+              aria-label={`Звезда ${index + 1}`}
+              disabled={phase !== 'play' || submitting}
+              onClick={() => tapStar(star.id)}
+            >
+              <Star size={star.size} fill="currentColor" />
+            </button>
+          );
+        })}
+      </div>
+      <div className="astro-sequence" aria-label="Прогресс последовательности">
+        {task.sequence.map((_, index) => (
+          <span
+            key={index}
+            className={cx(
+              'astro-sequence__slot',
+              phase === 'show' && index < previewIndex && 'is-revealed',
+              phase === 'play' && index < input.length && 'is-filled',
+            )}
+          >
+            <Star size={15} fill="currentColor" />
+          </span>
+        ))}
+      </div>
+      <p className="study-stage__hint study-stage__hint--center">
+        {phase === 'ready'
+          ? 'На небе 20 звёзд. Нажми «Начать», чтобы увидеть последовательность.'
+          : phase === 'show'
+            ? 'Смотри, как звёзды вспыхивают по очереди. Запомни порядок.'
+            : 'Теперь нажимай звёзды в том же порядке. Ошибка завершит попытку.'}
+      </p>
+      {phase === 'ready' && (
+        <Button size="lg" full onClick={() => setPhase('show')} icon={<Star size={17} />}>
+          Начать
+        </Button>
+      )}
     </Card>
   );
 }

@@ -41,6 +41,13 @@ export function formatAverage(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
 }
 
+/** 19 → '19', 9.5 → '9,5', 12.75 → '12,75' (личные очки без потери дробной части). */
+export function formatPoints(n: number): string {
+  const rounded = Math.round(n * 100) / 100;
+  if (Number.isInteger(rounded)) return String(rounded);
+  return rounded.toFixed(2).replace(/0+$/, '').replace('.', ',');
+}
+
 function parseDay(day: string): Date {
   const [y, m, d] = day.split('-').map(Number);
   return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));

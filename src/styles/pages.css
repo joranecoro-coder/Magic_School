@@ -689,6 +689,74 @@
 
 /* --- Гардероб --- */
 
+.wardrobe-page {
+  gap: 11px;
+}
+
+.wardrobe-head {
+  gap: 3px;
+  padding-top: 0;
+}
+
+.wardrobe-head .display {
+  font-size: clamp(32px, 8vw, 42px);
+  line-height: 0.98;
+}
+
+.wardrobe-head .lead {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.wardrobe-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.wardrobe-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wardrobe-tab.is-active {
+  border-color: color-mix(in srgb, var(--accent, #e8b86a) 48%, transparent);
+  background: color-mix(in srgb, var(--accent, #e8b86a) 18%, rgba(255, 255, 255, 0.04));
+  color: #fff8ea;
+}
+
+.wardrobe-tab__badge {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2a1a0a;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .look-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -865,19 +933,26 @@
 }
 
 .wardrobe-list {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .wardrobe-card {
-  display: flex;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 11px 12px;
+  gap: 7px 8px;
+  padding: 9px;
   border: 1px solid var(--line);
-  border-radius: 19px;
+  border-radius: 17px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.026));
+}
+
+.wardrobe-card > .item-tile {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
 }
 
 .wardrobe-card.is-equipped {
@@ -887,7 +962,6 @@
 
 .wardrobe-card__body {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
@@ -896,14 +970,18 @@
 .wardrobe-card__head {
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 4px;
 }
 
 .wardrobe-card__head strong {
-  font-size: 14.5px;
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12.5px;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.22;
   color: #fff8ea;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .wardrobe-card__qty {
@@ -919,18 +997,21 @@
 }
 
 .wardrobe-card__chips .pill {
-  padding: 3px 8px;
-  font-size: 10.5px;
+  padding: 2px 6px;
+  font-size: 9.5px;
 }
 
 .wardrobe-card__desc {
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted);
+  display: none;
 }
 
 .wardrobe-card__action {
-  flex: none;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.wardrobe-card__action .btn {
+  width: 100%;
 }
 
 .wardrobe-card__equipped {
@@ -944,6 +1025,109 @@
   font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
+}
+
+/* Выбор вещи из слота */
+.slot-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 84dvh;
+}
+
+.slot-modal__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 36px;
+}
+
+.slot-modal__head .display {
+  font-size: clamp(30px, 8vw, 40px);
+  line-height: 1;
+}
+
+.slot-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.slot-picker-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slot-picker-row:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.slot-picker-row.is-active {
+  border-color: color-mix(in srgb, var(--accent, #e8b86a) 58%, transparent);
+  background: color-mix(in srgb, var(--accent, #e8b86a) 15%, rgba(255, 255, 255, 0.035));
+}
+
+.slot-picker-row__tile {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+}
+
+.slot-picker-row__tile .item-tile {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+}
+
+.slot-picker-row__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slot-picker-row__body strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.22;
+  color: #fff8ea;
+}
+
+.slot-picker-row__body span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.slot-picker-row__state {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--gold-2);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.slot-picker-row__state.is-active {
+  border-color: rgba(122, 214, 164, 0.35);
+  background: rgba(122, 214, 164, 0.1);
+  color: var(--ok);
 }
 
 .history-list {
@@ -973,8 +1157,7 @@
 .history-row__dot--common { background: #9aa5c6; }
 .history-row__dot--rare { background: #6ea8ff; }
 .history-row__dot--epic { background: #b982ff; }
-.history-row__dot--legendary { background: #f0b95a; }
-.history-row__dot--mythic { background: #ff8a5c; }
+.history-row__dot--mythic { background: #f0b95a; }
 
 .history-row__info {
   display: flex;
@@ -1208,12 +1391,8 @@
   margin-top: 4px;
 }
 
-.reveal-card--legendary .reveal-card__pulse {
-  box-shadow: 0 0 44px -6px rgba(240, 185, 90, 0.8);
-}
-
 .reveal-card--mythic .reveal-card__pulse {
-  box-shadow: 0 0 52px -4px rgba(255, 138, 92, 0.9);
+  box-shadow: 0 0 52px -4px rgba(240, 185, 90, 0.9);
 }
 
 /* --- Профиль --- */
@@ -2780,7 +2959,7 @@ a.task-card:active {
   --subject: #7ad6c8;
 }
 
-.study-card--herbology {
+.study-card--creatures {
   --subject: #9ad67a;
 }
 
@@ -3242,113 +3421,239 @@ a.task-card:active {
   }
 }
 
-/* --- Травология --- */
+/* --- Следопытство существ --- */
 
-.herb-stage {
-  border-color: rgba(154, 214, 122, 0.34);
-  background: linear-gradient(160deg, rgba(154, 214, 122, 0.1), rgba(255, 255, 255, 0.025) 62%);
+.creature-stage {
+  border-color: rgba(168, 201, 138, 0.36);
+  background: linear-gradient(160deg, rgba(142, 177, 115, 0.12), rgba(255, 255, 255, 0.025) 62%);
 }
 
-.herb-dots {
+.creature-dots {
   display: flex;
   justify-content: center;
-  gap: 6px;
-}
-
-.herb-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.herb-dot.is-current {
-  background: var(--gold);
-  box-shadow: 0 0 8px rgba(232, 184, 106, 0.8);
-}
-
-.herb-dot.is-done {
-  background: var(--ok);
-}
-
-.herb-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 14px 12px 12px;
-  border: 1px solid color-mix(in srgb, var(--herb, #9ad67a) 40%, transparent);
-  border-radius: 18px;
-  background:
-    radial-gradient(70% 65% at 50% 20%, color-mix(in srgb, var(--herb, #9ad67a) 22%, transparent), transparent 72%),
-    rgba(8, 12, 30, 0.4);
-  text-align: center;
-}
-
-.herb-card__glyph {
-  display: grid;
-  place-items: center;
-  width: 112px;
-  height: 112px;
-  margin-bottom: 2px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--herb, #9ad67a) 30%, rgba(8, 12, 30, 0.4)), rgba(8, 12, 30, 0.55));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--herb, #9ad67a) 38%, transparent);
-}
-
-.herb-card h2 {
-  font-family: var(--font-display);
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1.05;
-  color: #fff8ea;
-}
-
-.herb-card__hint {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--ink-soft);
-}
-
-.basket-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
 }
 
-.basket-btn {
+.creature-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.creature-dot.is-current {
+  background: #d3eba1;
+  box-shadow: 0 0 8px rgba(190, 226, 140, 0.75);
+}
+
+.creature-dot.is-done {
+  background: var(--ok);
+}
+
+.track-clue {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 148px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--track-color, #a8c98a) 42%, transparent);
+  border-radius: 20px;
+  background:
+    radial-gradient(70% 80% at 25% 50%, color-mix(in srgb, var(--track-color, #a8c98a) 18%, transparent), transparent 78%),
+    rgba(8, 12, 30, 0.42);
+}
+
+.track-clue__art {
+  display: grid;
+  flex: 0 0 120px;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--track-color, #a8c98a) 9%, rgba(8, 12, 30, 0.85));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--track-color, #a8c98a) 38%, transparent), 0 0 26px -14px var(--track-color, #a8c98a);
+}
+
+.track-clue__copy {
+  text-align: center;
+}
+
+.track-clue__copy h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.05;
+  color: #fff8ea;
+}
+
+.creature-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.creature-option {
+  display: flex;
+  min-width: 0;
+  min-height: 108px;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-height: 64px;
-  padding: 9px 5px 8px;
-  border: 1px solid color-mix(in srgb, var(--subject, #9ad67a) 40%, transparent);
-  border-radius: 15px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--subject, #9ad67a) 14%, rgba(255, 255, 255, 0.035)), rgba(255, 255, 255, 0.02));
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 5px;
+  border: 1px solid color-mix(in srgb, var(--track-color, #a8c98a) 35%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--track-color, #a8c98a) 12%, rgba(255, 255, 255, 0.04)), rgba(255, 255, 255, 0.02));
   color: #fff8ea;
-  font-family: var(--font-body);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
 }
 
-.basket-btn strong {
+.creature-option:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--track-color, #a8c98a);
+  background: color-mix(in srgb, var(--track-color, #a8c98a) 16%, rgba(255, 255, 255, 0.04));
+}
+
+.creature-option strong {
   font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 14px;
   line-height: 1.05;
+  text-align: center;
 }
 
-.basket-btn span {
-  font-size: 9.5px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--muted);
+@media (max-width: 380px) {
+  .track-clue {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .track-clue__art {
+    flex-basis: 100px;
+    width: 100px;
+    height: 100px;
+  }
+
+  .track-clue__art svg {
+    width: 82px;
+    height: 82px;
+  }
+
+  .creature-option strong {
+    font-size: 12px;
+  }
 }
 
-.basket-btn:active {
-  transform: scale(0.96);
+/* --- Астрология --- */
+
+.astrology-stage {
+  border-color: rgba(246, 210, 122, 0.36);
+  background: linear-gradient(160deg, rgba(115, 123, 205, 0.14), rgba(255, 255, 255, 0.025) 64%);
+}
+
+.astro-sky {
+  position: relative;
+  width: 100%;
+  min-height: 225px;
+  max-height: 340px;
+  aspect-ratio: 1.48;
+  overflow: hidden;
+  border: 1px solid rgba(185, 196, 245, 0.2);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(84, 106, 180, 0.18), transparent 62%),
+    radial-gradient(circle at 18% 22%, rgba(132, 155, 225, 0.12), transparent 34%),
+    linear-gradient(155deg, #0d1533, #11132f 55%, #1a1637);
+  box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.35);
+}
+
+.astro-sky::before,
+.astro-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.astro-sky::before {
+  opacity: 0.48;
+  background-image:
+    radial-gradient(circle, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle, #a9b9f4 0 1px, transparent 1.7px);
+  background-size: 41px 39px, 67px 59px;
+  background-position: 8px 11px, 22px 4px;
+}
+
+.astro-sky::after {
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(4, 7, 22, 0.35));
+}
+
+.astro-star {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #b7c8ff;
+  opacity: 0.78;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 140ms ease, filter 140ms ease, transform 140ms ease, opacity 140ms ease;
+}
+
+.astro-star:hover:not(:disabled),
+.astro-star.is-lit,
+.astro-star.is-selected {
+  color: #fff1b1;
+  opacity: 1;
+  filter: drop-shadow(0 0 7px rgba(255, 232, 150, 0.95)) drop-shadow(0 0 16px rgba(255, 218, 112, 0.6));
+  transform: translate(-50%, -50%) scale(1.3);
+}
+
+.astro-star.is-selected {
+  color: #ffe28a;
+}
+
+.astro-star:disabled {
+  opacity: 0.78;
+}
+
+.astro-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  min-height: 26px;
+}
+
+.astro-sequence__slot {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid rgba(188, 198, 238, 0.19);
+  border-radius: 50%;
+  background: rgba(5, 9, 25, 0.38);
+  color: rgba(180, 194, 240, 0.26);
+}
+
+.astro-sequence__slot.is-revealed {
+  border-color: rgba(246, 210, 122, 0.5);
+  color: rgba(255, 231, 155, 0.68);
+}
+
+.astro-sequence__slot.is-filled {
+  border-color: rgba(246, 210, 122, 0.72);
+  background: rgba(246, 210, 122, 0.14);
+  color: #ffe28a;
+  box-shadow: 0 0 10px rgba(246, 210, 122, 0.16);
 }
 
 /* --- Результат занятия --- */

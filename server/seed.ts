@@ -64,10 +64,11 @@ export function ensureDemoSeed(ctx: AppContext): void {
       const ledgerKey = `seed:${info.weekKey}:${student.key}`;
       ctx.db
         .prepare(
-          `INSERT OR IGNORE INTO point_ledger (player_id, house_slug, delta, reason, source_key, game_day, week_key, created_at)
-           VALUES (?, ?, ?, 'adjustment', ?, ?, ?, ?)`,
+          `INSERT OR IGNORE INTO point_ledger
+            (player_id, house_slug, delta, personal_delta_hundredths, reason, source_key, game_day, week_key, created_at)
+           VALUES (?, ?, ?, ?, 'adjustment', ?, ?, ?, ?)`,
         )
-        .run(playerId, student.house, student.points, ledgerKey, info.gameDay, info.weekKey, nowIso);
+        .run(playerId, student.house, student.points, student.points * 100, ledgerKey, info.gameDay, info.weekKey, nowIso);
     }
   });
 }

@@ -15,7 +15,7 @@ import type {
 import { getPlayerById, type AppContext, type PlayerRow } from '../context';
 import { transaction } from '../db';
 import { badRequest, conflict, forbidden, notFound } from '../errors';
-import { readEquipment, setEquipmentSlot, starterBroom, starterMantle } from '../game/equipment';
+import { equippedCoefficientHundredths, grantStarterCollection, readEquipment, setEquipmentSlot, starterBroom, starterMantle } from '../game/equipment';
 import { rollChest } from '../game/loot';
 import { parseBody, requireReady } from './helpers';
 
@@ -34,7 +34,7 @@ interface ChestRow {
 }
 
 const equipSchema = z.object({
-  slot: z.enum(['mantle', 'wand', 'broom', 'pet', 'frame']),
+  slot: z.enum(['hat', 'mantle', 'wand', 'broom', 'pet']),
   itemId: z.string().min(1).max(80).nullable(),
 });
 
@@ -70,8 +70,10 @@ export function buildWardrobe(ctx: AppContext, playerId: number): WardrobeRespon
   if (!starterWand) throw badRequest('CONTENT_ERROR', 'У игрока не найдена стартовая палочка');
 
   let equipment = readEquipment(ctx.db, playerId);
-  // Самовосстановление: если мантия или метла не надеты, возвращаем стартовые.
   const nowIso = ctx.clock().toISOString();
+  // Базовый серый набор доступен каждому игроку; уже выданные вещи не трогаем.
+  grantStarterCollection(ctx.db, ctx.content, playerId, player.house_slug, nowIso);
+  // Самовосстановление: если мантия или метла не надеты, возвращаем стартовые.
   if (!equipment.mantle) {
     const mantle = starterMantleFor(ctx, player);
     transaction(ctx.db, () => {
@@ -152,6 +154,7 @@ export function buildWardrobe(ctx: AppContext, playerId: number): WardrobeRespon
     dust: player.dust,
     starterWand,
     equipment,
+    coefficient: equippedCoefficientHundredths(ctx.content, ctx.db, playerId, player.house_slug) / 100,
     inventory,
     unopened,
     recentOpened,

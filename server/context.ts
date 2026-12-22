@@ -126,7 +126,7 @@ export function stageOf(player: PlayerRow): Stage {
   return 'ready';
 }
 
-export function toPlayerState(player: PlayerRow): PlayerState {
+export function toPlayerState(player: PlayerRow, personalPoints = 0): PlayerState {
   return {
     id: player.id,
     firstName: player.first_name,
@@ -141,8 +141,21 @@ export function toPlayerState(player: PlayerRow): PlayerState {
     streakBest: player.streak_best,
     lastPracticeDay: player.last_practice_day,
     practiceCount: player.practice_count,
+    personalPoints,
     createdAt: player.created_at,
   };
+}
+
+/** Личные очки игрока (включая дробные) — сумма сотых из журнала начислений. */
+export function personalPointsTotal(db: Db, playerId: number, weekKey?: string): number {
+  const row = weekKey
+    ? (db
+        .prepare('SELECT COALESCE(SUM(personal_delta_hundredths), 0) AS total FROM point_ledger WHERE player_id = ? AND week_key = ?')
+        .get(playerId, weekKey) as { total: number })
+    : (db
+        .prepare('SELECT COALESCE(SUM(personal_delta_hundredths), 0) AS total FROM point_ledger WHERE player_id = ?')
+        .get(playerId) as { total: number });
+  return Number(row.total) / 100;
 }
 
 export function unopenedChestsCount(db: Db, playerId: number): number {
@@ -162,7 +175,7 @@ export function buildMe(ctx: AppContext, player: PlayerRow): MeResponse {
   const now = ctx.clock();
   const info = weekInfo(now, ctx.content.config.timezone);
   return {
-    player: toPlayerState(player),
+    player: toPlayerState(player, personalPointsTotal(ctx.db, player.id)),
     house: houseForPlayer(ctx, player),
     starterWand: starterWandForPlayer(ctx, player),
     character: player.character_id ? (ctx.content.characterById.get(player.character_id) ?? null) : null,

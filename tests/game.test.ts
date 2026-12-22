@@ -85,8 +85,10 @@ describe('сундуки и гарантия', () => {
 
   it('счётчик растёт при обычных открытиях и сбрасывается при выпадении цели гарантии', () => {
     const forged = content.chestById.get('forged')!;
-    // Ищем random, при котором выпадает феникс: его вес 40 из 1000, последний в списке после 960.
-    const hit = rollChest(forged, 5, 0.97);
+    const phoenixIndex = forged.entries.findIndex((entry) => entry.itemId === 'pet-phoenix');
+    const total = forged.entries.reduce((sum, entry) => sum + entry.weight, 0);
+    const before = forged.entries.slice(0, phoenixIndex).reduce((sum, entry) => sum + entry.weight, 0);
+    const hit = rollChest(forged, 5, (before + forged.entries[phoenixIndex]!.weight / 2) / total);
     expect(hit.itemId).toBe('pet-phoenix');
     expect(hit.forcedByPity).toBe(false);
     expect(hit.counterAfter).toBe(0);

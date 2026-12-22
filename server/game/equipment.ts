@@ -1,4 +1,4 @@
-import { SLOT_ORDER } from '../../shared/constants';
+import { equipmentCoefficientHundredths, personalPointsHundredths, SLOT_ORDER } from '../../shared/constants';
 import type { EquipmentSlot, Item } from '../../shared/types';
 import type { AppContent } from '../content';
 import type { Db } from '../db';
@@ -9,7 +9,7 @@ export interface EquipmentRow {
 }
 
 export function emptyEquipment(): Record<EquipmentSlot, string | null> {
-  return { mantle: null, wand: null, broom: null, pet: null, frame: null };
+  return { hat: null, mantle: null, wand: null, broom: null, pet: null };
 }
 
 export function readEquipment(db: Db, playerId: number): Record<EquipmentSlot, string | null> {
@@ -43,11 +43,37 @@ export function grantInventoryItem(db: Db, playerId: number, itemId: string, now
 
 export function starterMantle(content: AppContent, houseSlug: string | null): Item | null {
   if (!houseSlug) return null;
-  return content.items.find((item) => !item.lootable && item.type === 'mantle' && item.houseSlug === houseSlug) ?? null;
+  return (
+    content.items.find(
+      (item) => item.rarity === 'common' && item.type === 'mantle' && item.houseSlug === houseSlug,
+    ) ?? null
+  );
 }
 
 export function starterBroom(content: AppContent): Item | null {
-  return content.items.find((item) => !item.lootable && item.type === 'broom') ?? null;
+  const explicit = content.itemById.get('broom-starter');
+  if (explicit && explicit.type === 'broom' && explicit.rarity === 'common' && !explicit.lootable) return explicit;
+  return content.items.find((item) => item.type === 'broom' && item.rarity === 'common' && !item.lootable) ?? null;
+}
+
+/** Базовый серый набор: все обычные вещи, кроме чужих домовых мантий. */
+export function starterCollection(content: AppContent, houseSlug: string | null): Item[] {
+  return content.items.filter(
+    (item) => item.rarity === 'common' && (item.type !== 'mantle' || !item.houseSlug || item.houseSlug === houseSlug),
+  );
+}
+
+/** Выдаёт базовый набор один раз; повторный вызов безопасен. */
+export function grantStarterCollection(
+  db: Db,
+  content: AppContent,
+  playerId: number,
+  houseSlug: string | null,
+  nowIso: string,
+): void {
+  for (const item of starterCollection(content, houseSlug)) {
+    grantInventoryItem(db, playerId, item.id, nowIso);
+  }
 }
 
 /**
@@ -55,17 +81,37 @@ export function starterBroom(content: AppContent): Item | null {
  * мантия (по дому) и метла, даже если слот ещё не был создан в БД.
  * Палочка без надетого предмета берётся из starterWand (см. MeResponse).
  */
-export function resolveEquipped(content: AppContent, db: Db, playerId: number, houseSlug: string | null): Record<EquipmentSlot, Item | null> {
+export function resolveEquipped(
+  content: AppContent,
+  db: Db,
+  playerId: number,
+  houseSlug: string | null,
+): Record<EquipmentSlot, Item | null> {
   const equipment = readEquipment(db, playerId);
   const valid = (slot: EquipmentSlot): Item | null => {
     const item = equipment[slot] ? content.itemById.get(equipment[slot]!) : undefined;
     return item && item.type === slot ? item : null;
   };
   return {
+    hat: valid('hat'),
     mantle: valid('mantle') ?? starterMantle(content, houseSlug),
     wand: valid('wand'),
     broom: valid('broom') ?? starterBroom(content),
     pet: valid('pet'),
-    frame: valid('frame'),
   };
+}
+
+/** Суммарный коэффициент надетых вещей в сотых (1.9 → 190). */
+export function equippedCoefficientHundredths(
+  content: AppContent,
+  db: Db,
+  playerId: number,
+  houseSlug: string | null,
+): number {
+  return equipmentCoefficientHundredths(resolveEquipped(content, db, playerId, houseSlug));
+}
+
+/** Личные очки в сотых от базовых очков дома с учётом коэффициента образа. */
+export function personalAwardHundredths(basePoints: number, coefficientHundredths: number): number {
+  return personalPointsHundredths(basePoints, coefficientHundredths);
 }

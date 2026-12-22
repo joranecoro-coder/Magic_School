@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Gift, Info, Sparkles } from 'lucide-react';
-import type { EquipmentSlot, Item, ItemType, OpenChestResponse, WardrobeItem } from '@shared/types';
+import type { EquipmentSlot, Item, OpenChestResponse, WardrobeItem } from '@shared/types';
 import { ITEM_TYPE_LABELS, RARITY_META, SLOT_LABELS, SLOT_ORDER } from '@shared/constants';
 import { api, errorMessage } from '../lib/api';
-import { formatDateTime, formatPercent } from '../lib/format';
+import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
 import { haptic } from '../lib/telegram';
 import { ChestArt, GameCrest, HouseCrest, ItemTile, WandArt } from '../components/Art';
@@ -14,16 +14,9 @@ import { ShareCardButton } from '../components/ShareCard';
 import { useToast } from '../components/Toast';
 import { Button, Card, EmptyState, ErrorState, Modal, ProgressBar, RarityChip, ScreenLoader, SectionTitle, cx, vars } from '../components/Ui';
 
-const FILTERS: { value: 'all' | ItemType; label: string }[] = [
-  { value: 'all', label: 'Всё' },
-  { value: 'mantle', label: 'Мантии' },
-  { value: 'wand', label: 'Палочки' },
-  { value: 'broom', label: 'Мётлы' },
-  { value: 'pet', label: 'Питомцы' },
-  { value: 'frame', label: 'Сияние' },
-];
-
-const DUST_NOTE = 'Дубликаты превращаются в пыль: обычный предмет — 5, редкий — 12, эпический — 30, легендарный — 80, мифический — 200. Пыль можно обменять на базовый сундук.';
+const DUST_NOTE = 'Дубликаты превращаются в пыль: обычный предмет — 5, синий — 12, фиолетовый — 30, золотой — 200. Пыль можно обменять на базовый сундук.';
+const LEFT_SLOTS: EquipmentSlot[] = ['hat', 'mantle', 'wand'];
+const RIGHT_SLOTS: EquipmentSlot[] = ['broom', 'pet'];
 
 export function WardrobePage() {
   const { data: me } = useMe();
@@ -31,7 +24,8 @@ export function WardrobePage() {
   const invalidate = useInvalidate();
   const wardrobeQuery = useQuery({ queryKey: queryKeys.wardrobe, queryFn: api.getWardrobe });
 
-  const [filter, setFilter] = useState<'all' | ItemType>('all');
+  const [section, setSection] = useState<'look' | 'chests'>('look');
+  const [pickerSlot, setPickerSlot] = useState<EquipmentSlot | null>(null);
   const [openingId, setOpeningId] = useState<number | null>(null);
   const [reveal, setReveal] = useState<OpenChestResponse | null>(null);
   const [equipBusy, setEquipBusy] = useState<string | null>(null);
@@ -43,7 +37,7 @@ export function WardrobePage() {
       haptic('medium');
     },
     onSuccess: async (response) => {
-      haptic(response.item.rarity === 'mythic' || response.item.rarity === 'legendary' || response.item.rarity === 'epic' ? 'success' : 'medium');
+      haptic(response.item.rarity === 'mythic' || response.item.rarity === 'epic' ? 'success' : 'medium');
       setReveal(response);
       await invalidate(queryKeys.wardrobe, queryKeys.me, queryKeys.home);
     },
@@ -95,267 +89,364 @@ export function WardrobePage() {
   const house = me.house;
   const accent = house?.colors.primary ?? '#e8b86a';
   const inventory = data.inventory;
-  const visibleItems = filter === 'all' ? inventory : inventory.filter((entry) => entry.item.type === filter);
   const character = me.character;
 
   const equippedItems: Partial<Record<EquipmentSlot, Item | null>> = {};
   for (const slot of SLOT_ORDER) {
     equippedItems[slot] = data.equipment[slot] ? (catalogById.get(data.equipment[slot]!) ?? null) : null;
   }
+  const itemForSlot = (slot: EquipmentSlot): Item | null => (data.equipment[slot] ? (catalogById.get(data.equipment[slot]!) ?? null) : null);
+  const equippedWandId = data.equipment.wand ?? data.starterWand.id;
   const wandColor = data.equipment.wand ? catalogById.get(data.equipment.wand)?.color : data.starterWand.color;
   const dustChest = data.chests.find((chest) => chest.id === me.config.dustChestId) ?? null;
   const dustPrice = me.config.dustChestPrice;
   const dustMissing = Math.max(0, dustPrice - data.dust);
 
-  const itemForSlot = (slot: EquipmentSlot): Item | null => (data.equipment[slot] ? (catalogById.get(data.equipment[slot]!) ?? null) : null);
+  const pickerItems = pickerSlot ? inventory.filter((entry) => entry.item.type === pickerSlot) : [];
+  const pickerEquippedId = pickerSlot ? data.equipment[pickerSlot] : null;
+  const pickerCanRemove = pickerSlot !== null && pickerSlot !== 'mantle' && pickerSlot !== 'broom';
+
+  const openPicker = (slot: EquipmentSlot) => {
+    haptic('select');
+    setPickerSlot(slot);
+  };
+
+  const renderSlot = (slot: EquipmentSlot) => {
+    const item = itemForSlot(slot);
+    const isStarterWand = slot === 'wand' && !item;
+    const itemName = item?.name ?? (isStarterWand ? data.starterWand.name : null);
+    return (
+      <button
+        key={slot}
+        type="button"
+        className={cx('wardrobe-slot', itemName && 'has-item', pickerSlot === slot && 'is-open')}
+        onClick={() => openPicker(slot)}
+        aria-label={`${SLOT_LABELS[slot]}: ${itemName ?? 'не надето'}. Открыть выбор`}
+      >
+        <span className="wardrobe-slot__icon">
+          {item ? (
+            <ItemTile item={item} size="sm" />
+          ) : isStarterWand ? (
+            <WandArt wand={{ id: data.starterWand.id, color: data.starterWand.color }} size={36} />
+          ) : (
+            <span className="wardrobe-slot__plus" aria-hidden="true">+</span>
+          )}
+        </span>
+        <span className="wardrobe-slot__label">{SLOT_LABELS[slot]}</span>
+        <span className="wardrobe-slot__name">{itemName ?? 'нет'}</span>
+      </button>
+    );
+  };
 
   return (
-    <div className="wardrobe-page" style={vars({ '--accent': accent, '--house': accent, '--house-soft': house?.colors.soft ?? '#f6d9a4' })}>
-      <div className="page-head">
+    <div
+      className={cx('wardrobe-page', section === 'look' && 'wardrobe-page--fit')}
+      style={vars({ '--accent': accent, '--house': accent, '--house-soft': house?.colors.soft ?? '#f6d9a4' })}
+    >
+      <div className="page-head wardrobe-head">
         <span className="eyebrow">
           <Sparkles size={14} /> Гардероб
         </span>
         <h1 className="display">Твой образ</h1>
-        <p className="lead">Надевай находки прямо на ученика. Всё, что выпало из сундуков, остаётся навсегда.</p>
+        <p className="lead">Нажми на слот слева или справа, чтобы выбрать вещь из коллекции.</p>
       </div>
 
-      {/* Сцена с персонажем */}
-      <div className="look-stage">
-        <div className="char-stage" style={vars({ '--stage-glow': `${accent}66` })}>
-          {house ? <GameCrest house={house} size={160} className="char-stage__crest" /> : <HouseCrest size={150} className="char-stage__crest" />}
-          {character ? (
-            <CharacterVisual
-              character={character}
-              house={house}
-              equipped={equippedItems}
-              wandColor={wandColor}
-              size={252}
-              className="char-stage__char"
-              ariaLabel={`${character.name} в полном образе`}
-            />
-          ) : house ? (
-            <GameCrest house={house} size={150} className="char-stage__char" />
-          ) : (
-            <HouseCrest size={150} className="char-stage__char" />
-          )}
-          <div className="char-stage__caption">
-            <span className="char-stage__name">
-              <strong>{character?.name ?? me.player.displayName}</strong>
-              <span>{house ? `Дом ${house.name}` : 'Академия'}</span>
-            </span>
-            <span className="pill pill--gold">
-              <Sparkles size={13} /> {data.dust}
-            </span>
-          </div>
-        </div>
-
-        <div className="look-bar">
-          {SLOT_ORDER.map((slot) => {
-            const item = itemForSlot(slot);
-            const isStarterWand = slot === 'wand' && !item;
-            return (
-              <div key={slot} className={cx('look-chip', !item && !isStarterWand && 'is-empty')}>
-                <span className="look-chip__label">{SLOT_LABELS[slot]}</span>
-                {item ? (
-                  <ItemTile item={item} size="sm" />
-                ) : isStarterWand ? (
-                  <WandArt wand={{ id: data.starterWand.id, color: data.starterWand.color }} size={30} />
-                ) : (
-                  <span className="look-chip__dot" aria-hidden="true" />
-                )}
-                <span className="look-chip__name">{item?.name ?? (isStarterWand ? 'Стартовая' : 'Пусто')}</span>
-              </div>
-            );
-          })}
-        </div>
+      <div className="wardrobe-tabs" role="tablist" aria-label="Разделы гардероба">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={section === 'look'}
+          className={cx('wardrobe-tab', section === 'look' && 'is-active')}
+          onClick={() => {
+            haptic('select');
+            setSection('look');
+          }}
+        >
+          <Sparkles size={15} /> Образ
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={section === 'chests'}
+          className={cx('wardrobe-tab', section === 'chests' && 'is-active')}
+          onClick={() => {
+            haptic('select');
+            setSection('chests');
+          }}
+        >
+          <Gift size={15} /> Сундуки
+          {data.unopened.length > 0 && <span className="wardrobe-tab__badge">{data.unopened.length}</span>}
+        </button>
       </div>
 
-      {/* Сундуки */}
-      <SectionTitle
-        title="Закрытые сундуки"
-        hint={data.unopened.length > 0 ? 'Нажми «Открыть» — выпадет случайная находка' : undefined}
-        action={
-          <span className="pill pill--gold">
-            <Sparkles size={13} /> {data.dust} пыли
-          </span>
-        }
-      />
-      {dustChest && (
-        <div className="dust-shop" style={vars({ '--chest': dustChest.accent })}>
-          <ChestArt chest={dustChest} size={68} />
-          <div className="dust-shop__body">
-            <div className="dust-shop__head">
-              <div className="dust-shop__title">
-                <strong>Обмен пыли</strong>
-                <span>Дубликаты из сундуков превращаются в пыль</span>
-              </div>
-              <span className="pill pill--gold">
-                <Sparkles size={13} /> {data.dust} / {dustPrice}
-              </span>
+      {section === 'look' && (
+        <div className="wardrobe-look">
+          <div className="wardrobe-dressing">
+            <div className="wardrobe-slots wardrobe-slots--left" aria-label="Слоты слева">
+              {LEFT_SLOTS.map(renderSlot)}
             </div>
-            <ProgressBar
-              value={Math.min(data.dust, dustPrice)}
-              max={dustPrice}
-              color={dustChest.accent}
-              label="Накоплено пыли для обмена на сундук"
-            />
-            <Button
-              size="md"
-              full
-              loading={buyDustChest.isPending}
-              disabled={dustMissing > 0}
-              onClick={() => buyDustChest.mutate()}
-            >
-              {dustMissing > 0 ? `Нужно ещё ${dustMissing} пыли` : `Обменять на «${dustChest.name}»`}
-            </Button>
-          </div>
-        </div>
-      )}
 
-      {data.unopened.length === 0 ? (
-        <EmptyState
-          icon={<Gift size={24} />}
-          title="Пока нет закрытых сундуков"
-          text="Сундуки приходят за серию дней (3, 7, 14 и 28), за большой практикум недели и за особые события."
-          action={
-            <Link to="/" className="btn btn--secondary btn--md btn--full">
-              <span>К практике дня</span>
-            </Link>
-          }
-        />
-      ) : (
-        <div className="chest-list">
-          {data.unopened.map((entry) => {
-            const busy = openingId === entry.id;
-            return (
-              <div key={entry.id} className="chest-row" style={vars({ '--chest': entry.chest.accent })}>
-                <ChestArt chest={entry.chest} size={78} />
-                <div className="chest-row__info">
-                  <strong>{entry.chest.name}</strong>
-                  <span>{entry.sourceLabel}</span>
-                  <span className="chest-row__sub">{entry.chest.subtitle}</span>
-                </div>
-                <Button size="sm" loading={busy} disabled={openingId !== null && !busy} onClick={() => openChest.mutate(entry.id)}>
-                  Открыть
-                </Button>
+            <div className="char-stage wardrobe-stage" style={vars({ '--stage-glow': `${accent}66` })}>
+              {house ? <GameCrest house={house} size={124} className="char-stage__crest" /> : <HouseCrest size={118} className="char-stage__crest" />}
+              {character ? (
+                <CharacterVisual
+                  character={character}
+                  house={house}
+                  equipped={equippedItems}
+                  wandColor={wandColor}
+                  wandId={equippedWandId}
+                  showWand
+                  size={360}
+                  className="char-stage__char wardrobe-stage__char"
+                  ariaLabel={`${character.name} в полном образе`}
+                />
+              ) : house ? (
+                <GameCrest house={house} size={150} className="char-stage__char" />
+              ) : (
+                <HouseCrest size={150} className="char-stage__char" />
+              )}
+              <div className="char-stage__caption">
+                <span className="char-stage__name">
+                  <strong>{character?.name ?? me.player.displayName}</strong>
+                  <span>{house ? `Дом ${house.name}` : 'Академия'}</span>
+                </span>
+                <span className="pill pill--gold wardrobe-coef" title="Суммарный коэффициент надетых вещей">
+                  <Sparkles size={13} /> ×{formatPoints(data.coefficient)}
+                </span>
               </div>
-            );
-          })}
+            </div>
+
+            <div className="wardrobe-slots wardrobe-slots--right" aria-label="Слоты справа">
+              {RIGHT_SLOTS.map(renderSlot)}
+            </div>
+          </div>
+          <p className="wardrobe-look__hint">
+            Факультету идут базовые очки, тебе — с коэффициентом образа. Бонусы надетых вещей складываются.
+          </p>
         </div>
       )}
 
-      {/* Коллекция */}
-      <SectionTitle title="Коллекция" hint={`${inventory.length} ${inventory.length === 1 ? 'предмет' : inventory.length < 5 ? 'предмета' : 'предметов'} в гардеробе`} />
-      <div className="filters" role="tablist" aria-label="Фильтр коллекции">
-        {FILTERS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="tab"
-            aria-selected={filter === option.value}
-            className={cx('filter-chip', filter === option.value && 'is-active')}
-            onClick={() => {
-              haptic('select');
-              setFilter(option.value);
-            }}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-
-      {visibleItems.length === 0 ? (
-        <EmptyState title="Здесь пока пусто" text="Открывай сундуки — и коллекция начнёт пополняться." />
-      ) : (
-        <div className="wardrobe-list">
-          {visibleItems.map((entry) => (
-            <WardrobeCard
-              key={entry.item.id}
-              entry={entry}
-              busy={equipBusy === `${entry.item.type}:${entry.item.id}`}
-              disabled={equipItem.isPending}
-              onEquip={() => equipItem.mutate({ slot: entry.item.type, itemId: entry.item.id })}
-              onUnequip={() => equipItem.mutate({ slot: entry.item.type, itemId: null })}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* История открытий */}
-      {data.recentOpened.length > 0 && (
+      {section === 'chests' && (
         <>
-          <SectionTitle title="Последние находки" />
-          <Card className="history-list">
-            {data.recentOpened.map((record) => (
-              <div key={record.id} className="history-row">
-                <span className={`history-row__dot history-row__dot--${record.rarity}`} aria-hidden="true" />
-                <div className="history-row__info">
-                  <strong>{record.itemName}</strong>
-                  <span>
-                    {record.chestName} · {formatDateTime(record.openedAt)}
+          {/* Сундуки */}
+          <SectionTitle
+            title="Закрытые сундуки"
+            hint={data.unopened.length > 0 ? 'Нажми «Открыть» — выпадет случайная находка' : undefined}
+            action={
+              <span className="pill pill--gold">
+                <Sparkles size={13} /> {data.dust} пыли
+              </span>
+            }
+          />
+          {dustChest && (
+            <div className="dust-shop" style={vars({ '--chest': dustChest.accent })}>
+              <ChestArt chest={dustChest} size={68} />
+              <div className="dust-shop__body">
+                <div className="dust-shop__head">
+                  <div className="dust-shop__title">
+                    <strong>Обмен пыли</strong>
+                    <span>Дубликаты из сундуков превращаются в пыль</span>
+                  </div>
+                  <span className="pill pill--gold">
+                    <Sparkles size={13} /> {data.dust} / {dustPrice}
                   </span>
                 </div>
-                <RarityChip rarity={record.rarity} />
+                <ProgressBar
+                  value={Math.min(data.dust, dustPrice)}
+                  max={dustPrice}
+                  color={dustChest.accent}
+                  label="Накоплено пыли для обмена на сундук"
+                />
+                <Button
+                  size="md"
+                  full
+                  loading={buyDustChest.isPending}
+                  disabled={dustMissing > 0}
+                  onClick={() => buyDustChest.mutate()}
+                >
+                  {dustMissing > 0 ? `Нужно ещё ${dustMissing} пыли` : `Обменять на «${dustChest.name}»`}
+                </Button>
               </div>
-            ))}
-          </Card>
+            </div>
+          )}
+
+          {data.unopened.length === 0 ? (
+            <EmptyState
+              icon={<Gift size={24} />}
+              title="Пока нет закрытых сундуков"
+              text="Сундуки приходят за серию дней (3, 7, 14 и 28), за большой практикум недели и за особые события."
+              action={
+                <Link to="/" className="btn btn--secondary btn--md btn--full">
+                  <span>К практике дня</span>
+                </Link>
+              }
+            />
+          ) : (
+            <div className="chest-list">
+              {data.unopened.map((entry) => {
+                const busy = openingId === entry.id;
+                return (
+                  <div key={entry.id} className="chest-row" style={vars({ '--chest': entry.chest.accent })}>
+                    <ChestArt chest={entry.chest} size={78} />
+                    <div className="chest-row__info">
+                      <strong>{entry.chest.name}</strong>
+                      <span>{entry.sourceLabel}</span>
+                      <span className="chest-row__sub">{entry.chest.subtitle}</span>
+                    </div>
+                    <Button size="sm" loading={busy} disabled={openingId !== null && !busy} onClick={() => openChest.mutate(entry.id)}>
+                      Открыть
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* История открытий */}
+          {data.recentOpened.length > 0 && (
+            <>
+              <SectionTitle title="Последние находки" />
+              <Card className="history-list">
+                {data.recentOpened.map((record) => (
+                  <div key={record.id} className="history-row">
+                    <span className={`history-row__dot history-row__dot--${record.rarity}`} aria-hidden="true" />
+                    <div className="history-row__info">
+                      <strong>{record.itemName}</strong>
+                      <span>
+                        {record.chestName} · {formatDateTime(record.openedAt)}
+                      </span>
+                    </div>
+                    <RarityChip rarity={record.rarity} />
+                  </div>
+                ))}
+              </Card>
+            </>
+          )}
+
+          {/* Шансы сундуков */}
+          <SectionTitle title="Шансы сундуков" hint="Честно и без тайных процентов" />
+          <div className="odds-list">
+            {data.chests.map((chest) => {
+              const totalWeight = chest.entries.reduce((sum, entry) => sum + entry.weight, 0);
+              const pityItem = chest.pity ? catalogById.get(chest.pity.itemId) : null;
+              return (
+                <details key={chest.id} className="odds-card" style={vars({ '--chest': chest.accent })}>
+                  <summary>
+                    <ChestArt chest={chest} size={46} />
+                    <span className="odds-card__summary">
+                      <strong>{chest.name}</strong>
+                      <span>{chest.subtitle}</span>
+                    </span>
+                    <ChevronDown size={18} className="odds-card__chevron" />
+                  </summary>
+                  <div className="odds-card__body">
+                    <p className="card-text">{chest.description}</p>
+                    <div className="odds-card__sources">
+                      {chest.sources.map((source) => (
+                        <span key={source} className="pill">
+                          {source}
+                        </span>
+                      ))}
+                    </div>
+                    <ul className="odds-rows">
+                      {chest.entries.map((entry) => {
+                        const item = catalogById.get(entry.itemId);
+                        if (!item) return null;
+                        return (
+                          <li key={entry.itemId} className="odds-row">
+                            <ItemTile item={item} size="sm" />
+                            <div className="odds-row__info">
+                              <strong>{item.name}</strong>
+                              <span>{ITEM_TYPE_LABELS[item.type]}</span>
+                            </div>
+                            <RarityChip rarity={item.rarity} />
+                            <b className="odds-row__percent">{formatPercent((entry.weight / totalWeight) * 100)}</b>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <p className="odds-card__pity">
+                      <Info size={15} />
+                      {chest.pity && pityItem
+                        ? `Гарантия: «${pityItem.name}» выпадет не позже ${chest.pity.every}-го открытия этого сундука, если не выпал раньше. После выпадения счётчик начинается заново.`
+                        : 'У этого сундука нет гарантии: каждый бросок независим, шансы не меняются от открытия к открытию.'}
+                    </p>
+                    <p className="card-note">{DUST_NOTE}</p>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
         </>
       )}
 
-      {/* Шансы сундуков */}
-      <SectionTitle title="Шансы сундуков" hint="Честно и без тайных процентов" />
-      <div className="odds-list">
-        {data.chests.map((chest) => {
-          const totalWeight = chest.entries.reduce((sum, entry) => sum + entry.weight, 0);
-          const pityItem = chest.pity ? catalogById.get(chest.pity.itemId) : null;
-          return (
-            <details key={chest.id} className="odds-card" style={vars({ '--chest': chest.accent })}>
-              <summary>
-                <ChestArt chest={chest} size={46} />
-                <span className="odds-card__summary">
-                  <strong>{chest.name}</strong>
-                  <span>{chest.subtitle}</span>
-                </span>
-                <ChevronDown size={18} className="odds-card__chevron" />
-              </summary>
-              <div className="odds-card__body">
-                <p className="card-text">{chest.description}</p>
-                <div className="odds-card__sources">
-                  {chest.sources.map((source) => (
-                    <span key={source} className="pill">
-                      {source}
-                    </span>
-                  ))}
-                </div>
-                <ul className="odds-rows">
-                  {chest.entries.map((entry) => {
-                    const item = catalogById.get(entry.itemId);
-                    if (!item) return null;
-                    return (
-                      <li key={entry.itemId} className="odds-row">
-                        <ItemTile item={item} size="sm" />
-                        <div className="odds-row__info">
-                          <strong>{item.name}</strong>
-                          <span>{ITEM_TYPE_LABELS[item.type]}</span>
-                        </div>
-                        <RarityChip rarity={item.rarity} />
-                        <b className="odds-row__percent">{formatPercent((entry.weight / totalWeight) * 100)}</b>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="odds-card__pity">
-                  <Info size={15} />
-                  {chest.pity && pityItem
-                    ? `Гарантия: «${pityItem.name}» выпадет не позже ${chest.pity.every}-го открытия этого сундука, если не выпал раньше. После выпадения счётчик начинается заново.`
-                    : 'У этого сундука нет гарантии: каждый бросок независим, шансы не меняются от открытия к открытию.'}
-                </p>
-                <p className="card-note">{DUST_NOTE}</p>
-              </div>
-            </details>
-          );
-        })}
-      </div>
+      {/* Выбор вещи из слота */}
+      <Modal open={pickerSlot !== null} onClose={() => setPickerSlot(null)} labelledBy="slot-picker-title" className="slot-modal">
+        {pickerSlot && (
+          <>
+            <div className="slot-modal__head">
+              <span className="eyebrow">Коллекция · {SLOT_LABELS[pickerSlot]}</span>
+              <h2 id="slot-picker-title" className="display">
+                {SLOT_LABELS[pickerSlot]}
+              </h2>
+              <p className="card-note">
+                {pickerItems.length > 0
+                  ? 'Выбери вещь — она сразу появится на ученике.'
+                  : 'В этой категории пока нет доступных вещей.'}
+              </p>
+            </div>
+
+            <div className="slot-picker">
+              {pickerSlot === 'wand' && (
+                <SlotPickerRow
+                  title={`Стартовая · ${data.starterWand.name}`}
+                  meta="Обычная · ×1.0"
+                  active={!pickerEquippedId}
+                  busy={equipItem.isPending}
+                  tile={<WandArt wand={{ id: data.starterWand.id, color: data.starterWand.color }} size={44} />}
+                  onSelect={() => {
+                    equipItem.mutate({ slot: 'wand', itemId: null });
+                    setPickerSlot(null);
+                  }}
+                />
+              )}
+              {pickerItems.map((entry) => {
+                const item = entry.item;
+                const active = pickerEquippedId === item.id;
+                const coefficient = RARITY_META[item.rarity].coefficient;
+                return (
+                  <SlotPickerRow
+                    key={item.id}
+                    title={item.name}
+                    meta={`${RARITY_META[item.rarity].label} · ×${coefficient.toFixed(1)}${entry.quantity > 1 ? ` · ×${entry.quantity}` : ''}`}
+                    active={active}
+                    busy={equipBusy === `${item.type}:${item.id}`}
+                    tile={<ItemTile item={item} size="md" />}
+                    onSelect={() => {
+                      equipItem.mutate({ slot: item.type, itemId: item.id });
+                      setPickerSlot(null);
+                    }}
+                  />
+                );
+              })}
+            </div>
+
+            {pickerCanRemove && pickerEquippedId && (
+              <Button
+                variant="secondary"
+                full
+                loading={equipBusy === `${pickerSlot}:none`}
+                onClick={() => {
+                  equipItem.mutate({ slot: pickerSlot, itemId: null });
+                  setPickerSlot(null);
+                }}
+              >
+                Снять
+              </Button>
+            )}
+          </>
+        )}
+      </Modal>
 
       {/* Модалка с находкой */}
       <Modal open={Boolean(reveal)} onClose={() => setReveal(null)} labelledBy="reveal-title" className="reveal-modal">
@@ -372,6 +463,8 @@ export function WardrobePage() {
                     house={house}
                     equipped={look}
                     wandColor={reveal.item.type === 'wand' ? reveal.item.color : wandColor}
+                    wandId={reveal.item.type === 'wand' ? reveal.item.id : equippedWandId}
+                    showWand
                     size={206}
                     className="char-stage__char"
                     ariaLabel={`${character.name} с находкой ${reveal.item.name}`}
@@ -432,50 +525,34 @@ export function WardrobePage() {
   );
 }
 
-function WardrobeCard({
-  entry,
+function SlotPickerRow({
+  title,
+  meta,
+  active,
   busy,
-  disabled,
-  onEquip,
-  onUnequip,
+  tile,
+  onSelect,
 }: {
-  entry: WardrobeItem;
+  title: string;
+  meta: string;
+  active: boolean;
   busy: boolean;
-  disabled: boolean;
-  onEquip: () => void;
-  onUnequip: () => void;
+  tile: React.ReactNode;
+  onSelect: () => void;
 }) {
-  const { item, quantity, equipped } = entry;
-  const canUnequip = item.type !== 'mantle' && item.type !== 'broom';
   return (
-    <div className={cx('wardrobe-card', equipped && 'is-equipped', `wardrobe-card--${item.rarity}`)}>
-      <ItemTile item={item} size="md" />
-      <div className="wardrobe-card__body">
-        <div className="wardrobe-card__head">
-          <strong>{item.name}</strong>
-          {quantity > 1 && <span className="wardrobe-card__qty">×{quantity}</span>}
-        </div>
-        <div className="wardrobe-card__chips">
-          <RarityChip rarity={item.rarity} />
-          <span className="pill">{SLOT_LABELS[item.type]}</span>
-        </div>
-        <p className="wardrobe-card__desc">{item.description}</p>
-      </div>
-      <div className="wardrobe-card__action">
-        {equipped ? (
-          canUnequip ? (
-            <Button variant="secondary" size="sm" loading={busy} disabled={disabled && !busy} onClick={onUnequip}>
-              Снять
-            </Button>
-          ) : (
-            <span className="wardrobe-card__equipped">Надето</span>
-          )
-        ) : (
-          <Button size="sm" loading={busy} disabled={disabled && !busy} onClick={onEquip}>
-            Надеть
-          </Button>
-        )}
-      </div>
-    </div>
+    <button
+      type="button"
+      className={cx('slot-picker-row', active && 'is-active')}
+      disabled={busy}
+      onClick={onSelect}
+    >
+      <span className="slot-picker-row__tile">{tile}</span>
+      <span className="slot-picker-row__body">
+        <strong>{title}</strong>
+        <span>{meta}</span>
+      </span>
+      <span className={cx('slot-picker-row__state', active && 'is-active')}>{active ? 'Надето' : 'Надеть'}</span>
+    </button>
   );
 }

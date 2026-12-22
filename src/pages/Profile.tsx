@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen, Flame, Gift, Info, Sparkles, Trophy, User } from 'lucide-react';
 import { api } from '../lib/api';
-import { withCount } from '../lib/format';
+import { formatPoints, withCount } from '../lib/format';
 import { queryKeys, useMe } from '../lib/queries';
 import { isTelegramEnvironment, setDemoUser } from '../lib/telegram';
 import { GameCrest } from '../components/Art';
@@ -85,8 +85,13 @@ export function ProfilePage() {
         </div>
         <div className="stat-card">
           <Trophy size={17} />
-          <strong>{cupQuery.data ? `${cupQuery.data.player.weeklyPoints} очков` : '…'}</strong>
-          <span>вклад за неделю</span>
+          <strong>{cupQuery.data ? `${formatPoints(cupQuery.data.player.weeklyPoints)} очков` : '…'}</strong>
+          <span>вклад дому за неделю</span>
+        </div>
+        <div className="stat-card">
+          <Sparkles size={17} />
+          <strong>{formatPoints(player.personalPoints)}</strong>
+          <span>личных очков всего</span>
         </div>
         <div className="stat-card">
           <User size={17} />
