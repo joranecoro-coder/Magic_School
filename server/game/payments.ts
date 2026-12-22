@@ -38,11 +38,19 @@ export function findPaymentByPayload(ctx: AppContext, payload: string): PaymentR
 /** Проверка pre_checkout_query перед списанием звёзд. */
 export function validatePreCheckout(
   ctx: AppContext,
-  query: { invoice_payload?: string; currency?: string; total_amount?: number },
+  query: { invoice_payload?: string; currency?: string; total_amount?: number; from?: { id?: number } },
 ): { ok: true } | { ok: false; error_message: string } {
   if (!query.invoice_payload) return { ok: false, error_message: 'Неизвестный счёт' };
   const payment = findPaymentByPayload(ctx, query.invoice_payload);
   if (!payment) return { ok: false, error_message: 'Счёт не найден' };
+  if (query.from?.id !== undefined) {
+    const owner = ctx.db.prepare('SELECT telegram_id FROM players WHERE id = ?').get(payment.player_id) as
+      | { telegram_id: string }
+      | undefined;
+    if (!owner || owner.telegram_id !== String(query.from.id)) {
+      return { ok: false, error_message: 'Платёж принадлежит другому игроку' };
+    }
+  }
   if (payment.status === 'paid') return { ok: false, error_message: 'Этот счёт уже оплачен' };
   if (query.currency !== 'XTR') return { ok: false, error_message: 'Неверная валюта платежа' };
   if (Number(query.total_amount) !== Number(payment.stars)) return { ok: false, error_message: 'Неверная сумма платежа' };

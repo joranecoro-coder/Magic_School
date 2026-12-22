@@ -11,7 +11,7 @@ import { cx, vars } from './Ui';
 
 const TABS = [
   { to: '/', label: 'Школа', icon: Compass, end: true },
-  { to: '/story', label: 'Обучение', icon: GraduationCap, end: false },
+  { to: '/story', label: 'Практикум дня', icon: GraduationCap, end: false },
   { to: '/house', label: 'Кубок школы', icon: Trophy, end: false },
   { to: '/wardrobe', label: 'Гардероб', icon: Sparkles, end: false },
   { to: '/friends', label: 'Друзья', icon: Users, end: false },
@@ -26,8 +26,8 @@ export function AppShell() {
 
   const pathname = location.pathname;
   const isRoot = pathname === '/';
-  const showBack = !isRoot;
   const isTab = TAB_PATHS.has(pathname);
+  const showBack = !isRoot && !isTab;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });

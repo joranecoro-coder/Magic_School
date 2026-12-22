@@ -6,7 +6,6 @@ import {
   gameDay,
   isNextDay,
   nextDayResetAt,
-  studySlotInfo,
   weekInfo,
   weekKeyForDay,
   weekStartDay,
@@ -41,31 +40,6 @@ describe('игровое время', () => {
     expect(nextDayResetAt(new Date('2026-12-19T09:00:00Z'), 'Europe/Moscow').toISOString()).toBe('2026-12-19T21:00:00.000Z');
     expect(nextDayResetAt(new Date('2026-12-19T20:59:59Z'), 'Europe/Moscow').toISOString()).toBe('2026-12-19T21:00:00.000Z');
     expect(nextDayResetAt(new Date('2026-12-19T21:00:00Z'), 'Europe/Moscow').toISOString()).toBe('2026-12-20T21:00:00.000Z');
-  });
-
-  it('делит сутки на три пары занятий по 8 часов (Москва)', () => {
-    const second = studySlotInfo(new Date('2026-12-14T09:00:00Z'), 'Europe/Moscow', 8);
-    expect(second).toMatchObject({
-      slot: 1,
-      totalSlots: 3,
-      key: 'study:2026-12-14:1',
-      startsAt: '2026-12-14T05:00:00.000Z',
-      endsAt: '2026-12-14T13:00:00.000Z',
-      gameDay: '2026-12-14',
-      weekKey: 'W2026-12-14',
-    });
-
-    const third = studySlotInfo(new Date('2026-12-14T13:00:00Z'), 'Europe/Moscow', 8);
-    expect(third).toMatchObject({ slot: 2, startsAt: '2026-12-14T13:00:00.000Z', endsAt: '2026-12-14T21:00:00.000Z' });
-
-    const firstNextDay = studySlotInfo(new Date('2026-12-14T21:30:00Z'), 'Europe/Moscow', 8);
-    expect(firstNextDay).toMatchObject({
-      slot: 0,
-      key: 'study:2026-12-15:0',
-      gameDay: '2026-12-15',
-      startsAt: '2026-12-14T21:00:00.000Z',
-      endsAt: '2026-12-15T05:00:00.000Z',
-    });
   });
 
   it('складывает дни и проверяет соседство', () => {

@@ -8,6 +8,7 @@ import type {
   WeeklyQuizContent,
 } from '../../shared/types';
 import { cycleIndex, weeklyCycleIndex } from '../time';
+import { shuffleChoiceQuestions } from './quiz-order';
 
 export interface GradedQuiz {
   result: PracticeResult;
@@ -34,12 +35,17 @@ export function dailyMaxScore(config: Config): number {
   return config.dailyPoints.reduce((sum, points) => sum + points, 0);
 }
 
+/** Перемешивает варианты ответов для конкретного ключа задания (дня/недели). */
+export function preparePracticeQuiz<T extends DailyQuizContent | WeeklyQuizContent>(quiz: T, key: string): T {
+  return { ...quiz, questions: shuffleChoiceQuestions(quiz.questions, key) };
+}
+
 export function publicDailyQuiz(quiz: DailyQuizContent, config: Config, key: string): PublicQuiz & { maxScore: number; questionPoints: number[] } {
   return {
     key,
     kind: 'daily',
     title: quiz.title,
-    intro: 'Три вопроса — три минуты. Ошибка не отнимает очки, но правильный ответ приносит их дому.',
+    intro: 'Три вопроса. Ошибка не отнимает очки, но правильный ответ приносит их дому.',
     questions: quiz.questions.map((q) => ({ id: q.id, topic: q.topic, prompt: q.prompt, options: q.options })),
     maxScore: dailyMaxScore(config),
     questionPoints: quiz.questions.map((_, index) => config.dailyPoints[index] ?? 0),

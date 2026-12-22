@@ -31,7 +31,8 @@ export function trackLocation(trail: NavTrail, key: string, navigationType: Trai
 
 /** Куда вернуться, если предыдущей записи в истории приложения нет (deep link). */
 export function fallbackBackTarget(pathname: string): string {
-  if (pathname.startsWith('/story/') || pathname.startsWith('/study/')) return '/story';
+  if (pathname.startsWith('/study/')) return '/story';
+  if (pathname.startsWith('/story/')) return '/';
   return '/';
 }
 

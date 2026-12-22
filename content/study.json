@@ -9,18 +9,78 @@
     "showMs": 3000,
     "timeLimitSec": 15,
     "runes": [
-      { "id": "flame", "name": "Искра", "color": "#FF8A5C", "glyph": "flame" },
-      { "id": "wave", "name": "Волна", "color": "#6EC6F2", "glyph": "wave" },
-      { "id": "wind", "name": "Ветер", "color": "#B9C8F2", "glyph": "wind" },
-      { "id": "stone", "name": "Камень", "color": "#D6B27A", "glyph": "stone" },
-      { "id": "star", "name": "Звезда", "color": "#F6D27A", "glyph": "star" },
-      { "id": "moon", "name": "Луна", "color": "#C9B6F5", "glyph": "moon" },
-      { "id": "ice", "name": "Мороз", "color": "#9AD8FF", "glyph": "ice" },
-      { "id": "bolt", "name": "Молния", "color": "#FFE07A", "glyph": "bolt" },
-      { "id": "leaf", "name": "Рост", "color": "#8FD6A4", "glyph": "leaf" },
-      { "id": "eye", "name": "Взор", "color": "#D6A8F5", "glyph": "eye" },
-      { "id": "bell", "name": "Звон", "color": "#F2B36E", "glyph": "bell" },
-      { "id": "key", "name": "Ключ", "color": "#E0C28F", "glyph": "key" }
+      {
+        "id": "flame",
+        "name": "Искра",
+        "color": "#FF8A5C",
+        "glyph": "flame"
+      },
+      {
+        "id": "wave",
+        "name": "Волна",
+        "color": "#6EC6F2",
+        "glyph": "wave"
+      },
+      {
+        "id": "wind",
+        "name": "Ветер",
+        "color": "#B9C8F2",
+        "glyph": "wind"
+      },
+      {
+        "id": "stone",
+        "name": "Камень",
+        "color": "#D6B27A",
+        "glyph": "stone"
+      },
+      {
+        "id": "star",
+        "name": "Звезда",
+        "color": "#F6D27A",
+        "glyph": "star"
+      },
+      {
+        "id": "moon",
+        "name": "Луна",
+        "color": "#C9B6F5",
+        "glyph": "moon"
+      },
+      {
+        "id": "ice",
+        "name": "Мороз",
+        "color": "#9AD8FF",
+        "glyph": "ice"
+      },
+      {
+        "id": "bolt",
+        "name": "Молния",
+        "color": "#FFE07A",
+        "glyph": "bolt"
+      },
+      {
+        "id": "leaf",
+        "name": "Рост",
+        "color": "#8FD6A4",
+        "glyph": "leaf"
+      },
+      {
+        "id": "eye",
+        "name": "Взор",
+        "color": "#D6A8F5",
+        "glyph": "eye"
+      },
+      {
+        "id": "bell",
+        "name": "Звон",
+        "color": "#F2B36E",
+        "glyph": "bell"
+      },
+      {
+        "id": "key",
+        "name": "Ключ",
+        "color": "#E0C28F",
+        "glyph": "key"
+      }
     ]
   },
   "potion": {
@@ -29,30 +89,106 @@
     "startLength": 4,
     "maxLength": 12,
     "basePoints": 5,
-    "pointsPerLevel": 2,
+    "pointsPerLevel": 1,
     "boardSize": 12,
     "showMs": 10000,
     "collectSec": 25,
     "stirSec": 12,
     "recipes": [
-      { "id": "sleep", "name": "Сонный отвар", "description": "Тянет в сон и пахнет прохладной мятой." },
-      { "id": "vigor", "name": "Отвар бодрости", "description": "Искрится и возвращает ясность мыслей." },
-      { "id": "fog", "name": "Зелье тумана", "description": "Густеет на глазах и прячет от чужих взглядов." },
-      { "id": "ink", "name": "Чернильный эликсир", "description": "Тёмный, как ночное небо, и стойкий, как клятва." }
+      {
+        "id": "sleep",
+        "name": "Сонный отвар",
+        "description": "Тянет в сон и пахнет прохладной мятой."
+      },
+      {
+        "id": "vigor",
+        "name": "Отвар бодрости",
+        "description": "Искрится и возвращает ясность мыслей."
+      },
+      {
+        "id": "fog",
+        "name": "Зелье тумана",
+        "description": "Густеет на глазах и прячет от чужих взглядов."
+      },
+      {
+        "id": "ink",
+        "name": "Чернильный эликсир",
+        "description": "Тёмный, как ночное небо, и стойкий, как клятва."
+      }
     ],
     "ingredients": [
-      { "id": "mint", "name": "Мята-туманница", "color": "#7AD6A4", "glyph": "leaf" },
-      { "id": "ember", "name": "Тлеющий уголёк", "color": "#FF8A5C", "glyph": "ember" },
-      { "id": "dew", "name": "Утренняя роса", "color": "#8FD3E8", "glyph": "drop" },
-      { "id": "root", "name": "Корень шептуна", "color": "#C99762", "glyph": "root" },
-      { "id": "mushroom", "name": "Шляпка полуночницы", "color": "#B591E8", "glyph": "mushroom" },
-      { "id": "berry", "name": "Ягода зарянки", "color": "#F27A8A", "glyph": "berry" },
-      { "id": "crystal", "name": "Осколок льда", "color": "#A9D8F5", "glyph": "crystal" },
-      { "id": "feather", "name": "Перо ветра", "color": "#E8D9B8", "glyph": "feather" },
-      { "id": "petal", "name": "Лепесток огнецвета", "color": "#F2A65C", "glyph": "flower" },
-      { "id": "thorn", "name": "Шип дикого тёрна", "color": "#9AA678", "glyph": "thorn" },
-      { "id": "moss", "name": "Мох тихой заводи", "color": "#7FAE7A", "glyph": "moss" },
-      { "id": "amber", "name": "Янтарная слеза", "color": "#E8B86A", "glyph": "amber" }
+      {
+        "id": "mint",
+        "name": "Мята-туманница",
+        "color": "#7AD6A4",
+        "glyph": "leaf"
+      },
+      {
+        "id": "ember",
+        "name": "Тлеющий уголёк",
+        "color": "#FF8A5C",
+        "glyph": "ember"
+      },
+      {
+        "id": "dew",
+        "name": "Утренняя роса",
+        "color": "#8FD3E8",
+        "glyph": "drop"
+      },
+      {
+        "id": "root",
+        "name": "Корень шептуна",
+        "color": "#C99762",
+        "glyph": "root"
+      },
+      {
+        "id": "mushroom",
+        "name": "Шляпка полуночницы",
+        "color": "#B591E8",
+        "glyph": "mushroom"
+      },
+      {
+        "id": "berry",
+        "name": "Ягода зарянки",
+        "color": "#F27A8A",
+        "glyph": "berry"
+      },
+      {
+        "id": "crystal",
+        "name": "Осколок льда",
+        "color": "#A9D8F5",
+        "glyph": "crystal"
+      },
+      {
+        "id": "feather",
+        "name": "Перо ветра",
+        "color": "#E8D9B8",
+        "glyph": "feather"
+      },
+      {
+        "id": "petal",
+        "name": "Лепесток огнецвета",
+        "color": "#F2A65C",
+        "glyph": "flower"
+      },
+      {
+        "id": "thorn",
+        "name": "Шип дикого тёрна",
+        "color": "#9AA678",
+        "glyph": "thorn"
+      },
+      {
+        "id": "moss",
+        "name": "Мох тихой заводи",
+        "color": "#7FAE7A",
+        "glyph": "moss"
+      },
+      {
+        "id": "amber",
+        "name": "Янтарная слеза",
+        "color": "#E8B86A",
+        "glyph": "amber"
+      }
     ]
   },
   "astrology": {
@@ -62,7 +198,7 @@
     "startLength": 5,
     "maxLength": 20,
     "basePoints": 5,
-    "pointsPerLevel": 2,
+    "pointsPerLevel": 1,
     "showMsPerStar": 450,
     "baseTimeSec": 20,
     "secondsPerStar": 2

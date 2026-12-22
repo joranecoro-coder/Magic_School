@@ -14,7 +14,7 @@ function houseWeekStats(ctx: AppContext, weekKey: string, houseSlug: HouseSlug):
   const totalRow = ctx.db
     .prepare('SELECT COALESCE(SUM(delta), 0) AS total FROM point_ledger WHERE week_key = ? AND house_slug = ?')
     .get(weekKey, houseSlug) as { total: number };
-  // Активный участник — тот, кто на этой неделе сделал практику дня или прошёл магическое занятие.
+  // Активный участник — тот, кто на этой неделе сделал хотя бы одну попытку практики дня или занятия «Практикума дня».
   const activeRow = ctx.db
     .prepare(
       `SELECT COUNT(DISTINCT player_id) AS count FROM (
@@ -122,7 +122,7 @@ export function buildHouseCup(ctx: AppContext, player: PlayerRow): HouseCupRespo
       contributionShare,
     },
     rules:
-      'В зачёт недели идёт средний вклад активного участника дома: сумма очков делится на число учеников, которые на этой неделе сделали хотя бы одну практику дня или прошли магическое занятие. Так большой дом не побеждает только за счёт размера. При равенстве выше дом с большим суммарным вкладом.',
+      'В зачёт недели идёт средний вклад активного участника дома: сумма очков делится на число учеников, которые на этой неделе сделали хотя бы одну попытку практики дня или занятия «Практикума дня». Так большой дом не побеждает только за счёт размера. При равенстве выше дом с большим суммарным вкладом.',
   };
 }
 

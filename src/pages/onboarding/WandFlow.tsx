@@ -13,7 +13,7 @@ import { Button, Card, ErrorState, ScreenLoader, vars } from '../../components/U
 import { Fact, OnboardingHeader, ScoreRows } from './Steps';
 
 /**
- * Испытание палочки: тест (7 вопросов) → результат.
+ * Испытание палочки: тест (9 вопросов) → результат.
  * Пока палочка не подтверждена, испытание можно проходить повторно.
  */
 export function WandFlow() {

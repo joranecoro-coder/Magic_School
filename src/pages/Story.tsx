@@ -13,15 +13,15 @@ const STUDY_ICONS: Record<StudySubject, typeof Sparkles> = {
   astrology: Star,
 };
 
-/** Вкладка «Обучение»: магические занятия с личным прогрессом и восстановлением. */
+/** Вкладка «Практикум дня»: три ежедневных занятия с личным прогрессом и восстановлением. */
 export function StoryPage() {
   const studyQuery = useQuery({ queryKey: queryKeys.study, queryFn: api.getStudy, refetchInterval: 60_000 });
 
-  if (studyQuery.isPending) return <ScreenLoader label="Готовим классы…" />;
+  if (studyQuery.isPending) return <ScreenLoader label="Готовим задания…" />;
   if (studyQuery.error || !studyQuery.data) {
     return (
       <ErrorState
-        message={studyQuery.error ? errorMessage(studyQuery.error) : 'Не удалось загрузить занятия'}
+        message={studyQuery.error ? errorMessage(studyQuery.error) : 'Не удалось загрузить задания'}
         onRetry={() => void studyQuery.refetch()}
       />
     );
@@ -33,16 +33,16 @@ export function StoryPage() {
     <div className="study-page">
       <div className="page-head">
         <span className="eyebrow">
-          <GraduationCap size={14} /> Обучение
+          <GraduationCap size={14} /> Практикум дня
         </span>
-        <h1 className="display">Магическое обучение</h1>
+        <h1 className="display">Практикум дня</h1>
         <p className="lead">
-          Три занятия: заклинания, зельеварение и звёздная астрология. Успех повышает уровень и награду, а занятие снова
-          откроется через {study.cooldownHours} часов.
+          Три занятия: заклинания, зельеварение и астрология. За успех — 5 очков и +1 за каждый новый уровень; занятие
+          снова откроется через {study.cooldownHours} часов.
         </p>
       </div>
 
-      <section className="study-board" aria-label="Магические занятия">
+      <section className="study-board" aria-label="Занятия практикума дня">
         <div className="task-board__head">
           <h2 className="cup-section-title">Занятия</h2>
         </div>
@@ -89,8 +89,8 @@ export function StoryPage() {
 
       <Card className="study-board__note">
         <p className="card-text">
-          После выполнения занятие восстанавливается {study.cooldownHours} часов. Правильное выполнение повышает уровень,
-          увеличивает длину задания и награду. Очки идут факультету и в зачёт Кубка Ветров.
+          Занятие восстанавливается через {study.cooldownHours} часов. Успех: +1 предмет и +1 очко к награде (до 12/12/20).
+          На максимуме задания идут по максимуму. Очки — в Кубок школы.
         </p>
       </Card>
     </div>

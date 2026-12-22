@@ -61,11 +61,11 @@ describe('trackLocation', () => {
 });
 
 describe('fallbackBackTarget', () => {
-  it('с главы возвращает к списку глав', () => {
-    expect(fallbackBackTarget('/story/ch01')).toBe('/story');
+  it('с главы возвращает на главную', () => {
+    expect(fallbackBackTarget('/story/ch01')).toBe('/');
   });
 
-  it('с занятия возвращает к списку обучения', () => {
+  it('с занятия возвращает к практикуму дня', () => {
     expect(fallbackBackTarget('/study/spells')).toBe('/story');
     expect(fallbackBackTarget('/study/potion')).toBe('/story');
   });

@@ -13,6 +13,7 @@ import type {
 import { buildMe, getPlayerById, parseJson, type AppContext, type PlayerRow } from '../context';
 import { badRequest, conflict } from '../errors';
 import { resolveHouse, resolveWand, toPercentages } from '../game/onboarding';
+import { shuffleWeightedQuestions } from '../game/quiz-order';
 import { grantStarterCollection, setEquipmentSlot, starterBroom } from '../game/equipment';
 import { transaction } from '../db';
 import { assertCompleteAnswers, parseBody, requireStage, sendMe } from './helpers';
@@ -91,12 +92,13 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
   app.get('/onboarding/wand', async (req) => {
     requireStage(req, ['wand_test', 'wand_result']);
     const test = ctx.content.onboarding.wand;
+    const questions = shuffleWeightedQuestions(test.questions, 'onboarding:wand');
     const quiz: PublicQuiz = {
       key: 'onboarding:wand',
       kind: 'wand',
       title: test.title,
       intro: test.intro,
-      questions: test.questions.map((q) => ({
+      questions: questions.map((q) => ({
         id: q.id,
         prompt: q.prompt,
         options: q.options.map((o) => o.text),
@@ -111,9 +113,10 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
     if (!player.letter_read_at) throw conflict('STAGE_CONFLICT', 'Сначала откройте письмо');
     const { answers } = parseBody(answersSchema, req.body);
     const test = ctx.content.onboarding.wand;
-    assertCompleteAnswers(test.questions, answers);
+    const shuffledTest = { ...test, questions: shuffleWeightedQuestions(test.questions, 'onboarding:wand') };
+    assertCompleteAnswers(shuffledTest.questions, answers);
     const wandIds = ctx.content.wands.map((w) => w.id);
-    const resolution = resolveWand(test, wandIds, answers);
+    const resolution = resolveWand(shuffledTest, wandIds, answers);
     const nowIso = ctx.clock().toISOString();
     ctx.db
       .prepare('UPDATE players SET starter_wand_id = ?, wand_scores_json = ?, wand_confirmed_at = NULL WHERE id = ?')
@@ -136,12 +139,13 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
   app.get('/onboarding/sorting', async (req) => {
     requireStage(req, ['sorting_test', 'sorting_result']);
     const test = ctx.content.onboarding.sorting;
+    const questions = shuffleWeightedQuestions(test.questions, 'onboarding:sorting');
     const quiz: PublicQuiz = {
       key: 'onboarding:sorting',
       kind: 'sorting',
       title: test.title,
       intro: test.intro,
-      questions: test.questions.map((q) => ({
+      questions: questions.map((q) => ({
         id: q.id,
         prompt: q.prompt,
         options: q.options.map((o) => o.text),
@@ -156,9 +160,10 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
     if (!player.wand_confirmed_at) throw conflict('STAGE_CONFLICT', 'Сначала подтвердите палочку');
     const { answers } = parseBody(answersSchema, req.body);
     const test = ctx.content.onboarding.sorting;
-    assertCompleteAnswers(test.questions, answers);
+    const shuffledTest = { ...test, questions: shuffleWeightedQuestions(test.questions, 'onboarding:sorting') };
+    assertCompleteAnswers(shuffledTest.questions, answers);
     const houseOrder = ctx.content.houses.map((h) => h.slug);
-    const resolution = resolveHouse(test, houseOrder, answers);
+    const resolution = resolveHouse(shuffledTest, houseOrder, answers);
     ctx.db
       .prepare('UPDATE players SET house_slug = ?, sorting_scores_json = ?, house_confirmed_at = NULL WHERE id = ?')
       .run(resolution.resultId, JSON.stringify(resolution.scores), player.id);

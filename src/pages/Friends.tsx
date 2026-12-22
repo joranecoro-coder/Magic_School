@@ -65,8 +65,8 @@ export function FriendsPage() {
         </span>
         <h1 className="display">Пригласи друга</h1>
         <p className="lead">
-          Когда друг наберёт {withCount(data.thresholdPoints, 'очко', 'очка', 'очков')} своему факультету, ты получишь «
-          {data.rewardChestName}». Награда — один раз за каждого друга; на какой факультет он попадёт, не важно.
+          Друг наберёт {data.thresholdPoints} очков своему факультету — ты один раз получишь «{data.rewardChestName}».
+          Факультет друга не важен.
         </p>
       </div>
 
@@ -96,9 +96,6 @@ export function FriendsPage() {
             Поделиться
           </Button>
         </div>
-        <p className="card-note">
-          За каждого приглашённого, который наберёт {data.thresholdPoints} очков, тебе придёт «{data.rewardChestName}» в закрытые сундуки.
-        </p>
       </Card>
 
       <div className="referral-stats">

@@ -469,7 +469,7 @@ export function loadContent(explicitDir?: string): AppContent {
   if (new Set(config.streakRewards.map((r) => r.day)).size !== config.streakRewards.length) {
     issues.push('config.json: дни наград за серию не должны повторяться');
   }
-  // Магические занятия («Обучение»).
+  // Практикум дня.
   const runeIds = new Set<string>();
   for (const rune of study.spells.runes) {
     if (runeIds.has(rune.id)) issues.push(`study.json: повторяется id руны «${rune.id}»`);

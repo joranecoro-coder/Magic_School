@@ -13,7 +13,7 @@ import { Button, Card, ErrorState, ScreenLoader, vars } from '../../components/U
 import { OnboardingHeader, ScoreRows } from './Steps';
 
 /**
- * Распределение Компасом Призвания: тест (7 вопросов) → факультет.
+ * Распределение Компасом Призвания: тест (9 вопросов) → факультет.
  * Пока факультет не подтверждён, распределение можно пройти заново.
  */
 export function SortingFlow() {

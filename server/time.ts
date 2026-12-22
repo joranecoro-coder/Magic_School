@@ -112,38 +112,4 @@ export function nextDayResetAt(date: Date, timeZone: string): Date {
   return localTimeToUtc(formatUtcDay(Date.UTC(year!, (month ?? 1) - 1, (dateOfMonth ?? 1) + 1)), 0, timeZone);
 }
 
-export interface StudySlotInfo {
-  key: string;
-  slot: number;
-  totalSlots: number;
-  startsAt: string;
-  endsAt: string;
-  gameDay: string;
-  weekKey: string;
-}
 
-/**
- * Текущая «пара» магических занятий: сутки делятся на равные окна по slotHours часов
- * по времени академии (по умолчанию 8 часов → 3 пары в сутки).
- */
-export function studySlotInfo(date: Date, timeZone: string, slotHours: number): StudySlotInfo {
-  const day = gameDay(date, timeZone);
-  const totalSlots = Math.max(1, Math.round(24 / slotHours));
-  const hours = 24 / totalSlots;
-  const hourFormatter = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hourCycle: 'h23' });
-  const localHour = Number(hourFormatter.format(date)) % 24;
-  const slot = Math.min(totalSlots - 1, Math.max(0, Math.floor(localHour / hours)));
-  const startHour = Math.round(slot * hours);
-  const endHour = Math.round((slot + 1) * hours);
-  const startsAt = localTimeToUtc(day, startHour, timeZone).toISOString();
-  const endsAt = endHour >= 24 ? nextDayResetAt(date, timeZone).toISOString() : localTimeToUtc(day, endHour, timeZone).toISOString();
-  return {
-    key: `study:${day}:${slot}`,
-    slot,
-    totalSlots,
-    startsAt,
-    endsAt,
-    gameDay: day,
-    weekKey: weekKeyForDay(day),
-  };
-}

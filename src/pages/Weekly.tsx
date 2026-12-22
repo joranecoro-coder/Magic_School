@@ -90,7 +90,7 @@ export function WeeklyPage() {
           </p>
           <Dots total={data.practicesRequired} done={data.practicesDone} color={accent} />
           <ProgressBar value={data.practicesDone} max={data.practicesRequired} color={accent} label="Прогресс практикума" />
-          <Link to="/" className="btn btn--primary btn--md btn--full">
+          <Link to="/practice" className="btn btn--primary btn--md btn--full">
             <span>К практике дня</span>
           </Link>
           <p className="card-note">Практики засчитываются с понедельника по воскресенье. Новая неделя — новый практикум.</p>

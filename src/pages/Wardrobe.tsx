@@ -7,14 +7,14 @@ import { ITEM_TYPE_LABELS, RARITY_META, SLOT_LABELS, SLOT_ORDER, isProtectedStar
 import { api, errorMessage } from '../lib/api';
 import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
-import { haptic, openInvoice } from '../lib/telegram';
+import { haptic, isTelegramEnvironment, openInvoice } from '../lib/telegram';
 import { ChestArt, GameCrest, HouseCrest, ItemTile, WandArt } from '../components/Art';
 import { CharacterVisual } from '../components/Character';
 import { ShareCardButton } from '../components/ShareCard';
 import { useToast } from '../components/Toast';
 import { Button, Card, EmptyState, ErrorState, Modal, ProgressBar, RarityChip, ScreenLoader, SectionTitle, cx, vars } from '../components/Ui';
 
-const DUST_NOTE = 'Дубликаты и стёртые в пыль вещи превращаются в пыль: обычный предмет — 5, синий — 12, фиолетовый — 30, золотой — 200. Пыль можно обменять на сундуки в разделе «Сундуки».';
+const DUST_NOTE = 'Дубликаты и стёртые в пыль вещи превращаются в пыль: обычный — 5, редкий (синий) — 12, эпический (фиолетовый) — 30, мифический (золотой) — 200. Пыль можно обменять на сундуки в разделе «Сундуки».';
 const LEFT_SLOTS: EquipmentSlot[] = ['hat', 'mantle', 'wand'];
 const RIGHT_SLOTS: EquipmentSlot[] = ['broom', 'pet'];
 
@@ -80,14 +80,14 @@ export function WardrobePage() {
   const buyStarsChest = useMutation({
     mutationFn: async (chestId: string) => {
       const response: BuyChestResponse = await api.buyStarsChest(chestId);
-      if (response.mode === 'demo') return { chestName: response.chestName };
+      if (response.mode === 'demo') return { chestName: response.chestName, paid: true };
       if (!response.invoiceUrl) throw new Error('Не удалось получить ссылку на оплату');
       const invoiceUrl = response.invoiceUrl;
-      await new Promise<void>((resolve, reject) => {
+      const paid = await new Promise<boolean>((resolve, reject) => {
         const opened = openInvoice(invoiceUrl, (status) => {
-          if (status === 'paid') {
+          if (status === 'paid' || status === 'pending') {
             waitForPaidPayment(response.paymentId)
-              .then(() => resolve())
+              .then((payment) => resolve(Boolean(payment)))
               .catch((error: unknown) => reject(error));
           } else if (status === 'cancelled') {
             reject(new Error('Оплата отменена'));
@@ -97,11 +97,16 @@ export function WardrobePage() {
         });
         if (!opened) reject(new Error('Открой приложение в Telegram, чтобы оплатить звёздами'));
       });
-      return { chestName: response.chestName };
+      return { chestName: response.chestName, paid };
     },
     onSuccess: async (result) => {
-      haptic('success');
-      toast.show(`«${result.chestName}» ждёт в закрытых сундуках`, 'success');
+      haptic(result.paid ? 'success' : 'light');
+      toast.show(
+        result.paid
+          ? `«${result.chestName}» ждёт в закрытых сундуках`
+          : 'Платёж обрабатывается — сундук появится после подтверждения',
+        result.paid ? 'success' : 'info',
+      );
       await invalidate(queryKeys.wardrobe, queryKeys.me, queryKeys.home);
     },
     onError: async (error) => {
@@ -214,8 +219,12 @@ export function WardrobePage() {
         <span className="eyebrow">
           <Sparkles size={14} /> Гардероб
         </span>
-        <h1 className="display">Твой образ</h1>
-        <p className="lead">Нажми на слот слева или справа, чтобы выбрать вещь из коллекции.</p>
+        <h1 className="display">{section === 'chests' ? 'Сундуки' : 'Твой образ'}</h1>
+        <p className="lead">
+          {section === 'chests'
+            ? 'Открывай закрытые сундуки, покупай новые за пыль или Telegram Stars и смотри шансы.'
+            : 'Нажми на слот слева или справа, чтобы выбрать вещь из коллекции.'}
+        </p>
       </div>
 
       <div className="wardrobe-tabs" role="tablist" aria-label="Разделы гардероба">
@@ -305,6 +314,38 @@ export function WardrobePage() {
               </span>
             }
           />
+          {data.unopened.length === 0 ? (
+            <EmptyState
+              icon={<Gift size={24} />}
+              title="Пока нет закрытых сундуков"
+              text="Сундуки приходят за серию дней (3, 7, 14 и 28), за большой практикум недели, за приглашение друга, а ещё их можно купить за пыль или Telegram Stars."
+              action={
+                <Link to="/practice" className="btn btn--secondary btn--md btn--full">
+                  <span>К практике дня</span>
+                </Link>
+              }
+            />
+          ) : (
+            <div className="chest-list">
+              {data.unopened.map((entry) => {
+                const busy = openingId === entry.id;
+                return (
+                  <div key={entry.id} className="chest-row" style={vars({ '--chest': entry.chest.accent })}>
+                    <ChestArt chest={entry.chest} size={78} />
+                    <div className="chest-row__info">
+                      <strong>{entry.chest.name}</strong>
+                      <span>{entry.sourceLabel}</span>
+                      <span className="chest-row__sub">{entry.chest.subtitle}</span>
+                    </div>
+                    <Button size="sm" loading={busy} disabled={openingId !== null && !busy} onClick={() => openChest.mutate(entry.id)}>
+                      Открыть
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {dustOffers.length > 0 && (
             <>
               <SectionTitle
@@ -427,39 +468,10 @@ export function WardrobePage() {
                   );
                 })}
               </div>
+              {!isTelegramEnvironment() && (
+                <p className="card-note">В демо-режиме вне Telegram покупка подтверждается сразу — это удобно для проверки интерфейса.</p>
+              )}
             </>
-          )}
-
-          {data.unopened.length === 0 ? (
-            <EmptyState
-              icon={<Gift size={24} />}
-              title="Пока нет закрытых сундуков"
-              text="Сундуки приходят за серию дней (3, 7, 14 и 28), за большой практикум недели и за особые события."
-              action={
-                <Link to="/" className="btn btn--secondary btn--md btn--full">
-                  <span>К практике дня</span>
-                </Link>
-              }
-            />
-          ) : (
-            <div className="chest-list">
-              {data.unopened.map((entry) => {
-                const busy = openingId === entry.id;
-                return (
-                  <div key={entry.id} className="chest-row" style={vars({ '--chest': entry.chest.accent })}>
-                    <ChestArt chest={entry.chest} size={78} />
-                    <div className="chest-row__info">
-                      <strong>{entry.chest.name}</strong>
-                      <span>{entry.sourceLabel}</span>
-                      <span className="chest-row__sub">{entry.chest.subtitle}</span>
-                    </div>
-                    <Button size="sm" loading={busy} disabled={openingId !== null && !busy} onClick={() => openChest.mutate(entry.id)}>
-                      Открыть
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
           )}
 
           {/* История открытий */}
@@ -524,10 +536,17 @@ export function WardrobePage() {
                       <span>Шанс</span>
                     </div>
                     <ul className="odds-rows">
-                      {chest.entries.map((entry) => {
-                        const item = catalogById.get(entry.itemId);
-                        if (!item) return null;
-                        return (
+                      {chest.entries
+                        .flatMap((entry) => {
+                          const item = catalogById.get(entry.itemId);
+                          return item ? [{ entry, item }] : [];
+                        })
+                        .sort(
+                          (a, b) =>
+                            RARITY_META[a.item.rarity].order - RARITY_META[b.item.rarity].order ||
+                            a.item.name.localeCompare(b.item.name, 'ru'),
+                        )
+                        .map(({ entry, item }) => (
                           <li key={entry.itemId} className="odds-row">
                             <ItemTile item={item} size="sm" />
                             <div className="odds-row__info">
@@ -537,8 +556,7 @@ export function WardrobePage() {
                             <RarityChip rarity={item.rarity} />
                             <b className="odds-row__percent">{formatPercent(entry.percent)}</b>
                           </li>
-                        );
-                      })}
+                        ))}
                     </ul>
                     <p className="odds-card__pity">
                       <Info size={15} />

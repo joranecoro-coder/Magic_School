@@ -87,7 +87,7 @@ export function StoryChapterPage() {
             max={chapter.unlockPracticeCount}
             label="Прогресс открытия главы"
           />
-          <Link to="/" className="btn btn--primary btn--md btn--full">
+          <Link to="/practice" className="btn btn--primary btn--md btn--full">
             <span>К практике дня</span>
           </Link>
         </Card>
@@ -171,7 +171,7 @@ export function StoryChapterPage() {
           ) : (
             <div className="next-hint">
               Следующая глава «{nextChapter.title}» откроется после {practicesAfter(nextChapter.unlockPracticeCount)}.
-              <Link to="/" className="link-btn">
+              <Link to="/practice" className="link-btn">
                 К практике дня
               </Link>
             </div>
@@ -179,8 +179,8 @@ export function StoryChapterPage() {
         ) : (
           <div className="next-hint">Это последняя глава сезона «Первый звон». Продолжение следует…</div>
         )}
-        <Link to="/story" className="btn btn--ghost btn--md btn--full">
-          <span>Все главы</span>
+        <Link to="/" className="btn btn--ghost btn--md btn--full">
+          <span>На главную</span>
         </Link>
       </div>
     </div>

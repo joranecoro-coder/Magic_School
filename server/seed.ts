@@ -11,7 +11,7 @@ interface SeedStudent {
 }
 
 // Демо-соседи по домам. Используются ТОЛЬКО при DEMO_MODE=true и DEMO_SEED=true,
-// чтобы Кубок Ветров не был пустым в локальной демонстрации.
+// чтобы Кубок школы не был пустым в локальной демонстрации.
 const DEMO_STUDENTS: SeedStudent[] = [
   { key: 'miron', name: 'Мирон', house: 'vspolokh', points: 30 },
   { key: 'vera', name: 'Вера', house: 'vspolokh', points: 22 },

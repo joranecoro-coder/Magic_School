@@ -175,6 +175,10 @@
   animation: riseIn 0.3s ease;
 }
 
+.page--tab {
+  padding-bottom: calc(82px + var(--safe-bottom));
+}
+
 .tabbar {
   position: fixed;
   bottom: 0;
@@ -214,7 +218,7 @@
 .tab__label {
   max-width: 100%;
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: 9.5px;
   line-height: 1.15;
   letter-spacing: 0;
   text-overflow: ellipsis;

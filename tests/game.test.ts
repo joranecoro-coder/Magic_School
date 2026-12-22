@@ -68,6 +68,21 @@ describe('сундуки и гарантия', () => {
     expect(pickWeighted(entries, 0.999999)).toBe('b');
   });
 
+  it('варианты ответов перемешиваются, а правильный ответ остаётся верным', async () => {
+    const { shuffleChoiceQuestions } = await import('../server/game/quiz-order');
+    const source = content.daily[0]!;
+    const shuffled = shuffleChoiceQuestions(source.questions, 'daily:2026-12-14');
+    expect(shuffled.map((q) => q.id)).toEqual(source.questions.map((q) => q.id));
+    for (const [index, question] of shuffled.entries()) {
+      const original = source.questions[index]!;
+      expect(question.options).toHaveLength(original.options.length);
+      expect(question.options[question.correctIndex]).toBe(original.options[original.correctIndex]);
+      expect(new Set(question.options).size).toBe(question.options.length);
+    }
+    // Хотя бы у одного вопроса порядок вариантов отличается от исходного.
+    expect(shuffled.some((q, i) => q.options.join('|') !== source.questions[i]!.options.join('|'))).toBe(true);
+  });
+
   it('шансы сундука в сумме дают 100%', () => {
     for (const chest of content.chests) {
       const sum = chestOdds(chest).reduce((acc, entry) => acc + entry.percent, 0);

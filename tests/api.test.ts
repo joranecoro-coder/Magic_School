@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createApp, type CreateAppOptions } from '../server/app';
 import type { AppContext } from '../server/context';
 import { cycleIndex } from '../server/time';
+import { seededOptionOrder, shuffleChoiceQuestions } from '../server/game/quiz-order';
 import type {
   BindReferralResponse,
   BuyChestResponse,
@@ -84,18 +85,26 @@ async function makeApp(overrides: Partial<CreateAppOptions> = {}): Promise<TestA
   };
 }
 
-function answerAll(quiz: { questions: { id: string; options: string[] }[] }, optionIndex = 0): Record<string, number> {
-  return Object.fromEntries(quiz.questions.map((q) => [q.id, optionIndex]));
+function answerAll(
+  quiz: { key?: string; questions: { id: string; options: string[] }[] },
+  optionIndex = 0,
+): Record<string, number> {
+  return Object.fromEntries(
+    quiz.questions.map((q) => {
+      const order = seededOptionOrder(q.options.length, quiz.key ?? 'onboarding', q.id);
+      return [q.id, Math.max(0, order.indexOf(optionIndex))];
+    }),
+  );
 }
 
 function answerCorrect(ctx: AppContext, quiz: PublicQuiz, kind: 'daily' | 'weekly'): Record<string, number> {
   const bank = kind === 'daily' ? ctx.content.daily : ctx.content.weekly;
   const set = bank.find((entry) => entry.questions.some((q) => q.id === quiz.questions[0]?.id));
   if (!set) throw new Error('Набор вопросов не найден в контенте');
-  const byId = new Map(set.questions.map((q) => [q.id, q]));
+  const shuffled = new Map(shuffleChoiceQuestions(set.questions, quiz.key).map((q) => [q.id, q]));
   return Object.fromEntries(
     quiz.questions.map((q) => {
-      const source = byId.get(q.id);
+      const source = shuffled.get(q.id);
       if (!source) throw new Error(`Вопрос ${q.id} не найден`);
       return [q.id, source.correctIndex];
     }),

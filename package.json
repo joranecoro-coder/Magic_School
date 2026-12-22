@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Telegram Mini App: оригинальная магическая академия — письмо, палочка, распределение, ежедневные практики и Кубок Ветров.",
+  "description": "Telegram Mini App: оригинальная магическая академия — письмо, палочка, распределение, ежедневные практики и Кубок школы.",
   "scripts": {
     "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "cross-env NODE_ENV=development PORT=3001 tsx watch server/index.ts",

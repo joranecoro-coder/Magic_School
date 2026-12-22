@@ -129,7 +129,7 @@ export const api = {
   chooseStory: (chapterId: string, choiceId: string) =>
     request<StoryChooseResponse>(`/story/${encodeURIComponent(chapterId)}/choose`, { method: 'POST', body: { choiceId } }),
 
-  // Магические занятия («Обучение»)
+  // Практикум дня
   getStudy: () => request<StudyResponse>('/study'),
   submitStudy: (subject: StudySubject, payload: StudySubmission) =>
     request<StudyResult>(`/study/${subject}/submit`, { method: 'POST', body: payload }),

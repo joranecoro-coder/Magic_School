@@ -67,7 +67,7 @@ export function StudyGamePage() {
   });
 
   if (!subject) return <Navigate to="/story" replace />;
-  if (studyQuery.isPending) return <ScreenLoader label="Готовим класс…" />;
+  if (studyQuery.isPending) return <ScreenLoader label="Готовим задание…" />;
   if (studyQuery.error || !studyQuery.data) {
     return (
       <div className="study-page">
@@ -163,7 +163,8 @@ function StudyResultCard({
       <p className="card-text">{result.note}</p>
       {level && nextLevel && (
         <p className="card-note">
-          Длина задания: {level}. Следующее занятие начнётся с {nextLevel}.
+          Длина задания: {level}. Следующее занятие: {nextLevel}
+          {nextLevel === level ? ' (без изменений)' : ''}.
         </p>
       )}
       <p className="card-note">
@@ -175,7 +176,7 @@ function StudyResultCard({
         </p>
       )}
       <Link to="/story" className="btn btn--primary btn--md btn--full">
-        <span>К обучению</span>
+        <span>К практикуму дня</span>
       </Link>
     </Card>
   );

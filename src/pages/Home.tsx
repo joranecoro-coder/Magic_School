@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Flame, Sparkles, Trophy } from 'lucide-react';
+import { BookOpen, CalendarDays, CalendarRange, ChevronRight, Flame, Sparkles, Trophy } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import { formatDayShort, withCount } from '../lib/format';
 import { queryKeys, useMe } from '../lib/queries';
 import { GameCrest, HouseCrest } from '../components/Art';
 import { CharacterVisual } from '../components/Character';
-import { ErrorState, ScreenLoader, vars } from '../components/Ui';
+import { ErrorState, ScreenLoader, cx, vars } from '../components/Ui';
 
-/** Главная «Школа»: только ученик на фоне герба своего факультета. */
+/** Главная «Школа»: ученик на фоне герба, практика дня, большой практикум и сюжет. */
 export function HomePage() {
   const { data: me } = useMe();
   const homeQuery = useQuery({ queryKey: queryKeys.home, queryFn: api.getHome });
@@ -21,6 +21,22 @@ export function HomePage() {
 
   const home = homeQuery.data;
   const { house, player, config, character, equipped, starterWand } = me;
+  const dustWord = player.dust === 1 ? 'пылинка' : player.dust > 1 && player.dust < 5 ? 'пылинки' : 'пыли';
+  const weekly = home.weekly;
+  const weeklyMeta =
+    weekly.status === 'locked'
+      ? `Откроется после ${weekly.practicesRequired} практик (${weekly.practicesDone}/${weekly.practicesRequired})`
+      : weekly.status === 'completed'
+        ? `Пройден · ${weekly.score} из ${weekly.maxScore}`
+        : `${weekly.maxScore} очков за прохождение`;
+  const weeklyAction = weekly.status === 'locked' ? 'К практике' : weekly.status === 'completed' ? 'Результат' : 'Начать';
+  const dailyMeta = home.daily.status === 'completed' ? `Сегодня: ${home.daily.score} из ${home.daily.maxScore}` : '3 вопроса · одна попытка';
+  const storyTarget = home.story.next ? `/story/${home.story.next.id}` : '/story/ch01';
+  const storyLabel = home.story.next
+    ? `Сюжет · глава ${home.story.next.number}: ${home.story.next.title}`
+    : home.story.completed >= home.story.total
+      ? 'Сюжет · все главы прочитаны'
+      : 'Сюжет · главы истории';
 
   return (
     <div className="home" style={vars({ '--house': house?.colors.primary ?? '#e8b86a', '--house-soft': house?.colors.soft ?? '#f6d9a4' })}>
@@ -80,7 +96,7 @@ export function HomePage() {
               <Flame size={15} /> {withCount(player.streakCurrent, 'день', 'дня', 'дней')}
             </span>
             <span>
-              <Sparkles size={15} /> {player.dust} пыли
+              <Sparkles size={15} /> {player.dust} {dustWord}
             </span>
             <span>
               <Trophy size={15} /> {home.cup.playerHouseRank ? `${home.cup.playerHouseRank} место` : 'Кубок'}
@@ -88,6 +104,50 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <div className="home-actions">
+        <article className={cx('home-tile', home.daily.status === 'completed' && 'is-done')}>
+          <div className="home-tile__top">
+            <span className="eyebrow">
+              <CalendarDays size={12} /> Практика дня
+            </span>
+            <span className="pill pill--gold">
+              {home.daily.status === 'completed' ? `${home.daily.score}/${home.daily.maxScore}` : `до ${home.daily.maxScore}`}
+            </span>
+          </div>
+          <strong className="home-tile__title">{home.daily.title}</strong>
+          <span className="home-tile__meta">
+            <span>{dailyMeta}</span>
+          </span>
+          <Link to="/practice" className="btn btn--primary btn--md btn--full">
+            <span>{home.daily.status === 'completed' ? 'Результат' : 'Начать'}</span>
+          </Link>
+        </article>
+
+        <article className={cx('home-tile home-tile--weekly', weekly.status === 'locked' && 'is-locked')}>
+          <div className="home-tile__top">
+            <span className="eyebrow">
+              <CalendarRange size={12} /> Большой практикум
+            </span>
+            <span className="pill pill--accent">
+              {weekly.practicesDone}/{weekly.practicesRequired}
+            </span>
+          </div>
+          <strong className="home-tile__title">{weekly.title}</strong>
+          <span className="home-tile__meta">
+            <span>{weeklyMeta}</span>
+          </span>
+          <Link to="/weekly" className="btn btn--secondary btn--md btn--full">
+            <span>{weeklyAction}</span>
+          </Link>
+        </article>
+      </div>
+
+      <Link to={storyTarget} className="home-story-link">
+        <BookOpen size={15} />
+        <span>{storyLabel}</span>
+        <ChevronRight size={15} />
+      </Link>
     </div>
   );
 }

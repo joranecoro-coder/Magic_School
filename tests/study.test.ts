@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createApp, type CreateAppOptions } from '../server/app';
 import type { AppContext } from '../server/context';
 import { buildStudyTask, studyPointsForLevel } from '../server/game/study';
+import { seededOptionOrder } from '../server/game/quiz-order';
 import type {
   AstrologyTask,
   HouseCupResponse,
@@ -59,8 +60,16 @@ async function makeApp(overrides: Partial<CreateAppOptions> = {}) {
   };
 }
 
-function answerAll(quiz: { questions: { id: string; options: string[] }[] }, optionIndex = 0): Record<string, number> {
-  return Object.fromEntries(quiz.questions.map((q) => [q.id, optionIndex]));
+function answerAll(
+  quiz: { key?: string; questions: { id: string; options: string[] }[] },
+  optionIndex = 0,
+): Record<string, number> {
+  return Object.fromEntries(
+    quiz.questions.map((q) => {
+      const order = seededOptionOrder(q.options.length, quiz.key ?? 'onboarding', q.id);
+      return [q.id, Math.max(0, order.indexOf(optionIndex))];
+    }),
+  );
 }
 
 async function completeOnboarding(
@@ -90,7 +99,7 @@ async function completeOnboarding(
   return chosen.body;
 }
 
-describe('магические занятия («Обучение»)', () => {
+describe('«Практикум дня» (занятия)', () => {
   it('выдаёт три занятия с прогрессией, 12 рунами, 12 ингредиентами и 20 звёздами', async () => {
     const t = await makeApp();
     await completeOnboarding(t);
@@ -232,8 +241,8 @@ describe('магические занятия («Обучение»)', () => {
     const nextSession = await t.get<StudyResponse>('/api/study');
     expect(nextSession.body.subjects.map((s) => [s.level, s.maxPoints])).toEqual([
       [5, 6],
-      [5, 7],
-      [6, 7],
+      [5, 6],
+      [6, 6],
     ]);
     expect(nextSession.body.subjects.every((s) => s.status === 'available')).toBe(true);
     expect((nextSession.body.subjects[0]!.task as SpellTask).taskKey).not.toBe(spells.taskKey);
@@ -255,14 +264,14 @@ describe('магические занятия («Обучение»)', () => {
       stirred: true,
       elapsedMs: 0,
     });
-    expect(secondPotion.body).toMatchObject({ score: 7, maxScore: 7, pointsAwarded: 7, nextLevel: 6 });
+    expect(secondPotion.body).toMatchObject({ score: 6, maxScore: 6, pointsAwarded: 6, nextLevel: 6 });
     const secondAstrologyTask = nextSession.body.subjects[2]!.task as AstrologyTask;
     const secondAstrology = await t.post<StudyResult>('/api/study/astrology/submit', {
       taskKey: secondAstrologyTask.taskKey,
       input: secondAstrologyTask.sequence,
       elapsedMs: 0,
     });
-    expect(secondAstrology.body).toMatchObject({ score: 7, maxScore: 7, pointsAwarded: 7, nextLevel: 7 });
+    expect(secondAstrology.body).toMatchObject({ score: 6, maxScore: 6, pointsAwarded: 6, nextLevel: 7 });
   });
 
   it('при ошибке не начисляет очки и сбрасывает серию астрологии', async () => {
@@ -329,24 +338,24 @@ describe('магические занятия («Обучение»)', () => {
     expect(studyPointsForLevel(t.ctx.content, 'spells', 4)).toBe(5);
     expect(studyPointsForLevel(t.ctx.content, 'spells', 12)).toBe(13);
     expect(studyPointsForLevel(t.ctx.content, 'potion', 4)).toBe(5);
-    expect(studyPointsForLevel(t.ctx.content, 'potion', 5)).toBe(7);
-    expect(studyPointsForLevel(t.ctx.content, 'potion', 12)).toBe(21);
+    expect(studyPointsForLevel(t.ctx.content, 'potion', 5)).toBe(6);
+    expect(studyPointsForLevel(t.ctx.content, 'potion', 12)).toBe(13);
     expect(studyPointsForLevel(t.ctx.content, 'astrology', 5)).toBe(5);
-    expect(studyPointsForLevel(t.ctx.content, 'astrology', 6)).toBe(7);
-    expect(studyPointsForLevel(t.ctx.content, 'astrology', 20)).toBe(35);
+    expect(studyPointsForLevel(t.ctx.content, 'astrology', 6)).toBe(6);
+    expect(studyPointsForLevel(t.ctx.content, 'astrology', 20)).toBe(20);
 
     // Задание нужной длины генерируется детерминированно и не нарушает лимиты.
     const maxSpells = buildStudyTask(t.ctx.content, 'spells', 7, 'max-spells', 12, 13) as SpellTask;
     expect(maxSpells.sequence).toHaveLength(12);
     expect(new Set(maxSpells.sequence.map((rune) => rune.id)).size).toBe(12);
-    const maxPotion = buildStudyTask(t.ctx.content, 'potion', 7, 'max-potion', 12, 21) as PotionTask;
+    const maxPotion = buildStudyTask(t.ctx.content, 'potion', 7, 'max-potion', 12, 13) as PotionTask;
     expect(maxPotion.recipe).toHaveLength(12);
     expect(maxPotion.board).toHaveLength(12);
     expect(maxPotion.recipe.every((ingredient) => maxPotion.board.some((tile) => tile.id === ingredient.id))).toBe(true);
     const counts = new Map<string, number>();
     for (const ingredient of maxPotion.recipe) counts.set(ingredient.id, (counts.get(ingredient.id) ?? 0) + 1);
     expect([...counts.values()].every((count) => count <= 2)).toBe(true);
-    const maxAstrology = buildStudyTask(t.ctx.content, 'astrology', 7, 'max-astro', 20, 35) as AstrologyTask;
+    const maxAstrology = buildStudyTask(t.ctx.content, 'astrology', 7, 'max-astro', 20, 20) as AstrologyTask;
     expect(maxAstrology.sequence).toHaveLength(20);
     expect(maxAstrology.timeLimitSec).toBe(60);
 
@@ -404,7 +413,7 @@ describe('магические занятия («Обучение»)', () => {
     const astrology = study.subjects[2]!;
     expect(astrology.status).toBe('available');
     expect(astrology.level).toBe(7);
-    expect(astrology.maxPoints).toBe(9);
+    expect(astrology.maxPoints).toBe(7);
     expect((astrology.task as AstrologyTask).sequenceLength).toBe(7);
   });
 
@@ -473,7 +482,7 @@ describe('магические занятия («Обучение»)', () => {
     const second = (await t.get<StudyResponse>('/api/study', 'astrotester')).body;
     const levelSix = second.subjects[2]!.task as AstrologyTask;
     expect(levelSix.sequenceLength).toBe(6);
-    expect(levelSix.maxPoints).toBe(7);
+    expect(levelSix.maxPoints).toBe(6);
 
     const wrongSequence = [...levelSix.sequence];
     wrongSequence[0] = levelSix.stars.find((star) => star.id !== wrongSequence[0])!.id;
@@ -482,7 +491,7 @@ describe('магические занятия («Обучение»)', () => {
       { taskKey: levelSix.taskKey, input: wrongSequence, elapsedMs: 1000 },
       'astrotester',
     );
-    expect(failed.body).toMatchObject({ score: 0, maxScore: 7, sequenceLength: 6, nextSequenceLength: 5 });
+    expect(failed.body).toMatchObject({ score: 0, maxScore: 6, sequenceLength: 6, nextSequenceLength: 5 });
 
     t.setNow(new Date('2026-12-15T09:00:00Z'));
     const third = (await t.get<StudyResponse>('/api/study', 'astrotester')).body;

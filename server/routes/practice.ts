@@ -19,6 +19,7 @@ import {
   gradePracticeQuiz,
   pickDailyQuiz,
   pickWeeklyQuiz,
+  preparePracticeQuiz,
   publicDailyQuiz,
   publicWeeklyQuiz,
   weeklyQuizKey,
@@ -99,8 +100,8 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
   app.get('/practice/daily', async (req) => {
     requireReady(req);
     const info = weekInfo(ctx.clock(), ctx.content.config.timezone);
-    const quiz = pickDailyQuiz(ctx.content.daily, info.gameDay);
     const key = dailyQuizKey(info.gameDay);
+    const quiz = preparePracticeQuiz(pickDailyQuiz(ctx.content.daily, info.gameDay), key);
     const attempt = getAttempt(ctx.db, req.player.id, 'daily', key);
     if (attempt) {
       const response: DailyPracticeResponse = {
@@ -131,7 +132,7 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
     if (getAttempt(ctx.db, player.id, 'daily', key)) {
       throw conflict('ALREADY_DONE', 'Практика за сегодня уже выполнена');
     }
-    const quiz = pickDailyQuiz(ctx.content.daily, info.gameDay);
+    const quiz = preparePracticeQuiz(pickDailyQuiz(ctx.content.daily, info.gameDay), key);
     assertCompleteAnswers(quiz.questions, body.answers);
     const graded = gradePracticeQuiz({
       kind: 'daily',
@@ -249,7 +250,7 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
       };
       return response;
     }
-    const quiz = pickWeeklyQuiz(ctx.content.weekly, info.weekKey);
+    const quiz = preparePracticeQuiz(pickWeeklyQuiz(ctx.content.weekly, info.weekKey), key);
     const response: WeeklyPracticeResponse = {
       status: 'available',
       weekKey: info.weekKey,
@@ -277,7 +278,7 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
     if (getAttempt(ctx.db, player.id, 'weekly', key)) {
       throw conflict('ALREADY_DONE', 'Большой практикум на этой неделе уже выполнен');
     }
-    const quiz = pickWeeklyQuiz(ctx.content.weekly, info.weekKey);
+    const quiz = preparePracticeQuiz(pickWeeklyQuiz(ctx.content.weekly, info.weekKey), key);
     assertCompleteAnswers(quiz.questions, body.answers);
     const graded = gradePracticeQuiz({
       kind: 'weekly',

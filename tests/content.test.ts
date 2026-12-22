@@ -49,9 +49,9 @@ describe('контент', () => {
     expect(Object.keys(content.study)).toEqual(['spells', 'potion', 'astrology']);
     expect(content.config.studyCooldownHours).toBe(12);
     expect(content.study.spells).toMatchObject({ startLength: 4, maxLength: 12, basePoints: 5, pointsPerLevel: 1, showMs: 3000 });
-    expect(content.study.potion).toMatchObject({ startLength: 4, maxLength: 12, basePoints: 5, pointsPerLevel: 2, boardSize: 12 });
+    expect(content.study.potion).toMatchObject({ startLength: 4, maxLength: 12, basePoints: 5, pointsPerLevel: 1, boardSize: 12 });
     expect(content.study.astrology.starCount).toBe(20);
-    expect(content.study.astrology).toMatchObject({ startLength: 5, maxLength: 20, basePoints: 5, pointsPerLevel: 2 });
+    expect(content.study.astrology).toMatchObject({ startLength: 5, maxLength: 20, basePoints: 5, pointsPerLevel: 1 });
   });
 
   it('предметы: 4 стартовых и 4 выпадающих обычных, по 4 редких/эпических/мифических; все выпадающие — в сундуках', () => {

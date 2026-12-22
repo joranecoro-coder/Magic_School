@@ -393,7 +393,7 @@
   color: var(--muted);
 }
 
-/* --- Кубок Ветров --- */
+/* --- Кубок школы --- */
 
 .cup-self {
   gap: 14px;
@@ -2407,6 +2407,46 @@
   white-space: nowrap;
 }
 
+.home-tile__top .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.home-story-link {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-story-link span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-story-link svg:first-child {
+  flex: none;
+  color: var(--gold);
+}
+
+.home-story-link svg:last-child {
+  flex: none;
+  color: var(--muted);
+}
+
 /* Короткие экраны: ужимаем отступы и кегль, персонаж забирает оставшуюся высоту */
 
 @media (max-height: 700px) {
@@ -3018,7 +3058,7 @@ a.task-card:active {
   }
 }
 
-/* ===== Обучение: список магических занятий ===== */
+/* ===== Практикум дня: список занятий ===== */
 
 .study-board {
   display: flex;
@@ -3158,7 +3198,7 @@ a.task-card:active {
   color: var(--ok);
 }
 
-/* ===== Обучение: экран занятия ===== */
+/* ===== Практикум дня: экран занятия ===== */
 
 .study-game-page {
   display: flex;
@@ -4264,13 +4304,31 @@ a.task-card:active {
 .friends-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 7px;
+}
+
+.friends-head {
+  gap: 5px;
+}
+
+.friends-head .lead {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.referral-stats .stat-card {
+  padding: 8px 10px;
+}
+
+.referral-stats .stat-card strong {
+  font-size: 20px;
 }
 
 .referral-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  padding: 10px 12px;
   border-color: color-mix(in srgb, var(--chest, #e8b86a) 42%, transparent);
   background: linear-gradient(
     155deg,
@@ -4289,9 +4347,9 @@ a.task-card:active {
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
   background: color-mix(in srgb, var(--chest, #e8b86a) 24%, rgba(255, 255, 255, 0.06));
   color: #fff3dc;
 }
@@ -4312,6 +4370,8 @@ a.task-card:active {
 
 .referral-link {
   width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
   font-size: 12px;
   color: var(--ink-soft);
 }
@@ -4320,6 +4380,10 @@ a.task-card:active {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+.referral-actions .btn {
+  min-height: 38px;
 }
 
 .referral-stats {
@@ -4337,8 +4401,8 @@ a.task-card:active {
 .referral-row {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 12px 13px;
+  gap: 7px;
+  padding: 10px 12px;
 }
 
 .referral-row__top {
