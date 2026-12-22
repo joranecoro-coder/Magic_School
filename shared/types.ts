@@ -106,6 +106,16 @@ export interface StreakReward {
 export interface DustChestOffer {
   chestId: string;
   price: number;
+  /** Сколько раз в неделю можно обменять пыль на этот сундук; без поля — без лимита. */
+  weeklyLimit?: number;
+}
+
+export interface DustChestUsage {
+  used: number;
+  weeklyLimit: number | null;
+  remaining: number | null;
+  /** Момент сброса недельного лимита (ISO); null, если лимита нет. */
+  resetAt: string | null;
 }
 
 export interface Config {
@@ -125,7 +135,7 @@ export interface Config {
   studyMinimumPoints: number;
   weeklyChestId: string;
   welcomeChestId: string;
-  /** Сундуки, которые можно купить за пыль, и их цены. */
+  /** Сундуки, которые можно купить за пыль, их цены и недельные лимиты. */
   dustChests: DustChestOffer[];
   chapterRewardDust: number;
   leaderboardSize: number;
@@ -518,6 +528,8 @@ export interface WardrobeResponse {
   chests: Chest[];
   /** Каталог всех предметов — нужен, чтобы показывать названия в шансах сундуков. */
   catalog: Item[];
+  /** Сколько обменов пыли на каждый сундук уже потрачено за текущую неделю. */
+  dustChestUsage: Record<string, DustChestUsage>;
 }
 
 export interface OpenChestResponse {

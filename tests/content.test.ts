@@ -36,7 +36,8 @@ describe('контент', () => {
     expect(content.config.dailyPoints).toEqual([2, 3, 5]);
     expect(content.config.dustChests).toEqual([
       { chestId: 'travel', price: 60 },
-      { chestId: 'stellar', price: 300 },
+      { chestId: 'forged', price: 150, weeklyLimit: 3 },
+      { chestId: 'stellar', price: 500, weeklyLimit: 1 },
     ]);
     expect(content.study.spells.runes).toHaveLength(6);
     expect(content.study.potion.ingredients).toHaveLength(10);

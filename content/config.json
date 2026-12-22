@@ -14,7 +14,8 @@
   "welcomeChestId": "travel",
   "dustChests": [
     { "chestId": "travel", "price": 60 },
-    { "chestId": "stellar", "price": 300 }
+    { "chestId": "forged", "price": 150, "weeklyLimit": 3 },
+    { "chestId": "stellar", "price": 500, "weeklyLimit": 1 }
   ],
   "chapterRewardDust": 15,
   "leaderboardSize": 5,

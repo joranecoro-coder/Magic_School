@@ -270,6 +270,9 @@ export function WardrobePage() {
                 {dustOffers.map(({ offer, chest }) => {
                   const missing = Math.max(0, offer.price - data.dust);
                   const busy = buyDustChest.isPending && buyDustChest.variables === chest.id;
+                  const usage = data.dustChestUsage[chest.id];
+                  const weeklyLimit = usage?.weeklyLimit ?? offer.weeklyLimit ?? null;
+                  const limitReached = weeklyLimit !== null && (usage?.used ?? 0) >= weeklyLimit;
                   return (
                     <div key={chest.id} className="dust-shop" style={vars({ '--chest': chest.accent })}>
                       <ChestArt chest={chest} size={68} />
@@ -278,6 +281,13 @@ export function WardrobePage() {
                           <div className="dust-shop__title">
                             <strong>{chest.name}</strong>
                             <span>{chest.subtitle}</span>
+                            {weeklyLimit !== null && (
+                              <span className={cx('dust-shop__limit', limitReached && 'is-exhausted')}>
+                                {limitReached
+                                  ? `Лимит на неделю исчерпан${usage?.resetAt ? ` · обновится ${formatDateTime(usage.resetAt)}` : ''}`
+                                  : `В неделю: ${usage?.used ?? 0} / ${weeklyLimit}`}
+                              </span>
+                            )}
                           </div>
                           <span className="pill pill--gold">
                             <Sparkles size={13} /> {data.dust} / {offer.price}
@@ -293,10 +303,14 @@ export function WardrobePage() {
                           size="md"
                           full
                           loading={busy}
-                          disabled={missing > 0 || (buyDustChest.isPending && !busy)}
+                          disabled={missing > 0 || limitReached || (buyDustChest.isPending && !busy)}
                           onClick={() => buyDustChest.mutate(chest.id)}
                         >
-                          {missing > 0 ? `Нужно ещё ${missing} пыли` : `Обменять за ${offer.price} пыли`}
+                          {limitReached
+                            ? 'Лимит на неделю исчерпан'
+                            : missing > 0
+                              ? `Нужно ещё ${missing} пыли`
+                              : `Обменять за ${offer.price} пыли`}
                         </Button>
                       </div>
                     </div>

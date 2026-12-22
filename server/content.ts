@@ -134,7 +134,9 @@ const configSchema = z.object({
   studyMinimumPoints: z.number().int().positive(),
   weeklyChestId: z.string().min(2),
   welcomeChestId: z.string().min(2),
-  dustChests: z.array(z.object({ chestId: z.string().min(2), price: z.number().int().positive() })).min(1),
+  dustChests: z
+    .array(z.object({ chestId: z.string().min(2), price: z.number().int().positive(), weeklyLimit: z.number().int().positive().optional() }))
+    .min(1),
   chapterRewardDust: z.number().int().nonnegative(),
   leaderboardSize: z.number().int().positive(),
   streakRewards: z.array(z.object({ day: z.number().int().positive(), chestId: z.string().min(2) })),

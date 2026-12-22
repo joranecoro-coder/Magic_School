@@ -5,6 +5,7 @@ import { isProtectedStarterItem, RARITY_META, SLOT_ORDER } from '../../shared/co
 import type {
   BuyDustChestResponse,
   DestroyItemResponse,
+  DustChestUsage,
   EquipmentSlot,
   Item,
   OpenChestResponse,
@@ -18,6 +19,7 @@ import { transaction } from '../db';
 import { badRequest, conflict, forbidden, notFound } from '../errors';
 import { equippedCoefficientHundredths, grantStarterCollection, readEquipment, setEquipmentSlot, starterBroom, starterMantle } from '../game/equipment';
 import { rollChest } from '../game/loot';
+import { addDays, localTimeToUtc, weekInfo } from '../time';
 import { parseBody, requireReady } from './helpers';
 
 interface InventoryRow {
@@ -46,6 +48,27 @@ const dustChestSchema = z.object({
 const destroySchema = z.object({
   itemId: z.string().min(1).max(80),
 });
+
+/** Границы текущей игровой недели (по часовому поясу академии) в UTC ISO. */
+function dustWeekWindow(ctx: AppContext, nowIso: string): { startAt: string; resetAt: string } {
+  const timeZone = ctx.content.config.timezone;
+  const info = weekInfo(new Date(nowIso), timeZone);
+  return {
+    startAt: localTimeToUtc(info.weekStart, 0, timeZone).toISOString(),
+    resetAt: localTimeToUtc(addDays(info.weekEnd, 1), 0, timeZone).toISOString(),
+  };
+}
+
+/** Сколько раз игрок уже обменивал пыль на этот сундук с начала недели. */
+function countDustChestPurchases(ctx: AppContext, playerId: number, chestId: string, weekStartIso: string): number {
+  const row = ctx.db
+    .prepare(
+      `SELECT COUNT(*) AS used FROM player_chests
+        WHERE player_id = ? AND chest_id = ? AND source_key LIKE 'dust:%' AND acquired_at >= ?`,
+    )
+    .get(playerId, chestId, weekStartIso) as { used: number };
+  return Number(row.used);
+}
 
 function starterMantleFor(ctx: AppContext, player: PlayerRow): Item {
   const mantle = starterMantle(ctx.content, player.house_slug);
@@ -159,6 +182,19 @@ export function buildWardrobe(ctx: AppContext, playerId: number): WardrobeRespon
     })
     .filter((entry): entry is OpenedChestRecord => Boolean(entry));
 
+  const dustWeek = dustWeekWindow(ctx, nowIso);
+  const dustChestUsage: Record<string, DustChestUsage> = {};
+  for (const offer of ctx.content.config.dustChests) {
+    const used = countDustChestPurchases(ctx, playerId, offer.chestId, dustWeek.startAt);
+    const weeklyLimit = offer.weeklyLimit ?? null;
+    dustChestUsage[offer.chestId] = {
+      used,
+      weeklyLimit,
+      remaining: weeklyLimit === null ? null : Math.max(0, weeklyLimit - used),
+      resetAt: weeklyLimit === null ? null : dustWeek.resetAt,
+    };
+  }
+
   return {
     dust: player.dust,
     starterWand,
@@ -169,6 +205,7 @@ export function buildWardrobe(ctx: AppContext, playerId: number): WardrobeRespon
     recentOpened,
     chests: ctx.content.chests,
     catalog: ctx.content.items,
+    dustChestUsage,
   };
 }
 
@@ -270,9 +307,19 @@ export function registerWardrobeRoutes(app: FastifyInstance, ctx: AppContext): v
     if (!chest) throw badRequest('CONTENT_ERROR', 'Сундук для обмена пыли не настроен');
     const price = offer.price;
     const nowIso = ctx.clock().toISOString();
+    const week = dustWeekWindow(ctx, nowIso);
 
     return transaction(ctx.db, () => {
       const fresh = getPlayerById(ctx.db, req.player.id) ?? req.player;
+      if (offer.weeklyLimit !== undefined) {
+        const used = countDustChestPurchases(ctx, fresh.id, offer.chestId, week.startAt);
+        if (used >= offer.weeklyLimit) {
+          throw conflict(
+            'DUST_CHEST_LIMIT',
+            `Лимит на неделю исчерпан: «${chest.name}» можно обменять не больше ${offer.weeklyLimit} раз в неделю`,
+          );
+        }
+      }
       if (fresh.dust < price) {
         throw badRequest('NOT_ENOUGH_DUST', `Не хватает пыли: нужно ${price}, у тебя ${fresh.dust}`);
       }

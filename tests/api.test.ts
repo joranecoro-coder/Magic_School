@@ -619,23 +619,85 @@ describe('API: полный игровой путь', () => {
     expect(afterDestroy.body.inventory.find((entry) => entry.item.id === 'broom-azure')?.quantity).toBe(1);
     expect(afterDestroy.body.inventory.some((entry) => entry.item.id === 'mantle-travel')).toBe(false);
 
-    // Мифическая вещь даёт 200 пыли; накопленного хватает на «Звёздный сундук» за 300.
+    // Мифическая вещь даёт 200 пыли; накопленного хватает на «Звёздный сундук» за 500.
     grant('pet-phoenix');
     const mythicDestroy = await t.post<DestroyItemResponse>('/api/wardrobe/destroy', { itemId: 'pet-phoenix' });
     expect(mythicDestroy.status).toBe(200);
     expect(mythicDestroy.body).toMatchObject({ dustGained: 200, dust: 229, remaining: 0 });
-    t.ctx.db.prepare('UPDATE players SET dust = 310 WHERE id = ?').run(ready.player.id);
+    t.ctx.db.prepare('UPDATE players SET dust = 510 WHERE id = ?').run(ready.player.id);
 
-    const notOffered = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest', { chestId: 'forged' });
+    const notOffered = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest', { chestId: 'unknown' });
     expect(notOffered.status).toBe(400);
     expect(notOffered.body.error.code).toBe('CHEST_NOT_OFFERED');
     const boughtStellar = await t.post<BuyDustChestResponse>('/api/wardrobe/dust-chest', { chestId: 'stellar' });
     expect(boughtStellar.status).toBe(200);
-    expect(boughtStellar.body).toMatchObject({ price: 300, dust: 10 });
+    expect(boughtStellar.body).toMatchObject({ price: 500, dust: 10 });
     expect(boughtStellar.body.chest.chestId).toBe('stellar');
 
     const missing = await t.post<{ error: { code: string } }>('/api/wardrobe/destroy', { itemId: 'pet-phoenix' });
     expect(missing.status).toBe(404);
+  });
+
+  it('недельные лимиты обмена пыли: кованый 3 раза, звёздный 1 раз, дорожный без лимита', async () => {
+    const t = await makeApp();
+    const ready = await completeOnboarding(t);
+    t.ctx.db.prepare('UPDATE players SET dust = 100000 WHERE id = ?').run(ready.player.id);
+
+    // Дорожный сундук без недельного лимита.
+    for (let i = 0; i < 4; i += 1) {
+      const travel = await t.post<BuyDustChestResponse>('/api/wardrobe/dust-chest', { chestId: 'travel' });
+      expect(travel.status).toBe(200);
+      expect(travel.body.price).toBe(60);
+    }
+
+    // Кованый — не больше 3 раз за неделю, цена 150.
+    for (let i = 0; i < 3; i += 1) {
+      const forged = await t.post<BuyDustChestResponse>('/api/wardrobe/dust-chest', { chestId: 'forged' });
+      expect(forged.status).toBe(200);
+      expect(forged.body).toMatchObject({ price: 150, dust: 100000 - 4 * 60 - (i + 1) * 150 });
+      expect(forged.body.chest.chestId).toBe('forged');
+    }
+    const forgedLimit = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest', { chestId: 'forged' });
+    expect(forgedLimit.status).toBe(409);
+    expect(forgedLimit.body.error.code).toBe('DUST_CHEST_LIMIT');
+
+    // Звёздный — не больше 1 раза за неделю, цена 500.
+    const stellar = await t.post<BuyDustChestResponse>('/api/wardrobe/dust-chest', { chestId: 'stellar' });
+    expect(stellar.status).toBe(200);
+    expect(stellar.body).toMatchObject({ price: 500 });
+    const stellarLimit = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest', { chestId: 'stellar' });
+    expect(stellarLimit.status).toBe(409);
+    expect(stellarLimit.body.error.code).toBe('DUST_CHEST_LIMIT');
+
+    const wardrobe = await t.get<WardrobeResponse>('/api/wardrobe');
+    expect(wardrobe.body.dustChestUsage.forged).toEqual({
+      used: 3,
+      weeklyLimit: 3,
+      remaining: 0,
+      resetAt: '2026-12-20T21:00:00.000Z',
+    });
+    expect(wardrobe.body.dustChestUsage.stellar).toEqual({
+      used: 1,
+      weeklyLimit: 1,
+      remaining: 0,
+      resetAt: '2026-12-20T21:00:00.000Z',
+    });
+    expect(wardrobe.body.dustChestUsage.travel).toEqual({
+      used: 4,
+      weeklyLimit: null,
+      remaining: null,
+      resetAt: null,
+    });
+
+    // Новая неделя (понедельник по Москве) — лимиты сбрасываются.
+    t.setNow(new Date('2026-12-21T09:00:00Z'));
+    const forgedNextWeek = await t.post<BuyDustChestResponse>('/api/wardrobe/dust-chest', { chestId: 'forged' });
+    expect(forgedNextWeek.status).toBe(200);
+    const stellarNextWeek = await t.post<BuyDustChestResponse>('/api/wardrobe/dust-chest', { chestId: 'stellar' });
+    expect(stellarNextWeek.status).toBe(200);
+    const wardrobeNextWeek = await t.get<WardrobeResponse>('/api/wardrobe');
+    expect(wardrobeNextWeek.body.dustChestUsage.forged?.used).toBe(1);
+    expect(wardrobeNextWeek.body.dustChestUsage.stellar?.used).toBe(1);
   });
 
   it('ник в игре берётся из имени (first_name), а не из логина', async () => {

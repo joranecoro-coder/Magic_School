@@ -2987,6 +2987,17 @@ a.task-card:active {
   color: var(--muted);
 }
 
+.dust-shop__title .dust-shop__limit {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--chest, #8fd3c0) 72%, #ffffff);
+}
+
+.dust-shop__title .dust-shop__limit.is-exhausted {
+  color: #ff9d90;
+}
+
 .dust-shop__head .pill {
   flex: none;
   padding: 4px 8px;
