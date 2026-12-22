@@ -128,7 +128,6 @@ const configSchema = z.object({
   studyPoints: z.object({
     spells: z.number().int().positive(),
     potion: z.number().int().positive(),
-    creatures: z.number().int().positive(),
     astrology: z.number().int().positive(),
   }),
   studyMinimumPoints: z.number().int().positive(),
@@ -198,7 +197,6 @@ const quizSchema = z.object({
 
 const RUNE_GLYPHS = ['flame', 'wave', 'wind', 'stone', 'star', 'moon'] as const;
 const STUDY_GLYPHS = ['leaf', 'drop', 'ember', 'root', 'flower', 'berry', 'mushroom', 'thorn', 'moss', 'crystal', 'feather'] as const;
-const STUDY_TRACKS = ['paw', 'bird', 'hoof', 'serpent', 'crab', 'webbed'] as const;
 
 const studySchema = z.object({
   spells: z.object({
@@ -239,23 +237,6 @@ const studySchema = z.object({
         }),
       )
       .min(4),
-  }),
-  creatures: z.object({
-    title: z.string().min(2),
-    subtitle: z.string().min(2),
-    creatureCount: z.number().int().min(3).max(10),
-    optionCount: z.number().int().min(2).max(5),
-    timeLimitSec: z.number().int().min(5).max(120),
-    creatures: z
-      .array(
-        z.object({
-          id: z.string().min(1),
-          name: z.string().min(2),
-          color: z.string().min(4),
-          track: z.enum(STUDY_TRACKS),
-        }),
-      )
-      .min(3),
   }),
   astrology: z.object({
     title: z.string().min(2),
@@ -483,20 +464,6 @@ export function loadContent(explicitDir?: string): AppContent {
   }
   if (new Set(study.potion.recipes.map((recipe) => recipe.id)).size !== study.potion.recipes.length) {
     issues.push('study.json: id рецептов должны быть уникальны');
-  }
-  const creatureIds = new Set<string>();
-  const creatureTracks = new Set<string>();
-  for (const creature of study.creatures.creatures) {
-    if (creatureIds.has(creature.id)) issues.push(`study.json: повторяется id существа «${creature.id}»`);
-    if (creatureTracks.has(creature.track)) issues.push(`study.json: след «${creature.track}» должен однозначно вести к одному существу`);
-    creatureIds.add(creature.id);
-    creatureTracks.add(creature.track);
-  }
-  if (study.creatures.creatureCount > study.creatures.creatures.length) {
-    issues.push('study.json: creatureCount больше числа существ');
-  }
-  if (study.creatures.optionCount > study.creatures.creatures.length) {
-    issues.push('study.json: optionCount больше числа существ');
   }
   if (study.astrology.initialSequenceLength > study.astrology.maxSequenceLength) {
     issues.push('study.json: начальная звёздная последовательность больше максимальной');

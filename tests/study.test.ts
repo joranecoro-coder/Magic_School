@@ -4,7 +4,6 @@ import { createApp, type CreateAppOptions } from '../server/app';
 import type { AppContext } from '../server/context';
 import type {
   AstrologyTask,
-  CreatureTracksTask,
   HouseCupResponse,
   MeResponse,
   PotionTask,
@@ -91,7 +90,7 @@ async function completeOnboarding(
 }
 
 describe('магические занятия («Обучение»)', () => {
-  it('выдаёт четыре занятия, понятные карточки следов и поле из 20 звёзд', async () => {
+  it('выдаёт три занятия и поле из 20 звёзд', async () => {
     const t = await makeApp();
     await completeOnboarding(t);
 
@@ -100,7 +99,7 @@ describe('магические занятия («Обучение»)', () => {
     expect(study.body.session.slot).toBe(1);
     expect(study.body.session.totalSlots).toBe(3);
     expect(study.body.session.endsAt).toBe('2026-12-14T13:00:00.000Z');
-    expect(study.body.subjects.map((s) => s.subject)).toEqual(['spells', 'potion', 'creatures', 'astrology']);
+    expect(study.body.subjects.map((s) => s.subject)).toEqual(['spells', 'potion', 'astrology']);
     expect(study.body.subjects.every((s) => s.status === 'available' && Boolean(s.task))).toBe(true);
 
     const spells = study.body.subjects[0]!.task as SpellTask;
@@ -113,13 +112,7 @@ describe('магические занятия («Обучение»)', () => {
     expect(potion.board.slice(0, 0)).toEqual([]);
     expect(potion.recipe.every((ingredient) => potion.board.some((tile) => tile.id === ingredient.id))).toBe(true);
 
-    const creatures = study.body.subjects[2]!.task as CreatureTracksTask;
-    expect(creatures.rounds).toHaveLength(6);
-    expect(creatures.rounds.every((round) => round.options.length === 3)).toBe(true);
-    expect(creatures.rounds.every((round) => !('correctCreatureId' in round))).toBe(true);
-    expect(creatures.rounds.every((round) => round.options.some((option) => option.track === round.track))).toBe(true);
-
-    const astrology = study.body.subjects[3]!.task as AstrologyTask;
+    const astrology = study.body.subjects[2]!.task as AstrologyTask;
     expect(astrology.stars).toHaveLength(20);
     expect(astrology.sequence).toHaveLength(5);
     expect(new Set(astrology.sequence).size).toBe(5);
@@ -129,17 +122,16 @@ describe('магические занятия («Обучение»)', () => {
     const again = await t.get<StudyResponse>('/api/study');
     expect((again.body.subjects[0]!.task as SpellTask).sequence.map((r) => r.id)).toEqual(spells.sequence.map((r) => r.id));
     expect((again.body.subjects[1]!.task as PotionTask).recipe.map((r) => r.id)).toEqual(potion.recipe.map((r) => r.id));
-    expect((again.body.subjects[3]!.task as AstrologyTask).sequence).toEqual(astrology.sequence);
+    expect((again.body.subjects[2]!.task as AstrologyTask).sequence).toEqual(astrology.sequence);
   });
 
   it('принимает решения, начисляет очки дому один раз и учитывает занятия в Кубке', async () => {
     const t = await makeApp();
     await completeOnboarding(t);
     const study = (await t.get<StudyResponse>('/api/study')).body;
-    const [spellsState, potionState, creaturesState, astrologyState] = study.subjects;
+    const [spellsState, potionState, astrologyState] = study.subjects;
     const spells = spellsState!.task as SpellTask;
     const potion = potionState!.task as PotionTask;
-    const creatures = creaturesState!.task as CreatureTracksTask;
     const astrology = astrologyState!.task as AstrologyTask;
 
     // Успешные занятия дают 5–10 очков по скорости.
@@ -170,18 +162,6 @@ describe('магические занятия («Обучение»)', () => {
     expect(potionResult.status).toBe(200);
     expect(potionResult.body).toMatchObject({ subject: 'potion', score: 10, maxScore: 10, pointsAwarded: 10, correctCount: 5, totalCount: 5 });
 
-    // Следопытство: выбрать существо с таким же отпечатком → до 10 очков.
-    const creatureAnswers = Object.fromEntries(
-      creatures.rounds.map((round) => [round.id, round.options.find((option) => option.track === round.track)!.id]),
-    );
-    const creaturesResult = await t.post<StudyResult>('/api/study/creatures/submit', {
-      taskKey: creatures.taskKey,
-      answers: creatureAnswers,
-      elapsedMs: 0,
-    });
-    expect(creaturesResult.status).toBe(200);
-    expect(creaturesResult.body).toMatchObject({ subject: 'creatures', score: 10, maxScore: 10, pointsAwarded: 10, correctCount: 6, totalCount: 6 });
-
     const astrologyResult = await t.post<StudyResult>('/api/study/astrology/submit', {
       taskKey: astrology.taskKey,
       input: astrology.sequence,
@@ -202,26 +182,26 @@ describe('магические занятия («Обучение»)', () => {
     const ledger = t.ctx.db
       .prepare("SELECT delta, week_key FROM point_ledger WHERE reason = 'study' ORDER BY id")
       .all() as unknown as { delta: number; week_key: string }[];
-    expect(ledger.map((row) => row.delta)).toEqual([10, 10, 10, 5]);
+    expect(ledger.map((row) => row.delta)).toEqual([10, 10, 5]);
     expect(ledger.every((row) => row.week_key === 'W2026-12-14')).toBe(true);
 
     // Кубок: занятия дают очки дому, а ученик считается активным даже без практики дня.
     const cup = await t.get<HouseCupResponse>('/api/house-cup');
     expect(cup.status).toBe(200);
     const ownHouse = cup.body.houses.find((row) => row.isPlayerHouse)!;
-    expect(ownHouse.totalPoints).toBe(35);
+    expect(ownHouse.totalPoints).toBe(25);
     expect(ownHouse.activeMembers).toBe(1);
-    expect(ownHouse.average).toBe(35);
-    expect(cup.body.player.weeklyPoints).toBe(35);
-    expect(cup.body.player.allTimePoints).toBe(35);
+    expect(ownHouse.average).toBe(25);
+    expect(cup.body.player.weeklyPoints).toBe(25);
+    expect(cup.body.player.allTimePoints).toBe(25);
 
     const done = await t.get<StudyResponse>('/api/study');
     expect(done.body.subjects.every((s) => s.status === 'completed' && !s.task && Boolean(s.result))).toBe(true);
-    expect(done.body.subjects.map((s) => s.result?.pointsAwarded)).toEqual([10, 10, 10, 5]);
+    expect(done.body.subjects.map((s) => s.result?.pointsAwarded)).toEqual([10, 10, 5]);
 
     t.setNow(new Date('2026-12-14T13:00:00Z'));
     const nextSession = await t.get<StudyResponse>('/api/study');
-    expect((nextSession.body.subjects[3]!.task as AstrologyTask).sequenceLength).toBe(6);
+    expect((nextSession.body.subjects[2]!.task as AstrologyTask).sequenceLength).toBe(6);
   });
 
   it('начисляет частичные очки и сохраняет результат при ошибках', async () => {
@@ -230,7 +210,6 @@ describe('магические занятия («Обучение»)', () => {
     const study = (await t.get<StudyResponse>('/api/study', 'tester2')).body;
     const spells = study.subjects[0]!.task as SpellTask;
     const potion = study.subjects[1]!.task as PotionTask;
-    const creatures = study.subjects[2]!.task as CreatureTracksTask;
 
     // Ошибка в последовательности — ноль очков.
     const wrongSpells = spells.sequence.map((rune, index) => (index === 0 ? spells.runes.find((r) => r.id !== rune.id)!.id : rune.id));
@@ -250,21 +229,6 @@ describe('магические занятия («Обучение»)', () => {
     );
     expect(potionResult.status).toBe(200);
     expect(potionResult.body).toMatchObject({ score: 0, pointsAwarded: 0, correctCount: 4 });
-
-    // Неверно опознанный след — ноль очков.
-    const creatureAnswers: Record<string, string> = {};
-    creatures.rounds.forEach((round, index) => {
-      const correct = round.options.find((option) => option.track === round.track)!;
-      const answer = index === 0 ? round.options.find((option) => option.id !== correct.id)! : correct;
-      creatureAnswers[round.id] = answer.id;
-    });
-    const creaturesResult = await t.post<StudyResult>(
-      '/api/study/creatures/submit',
-      { taskKey: creatures.taskKey, answers: creatureAnswers, elapsedMs: 1000 },
-      'tester2',
-    );
-    expect(creaturesResult.status).toBe(200);
-    expect(creaturesResult.body).toMatchObject({ score: 0, correctCount: 5, totalCount: 6, pointsAwarded: 0 });
 
     const cup = await t.get<HouseCupResponse>('/api/house-cup', 'tester2');
     const ownHouse = cup.body.houses.find((row) => row.isPlayerHouse)!;
@@ -306,6 +270,8 @@ describe('магические занятия («Обучение»)', () => {
 
     const unknown = await t.post<{ error: { code: string } }>('/api/study/alchemy/submit', { taskKey: 'x' });
     expect(unknown.status).toBe(404);
+    const removed = await t.post<{ error: { code: string } }>('/api/study/creatures/submit', { taskKey: 'x' });
+    expect(removed.status).toBe(404);
   });
 
   it('суммирует коэффициент образа и начисляет дробные личные очки отдельно от вклада дома', async () => {
@@ -358,7 +324,7 @@ describe('магические занятия («Обучение»)', () => {
     const t = await makeApp();
     await completeOnboarding(t, 'astrotester');
     const first = (await t.get<StudyResponse>('/api/study', 'astrotester')).body;
-    const levelFive = first.subjects[3]!.task as AstrologyTask;
+    const levelFive = first.subjects[2]!.task as AstrologyTask;
     expect(levelFive.sequenceLength).toBe(5);
     expect(levelFive.timeLimitSec).toBe(30);
 
@@ -371,7 +337,7 @@ describe('магические занятия («Обучение»)', () => {
 
     t.setNow(new Date('2026-12-14T13:00:00Z'));
     const second = (await t.get<StudyResponse>('/api/study', 'astrotester')).body;
-    const levelSix = second.subjects[3]!.task as AstrologyTask;
+    const levelSix = second.subjects[2]!.task as AstrologyTask;
     expect(levelSix.sequenceLength).toBe(6);
 
     const wrongSequence = [...levelSix.sequence];
@@ -385,6 +351,6 @@ describe('магические занятия («Обучение»)', () => {
 
     t.setNow(new Date('2026-12-14T21:00:00Z'));
     const third = (await t.get<StudyResponse>('/api/study', 'astrotester')).body;
-    expect((third.subjects[3]!.task as AstrologyTask).sequenceLength).toBe(5);
+    expect((third.subjects[2]!.task as AstrologyTask).sequenceLength).toBe(5);
   });
 });

@@ -27,9 +27,14 @@ function houseWeekStats(ctx: AppContext, weekKey: string, houseSlug: HouseSlug):
            FROM study_attempts sa
            JOIN players p ON p.id = sa.player_id
           WHERE sa.week_key = ? AND p.house_slug = ?
+         UNION
+         SELECT sa.player_id AS player_id
+           FROM study_attempts_archive sa
+           JOIN players p ON p.id = sa.player_id
+          WHERE sa.week_key = ? AND p.house_slug = ?
        )`,
     )
-    .get(weekKey, houseSlug, weekKey, houseSlug) as { count: number };
+    .get(weekKey, houseSlug, weekKey, houseSlug, weekKey, houseSlug) as { count: number };
   return { total: Number(totalRow.total), active: Number(activeRow.count) };
 }
 

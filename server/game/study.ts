@@ -1,6 +1,5 @@
 import type {
   AstrologyTask,
-  CreatureTracksTask,
   PotionTask,
   SpellTask,
   StudyResult,
@@ -10,7 +9,7 @@ import type {
 } from '../../shared/types';
 import type { AppContent } from '../content';
 
-export const STUDY_SUBJECTS: StudySubject[] = ['spells', 'potion', 'creatures', 'astrology'];
+export const STUDY_SUBJECTS: StudySubject[] = ['spells', 'potion', 'astrology'];
 
 export function studyTaskKey(sessionKey: string, subject: StudySubject): string {
   return `${sessionKey}:${subject}`;
@@ -99,33 +98,6 @@ function buildPotionTask(content: AppContent, playerId: number, sessionKey: stri
   };
 }
 
-function buildCreatureTracksTask(
-  content: AppContent,
-  playerId: number,
-  sessionKey: string,
-  maxPoints: number,
-): CreatureTracksTask {
-  const config = content.study.creatures;
-  const rng = mulberry32(hashSeed(`${playerId}|${sessionKey}|creatures`));
-  const targets = shuffle(config.creatures, rng).slice(0, config.creatureCount);
-  return {
-    subject: 'creatures',
-    taskKey: studyTaskKey(sessionKey, 'creatures'),
-    title: config.title,
-    maxPoints,
-    timeLimitSec: config.timeLimitSec,
-    rounds: targets.map((target, index) => {
-      const decoys = shuffle(config.creatures.filter((creature) => creature.id !== target.id), rng).slice(0, config.optionCount - 1);
-      return {
-        id: `track-${index + 1}`,
-        track: target.track,
-        color: target.color,
-        options: shuffle([target, ...decoys], rng),
-      };
-    }),
-  };
-}
-
 function buildAstrologyTask(
   content: AppContent,
   playerId: number,
@@ -189,7 +161,6 @@ export function buildStudyTask(
 ): StudyTask {
   if (subject === 'spells') return buildSpellTask(content, playerId, sessionKey, maxPoints);
   if (subject === 'potion') return buildPotionTask(content, playerId, sessionKey, maxPoints);
-  if (subject === 'creatures') return buildCreatureTracksTask(content, playerId, sessionKey, maxPoints);
   return buildAstrologyTask(content, playerId, sessionKey, maxPoints, astrologySequenceLength);
 }
 
@@ -257,15 +228,6 @@ export function gradeStudyTask(input: StudyGradeInput): StudyResult {
     success = correctCount === expected.length && submission.stirred === true;
     if (success) correctCount += 1;
     note = success ? 'Рецепт точный, зелье сварено!' : 'Для очков нужно точно собрать рецепт и помешать зелье.';
-  } else if (task.subject === 'creatures') {
-    const answers = submission.answers && typeof submission.answers === 'object' ? (submission.answers as Record<string, unknown>) : {};
-    const creatureByTrack = new Map(content.study.creatures.creatures.map((creature) => [creature.track, creature.id]));
-    correctCount = task.rounds.filter((round) => answers[round.id] === creatureByTrack.get(round.track)).length;
-    totalCount = task.rounds.length;
-    success = correctCount === totalCount;
-    note = success
-      ? 'Все отпечатки опознаны — отличный следопыт!'
-      : 'Нужно сопоставить каждый след с правильным существом.';
   } else {
     const raw = Array.isArray(submission.input) ? submission.input : [];
     const actual = raw.slice(0, task.sequenceLength).map(String);

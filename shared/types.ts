@@ -561,7 +561,7 @@ export interface DestroyItemResponse {
 
 // ---------- Магические занятия («Обучение») ----------
 
-export type StudySubject = 'spells' | 'potion' | 'creatures' | 'astrology';
+export type StudySubject = 'spells' | 'potion' | 'astrology';
 
 export interface StudyRune {
   id: string;
@@ -583,22 +583,6 @@ export interface StudyRecipe {
   description: string;
 }
 
-export type StudyTrack = 'paw' | 'bird' | 'hoof' | 'serpent' | 'crab' | 'webbed';
-
-export interface StudyCreature {
-  id: string;
-  name: string;
-  color: string;
-  track: StudyTrack;
-}
-
-export interface StudyTrackRound {
-  id: string;
-  track: StudyTrack;
-  color: string;
-  options: StudyCreature[];
-}
-
 export interface StudyContent {
   spells: {
     title: string;
@@ -618,14 +602,6 @@ export interface StudyContent {
     stirSec: number;
     recipes: StudyRecipe[];
     ingredients: StudyIngredient[];
-  };
-  creatures: {
-    title: string;
-    subtitle: string;
-    creatureCount: number;
-    optionCount: number;
-    timeLimitSec: number;
-    creatures: StudyCreature[];
   };
   astrology: {
     title: string;
@@ -664,11 +640,6 @@ export interface PotionTask extends TimedStudyTask {
   board: StudyIngredient[];
 }
 
-export interface CreatureTracksTask extends TimedStudyTask {
-  subject: 'creatures';
-  rounds: StudyTrackRound[];
-}
-
 export interface StudyStar {
   id: string;
   x: number;
@@ -685,7 +656,7 @@ export interface AstrologyTask extends TimedStudyTask {
   sequence: string[];
 }
 
-export type StudyTask = SpellTask | PotionTask | CreatureTracksTask | AstrologyTask;
+export type StudyTask = SpellTask | PotionTask | AstrologyTask;
 
 export interface StudyResult {
   subject: StudySubject;

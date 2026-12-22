@@ -41,10 +41,9 @@ describe('контент', () => {
     ]);
     expect(content.study.spells.runes).toHaveLength(6);
     expect(content.study.potion.ingredients).toHaveLength(10);
-    expect(content.study.creatures.creatures).toHaveLength(6);
-    expect(content.study.creatures.creatureCount).toBe(6);
+    expect(Object.keys(content.study)).toEqual(['spells', 'potion', 'astrology']);
     expect(content.config.studySlotHours).toBe(8);
-    expect(content.config.studyPoints).toEqual({ spells: 10, potion: 10, creatures: 10, astrology: 20 });
+    expect(content.config.studyPoints).toEqual({ spells: 10, potion: 10, astrology: 20 });
     expect(content.config.studyMinimumPoints).toBe(5);
     expect(content.study.astrology.starCount).toBe(20);
     expect(content.study.astrology.initialSequenceLength).toBe(5);

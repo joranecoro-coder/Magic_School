@@ -57,7 +57,7 @@ Fastify 5 (server/)
 | `POST /api/onboarding/letter/read` | Прочитать письмо (этап `letter → wand_test`) |
 | `POST /api/character` | Выбрать персонажа один раз после подтверждения палочки (`{ characterId }`); повторно — 409 `CHARACTER_LOCKED` |
 | `GET /api/study` | Сводка магических занятий текущей пары: сессия, таймер, три предмета с заданиями или результатами |
-| `POST /api/study/:subject/submit` | Ответ на занятие (`spells` / `potion` / `herbology`): сервер проверяет по своему сиду, начисляет очки дому (`reason = study`) и сохраняет попытку |
+| `POST /api/study/:subject/submit` | Ответ на занятие (`spells` / `potion` / `astrology`): сервер проверяет по своему сиду, начисляет очки дому (`reason = study`) и сохраняет попытку |
 | `GET /api/onboarding/wand` | Вопросы испытания палочки (этапы `wand_test` / `wand_result`) |
 | `POST /api/onboarding/wand/submit` | Ответы → палочка, проценты, баллы; можно повторять до подтверждения |
 | `GET /api/onboarding/wand/result` | Текущий результат испытания |

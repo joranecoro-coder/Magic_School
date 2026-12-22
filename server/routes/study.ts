@@ -28,18 +28,11 @@ const potionSubmitSchema = z.object({
   elapsedMs: z.number().min(0).max(120_000),
 });
 
-const creaturesSubmitSchema = z.object({
-  taskKey: z.string().min(1),
-  answers: z.record(z.string(), z.string()),
-  elapsedMs: z.number().min(0).max(120_000),
-});
-
 type StudySubmitBody = {
   taskKey: string;
   input?: string[];
   collected?: string[];
   stirred?: boolean;
-  answers?: Record<string, string>;
   elapsedMs: number;
 };
 
@@ -56,7 +49,7 @@ function astrologyLengthForSlot(ctx: AppContext, playerId: number, slot: ReturnT
   return nextAstrologySequenceLength(lastAttempt, previousSlot.key, ctx.content.study.astrology);
 }
 
-/** Сводка магических занятий текущей пары: четыре предмета и их состояние. */
+/** Сводка магических занятий текущей пары: три предмета и их состояние. */
 export function buildStudy(ctx: AppContext, player: PlayerRow): StudyResponse {
   const now = ctx.clock();
   const config = ctx.content.config;
@@ -116,7 +109,6 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
     let body: StudySubmitBody;
     if (subject === 'spells') body = parseBody(spellsSubmitSchema, req.body);
     else if (subject === 'potion') body = parseBody(potionSubmitSchema, req.body);
-    else if (subject === 'creatures') body = parseBody(creaturesSubmitSchema, req.body);
     else body = parseBody(spellsSubmitSchema, req.body);
 
     const now = ctx.clock();
