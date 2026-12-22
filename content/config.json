@@ -7,9 +7,7 @@
   "dailyPoints": [2, 3, 5],
   "weeklyPointsPerQuestion": 2,
   "weeklyRequiredPractices": 3,
-  "studySlotHours": 8,
-  "studyPoints": { "spells": 10, "potion": 10, "astrology": 20 },
-  "studyMinimumPoints": 5,
+  "studyCooldownHours": 12,
   "weeklyChestId": "forged",
   "welcomeChestId": "travel",
   "dustChests": [

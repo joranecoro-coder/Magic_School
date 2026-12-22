@@ -39,15 +39,14 @@ describe('контент', () => {
       { chestId: 'forged', price: 150, weeklyLimit: 3 },
       { chestId: 'stellar', price: 500, weeklyLimit: 1 },
     ]);
-    expect(content.study.spells.runes).toHaveLength(6);
-    expect(content.study.potion.ingredients).toHaveLength(10);
+    expect(content.study.spells.runes).toHaveLength(12);
+    expect(content.study.potion.ingredients).toHaveLength(12);
     expect(Object.keys(content.study)).toEqual(['spells', 'potion', 'astrology']);
-    expect(content.config.studySlotHours).toBe(8);
-    expect(content.config.studyPoints).toEqual({ spells: 10, potion: 10, astrology: 20 });
-    expect(content.config.studyMinimumPoints).toBe(5);
+    expect(content.config.studyCooldownHours).toBe(12);
+    expect(content.study.spells).toMatchObject({ startLength: 4, maxLength: 12, basePoints: 5, pointsPerLevel: 1, showMs: 3000 });
+    expect(content.study.potion).toMatchObject({ startLength: 4, maxLength: 12, basePoints: 5, pointsPerLevel: 2, boardSize: 12 });
     expect(content.study.astrology.starCount).toBe(20);
-    expect(content.study.astrology.initialSequenceLength).toBe(5);
-    expect(content.study.astrology.maxSequenceLength).toBe(20);
+    expect(content.study.astrology).toMatchObject({ startLength: 5, maxLength: 20, basePoints: 5, pointsPerLevel: 2 });
   });
 
   it('предметы: 4 варианта каждого слота и цвета; серые не выпадают, синие и выше — в сундуках', () => {

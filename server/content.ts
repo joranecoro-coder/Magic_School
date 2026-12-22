@@ -124,13 +124,7 @@ const configSchema = z.object({
   dailyPoints: z.array(z.number().int().positive()).min(1),
   weeklyPointsPerQuestion: z.number().int().positive(),
   weeklyRequiredPractices: z.number().int().positive(),
-  studySlotHours: z.number().int().positive(),
-  studyPoints: z.object({
-    spells: z.number().int().positive(),
-    potion: z.number().int().positive(),
-    astrology: z.number().int().positive(),
-  }),
-  studyMinimumPoints: z.number().int().positive(),
+  studyCooldownHours: z.number().int().positive(),
   weeklyChestId: z.string().min(2),
   welcomeChestId: z.string().min(2),
   dustChests: z
@@ -195,14 +189,23 @@ const quizSchema = z.object({
   questions: z.array(quizQuestionSchema).min(1),
 });
 
-const RUNE_GLYPHS = ['flame', 'wave', 'wind', 'stone', 'star', 'moon'] as const;
-const STUDY_GLYPHS = ['leaf', 'drop', 'ember', 'root', 'flower', 'berry', 'mushroom', 'thorn', 'moss', 'crystal', 'feather'] as const;
+const RUNE_GLYPHS = ['flame', 'wave', 'wind', 'stone', 'star', 'moon', 'ice', 'bolt', 'leaf', 'eye', 'bell', 'key'] as const;
+const STUDY_GLYPHS = ['leaf', 'drop', 'ember', 'root', 'flower', 'berry', 'mushroom', 'thorn', 'moss', 'crystal', 'feather', 'amber'] as const;
+
+const studyProgressSchema = z.object({
+  startLength: z.number().int().min(3).max(20),
+  maxLength: z.number().int().min(3).max(20),
+  basePoints: z.number().int().positive(),
+  pointsPerLevel: z.number().int().nonnegative(),
+});
 
 const studySchema = z.object({
   spells: z.object({
     title: z.string().min(2),
     subtitle: z.string().min(2),
-    sequenceLength: z.number().int().min(3).max(6),
+    ...studyProgressSchema.shape,
+    startLength: z.number().int().min(3).max(12),
+    maxLength: z.number().int().min(3).max(12),
     showMs: z.number().int().min(1000).max(30000),
     timeLimitSec: z.number().int().min(5).max(60),
     runes: z
@@ -214,12 +217,15 @@ const studySchema = z.object({
           glyph: z.enum(RUNE_GLYPHS),
         }),
       )
-      .min(4),
+      .min(4)
+      .max(12),
   }),
   potion: z.object({
     title: z.string().min(2),
     subtitle: z.string().min(2),
-    recipeLength: z.number().int().min(2).max(6),
+    ...studyProgressSchema.shape,
+    startLength: z.number().int().min(3).max(12),
+    maxLength: z.number().int().min(3).max(12),
     boardSize: z.number().int().min(3).max(12),
     showMs: z.number().int().min(1000).max(30000),
     collectSec: z.number().int().min(5).max(120),
@@ -236,14 +242,16 @@ const studySchema = z.object({
           glyph: z.enum(STUDY_GLYPHS),
         }),
       )
-      .min(4),
+      .min(4)
+      .max(12),
   }),
   astrology: z.object({
     title: z.string().min(2),
     subtitle: z.string().min(2),
+    ...studyProgressSchema.shape,
+    startLength: z.number().int().min(3).max(20),
+    maxLength: z.number().int().min(3).max(20),
     starCount: z.number().int().min(5).max(30),
-    initialSequenceLength: z.number().int().min(3).max(20),
-    maxSequenceLength: z.number().int().min(5).max(20),
     showMsPerStar: z.number().int().min(100).max(2000),
     baseTimeSec: z.number().int().min(5).max(90),
     secondsPerStar: z.number().int().min(1).max(5),
@@ -437,38 +445,39 @@ export function loadContent(explicitDir?: string): AppContent {
   if (new Set(config.streakRewards.map((r) => r.day)).size !== config.streakRewards.length) {
     issues.push('config.json: дни наград за серию не должны повторяться');
   }
-  if (24 % config.studySlotHours !== 0) issues.push('config.json: studySlotHours должен делить 24 нацело');
-  if (config.studyMinimumPoints > Math.min(...Object.values(config.studyPoints))) {
-    issues.push('config.json: studyMinimumPoints не может быть выше максимума очков занятия');
-  }
-
   // Магические занятия («Обучение»).
   const runeIds = new Set<string>();
   for (const rune of study.spells.runes) {
     if (runeIds.has(rune.id)) issues.push(`study.json: повторяется id руны «${rune.id}»`);
     runeIds.add(rune.id);
   }
-  if (study.spells.runes.length < study.spells.sequenceLength) {
-    issues.push('study.json: рун меньше, чем длина последовательности заклинания');
+  if (study.spells.startLength > study.spells.maxLength) {
+    issues.push('study.json: стартовая длина заклинаний больше максимальной');
+  }
+  if (study.spells.maxLength > study.spells.runes.length) {
+    issues.push('study.json: рун меньше, чем максимальная длина связки');
   }
   const ingredientIds = new Set<string>();
   for (const ingredient of study.potion.ingredients) {
     if (ingredientIds.has(ingredient.id)) issues.push(`study.json: повторяется id ингредиента «${ingredient.id}»`);
     ingredientIds.add(ingredient.id);
   }
-  if (study.potion.recipeLength > study.potion.ingredients.length) {
-    issues.push('study.json: recipeLength больше числа ингредиентов');
+  if (study.potion.startLength > study.potion.maxLength) {
+    issues.push('study.json: стартовая длина рецепта больше максимальной');
   }
-  if (study.potion.boardSize < study.potion.recipeLength || study.potion.boardSize > study.potion.ingredients.length) {
-    issues.push('study.json: boardSize должен быть не меньше recipeLength и не больше числа ингредиентов');
+  if (study.potion.boardSize > study.potion.ingredients.length) {
+    issues.push('study.json: boardSize не может быть больше числа ингредиентов');
+  }
+  if (study.potion.maxLength > study.potion.boardSize * 2) {
+    issues.push('study.json: рецепт не может быть длиннее двух копий каждого ингредиента на доске');
   }
   if (new Set(study.potion.recipes.map((recipe) => recipe.id)).size !== study.potion.recipes.length) {
     issues.push('study.json: id рецептов должны быть уникальны');
   }
-  if (study.astrology.initialSequenceLength > study.astrology.maxSequenceLength) {
-    issues.push('study.json: начальная звёздная последовательность больше максимальной');
+  if (study.astrology.startLength > study.astrology.maxLength) {
+    issues.push('study.json: стартовая звёздная последовательность больше максимальной');
   }
-  if (study.astrology.maxSequenceLength > study.astrology.starCount) {
+  if (study.astrology.maxLength > study.astrology.starCount) {
     issues.push('study.json: длина последовательности астрологии не может быть больше числа звёзд');
   }
 

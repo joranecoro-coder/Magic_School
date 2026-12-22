@@ -3131,6 +3131,12 @@ a.task-card:active {
   white-space: nowrap;
 }
 
+.study-card__timer {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
 .study-card__state {
   display: inline-flex;
   align-items: center;
@@ -3241,6 +3247,7 @@ a.task-card:active {
 
 .rune-slots {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
 }
@@ -3367,7 +3374,7 @@ a.task-card:active {
 
 .brew-slots {
   display: grid;
-  grid-template-columns: repeat(2, 34px);
+  grid-template-columns: repeat(4, 34px);
   gap: 6px;
 }
 

@@ -16,6 +16,7 @@ import { api, errorMessage } from '../lib/api';
 import { formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate } from '../lib/queries';
 import { haptic } from '../lib/telegram';
+import { ResetCountdown } from '../components/Countdown';
 import { CauldronArt, IngredientGlyph, RuneGlyph } from '../components/StudyArt';
 import { useToast } from '../components/Toast';
 import { Button, Card, ErrorState, ScreenLoader, cx, vars } from '../components/Ui';
@@ -82,6 +83,7 @@ export function StudyGamePage() {
   const Icon = SUBJECT_ICONS[subject];
   const finalResult = result ?? subjectState.result ?? null;
   const task = subjectState.task;
+  const nextAvailableAt = finalResult?.nextAvailableAt ?? subjectState.nextAvailableAt;
   const tint = SUBJECT_TINTS[subject];
   const submitPayload = (payload: StudySubmission) => {
     if (!submit.isPending) submit.mutate(payload);
@@ -103,7 +105,12 @@ export function StudyGamePage() {
           <span>Считаем очки…</span>
         </Card>
       ) : finalResult ? (
-        <StudyResultCard stateTitle={subjectState.title} result={finalResult} tint={tint} />
+        <StudyResultCard
+          stateTitle={subjectState.title}
+          result={finalResult}
+          tint={tint}
+          nextAvailableAt={nextAvailableAt}
+        />
       ) : task ? (
         <div key={`${task.taskKey}:${round}`} className="study-game">
           {task.subject === 'spells' && <SpellsGame task={task} submitting={submit.isPending} onComplete={submitPayload} />}
@@ -121,12 +128,16 @@ function StudyResultCard({
   stateTitle,
   result,
   tint,
+  nextAvailableAt,
 }: {
   stateTitle: string;
   result: NonNullable<Awaited<ReturnType<typeof api.submitStudy>>>;
   tint: string;
+  nextAvailableAt?: string;
 }) {
   const success = result.pointsAwarded > 0;
+  const level = result.level ?? result.sequenceLength;
+  const nextLevel = result.nextLevel ?? result.nextSequenceLength;
   return (
     <Card className={cx('study-result', success && 'is-success')} style={vars({ '--subject': tint })}>
       <div className="study-result__head">
@@ -150,14 +161,19 @@ function StudyResultCard({
         </p>
       )}
       <p className="card-text">{result.note}</p>
-      {result.sequenceLength && result.nextSequenceLength && (
+      {level && nextLevel && (
         <p className="card-note">
-          Звёзд в этом уровне: {result.sequenceLength}. Следующее занятие начнётся с {result.nextSequenceLength}.
+          Длина задания: {level}. Следующее занятие начнётся с {nextLevel}.
         </p>
       )}
       <p className="card-note">
-        Верных шагов: {result.correctCount} из {result.totalCount}. Новые занятия появятся после обновления пары.
+        Верных шагов: {result.correctCount} из {result.totalCount}.
       </p>
+      {nextAvailableAt && (
+        <p className="card-note">
+          <ResetCountdown resetAt={nextAvailableAt} prefix="Снова через" />
+        </p>
+      )}
       <Link to="/story" className="btn btn--primary btn--md btn--full">
         <span>К обучению</span>
       </Link>
@@ -246,13 +262,12 @@ function SpellsGame({ task, submitting, onComplete }: GameProps<SpellTask>) {
       <Card className="study-stage spell-stage">
         <div className="study-stage__bar">
           <TimerPill left={showLeft} />
-          <span className="study-stage__hint">Запомни порядок рун</span>
+          <span className="study-stage__hint">Запомни руны связки</span>
         </div>
-        <div className="rune-sequence" aria-label="Последовательность рун">
-          {task.sequence.map((rune, index) => (
-            <div key={`${rune.id}-${index}`} className="rune-tile" style={vars({ '--rune': rune.color })}>
+        <div className="rune-sequence" aria-label="Руны связки">
+          {task.sequence.map((rune) => (
+            <div key={rune.id} className="rune-tile" style={vars({ '--rune': rune.color })}>
               <RuneGlyph glyph={rune.glyph} color={rune.color} size={46} />
-              <span>{index + 1}</span>
             </div>
           ))}
         </div>
@@ -293,7 +308,7 @@ function SpellsGame({ task, submitting, onComplete }: GameProps<SpellTask>) {
           </button>
         ))}
       </div>
-      <p className="study-stage__hint study-stage__hint--center">Нажимай руны в том же порядке</p>
+      <p className="study-stage__hint study-stage__hint--center">Нажимай руны в любом порядке</p>
     </Card>
   );
 }
@@ -320,7 +335,7 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
 
   const tapIngredient = (ingredient: StudyIngredient) => {
     if (phase !== 'brew' || submitting || doneRef.current) return;
-    if (collectedRef.current.includes(ingredient.id) || collectedRef.current.length >= task.recipe.length) return;
+    if (collectedRef.current.length >= task.recipe.length) return;
     const next = [...collectedRef.current, ingredient.id];
     collectedRef.current = next;
     setCollected(next);
@@ -392,7 +407,7 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
           <p>{task.recipeDescription}</p>
           <ol className="recipe-list">
             {task.recipe.map((ingredient, index) => (
-              <li key={ingredient.id} style={vars({ '--ing': ingredient.color })}>
+              <li key={`${ingredient.id}-${index}`} style={vars({ '--ing': ingredient.color })}>
                 <span className="recipe-list__num">{index + 1}</span>
                 <IngredientGlyph glyph={ingredient.glyph} color={ingredient.color} size={30} />
                 <span>{ingredient.name}</span>
@@ -437,23 +452,21 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
             })}
           </div>
         </div>
+        <p className="study-stage__hint study-stage__hint--center">Собирай ингредиенты строго по порядку рецепта.</p>
         <div className="ing-board">
-          {task.board.map((ingredient) => {
-            const used = collected.includes(ingredient.id);
-            return (
-              <button
-                key={ingredient.id}
-                type="button"
-                className={cx('ing-btn', used && 'is-used')}
-                style={vars({ '--ing': ingredient.color })}
-                disabled={used || submitting}
-                onClick={() => tapIngredient(ingredient)}
-              >
-                <IngredientGlyph glyph={ingredient.glyph} color={ingredient.color} size={32} />
-                <span>{ingredient.name}</span>
-              </button>
-            );
-          })}
+          {task.board.map((ingredient) => (
+            <button
+              key={ingredient.id}
+              type="button"
+              className="ing-btn"
+              style={vars({ '--ing': ingredient.color })}
+              disabled={submitting}
+              onClick={() => tapIngredient(ingredient)}
+            >
+              <IngredientGlyph glyph={ingredient.glyph} color={ingredient.color} size={32} />
+              <span>{ingredient.name}</span>
+            </button>
+          ))}
         </div>
       </Card>
     );
@@ -639,7 +652,7 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
       </div>
       <p className="study-stage__hint study-stage__hint--center">
         {phase === 'ready'
-          ? 'На небе 20 звёзд. Нажми «Начать», чтобы увидеть последовательность.'
+          ? `На небе ${task.stars.length} звёзд. Нажми «Начать», чтобы увидеть последовательность.`
           : phase === 'show'
             ? 'Смотри, как звёзды вспыхивают по очереди. Запомни порядок.'
             : 'Теперь нажимай звёзды в том же порядке. Ошибка завершит попытку.'}

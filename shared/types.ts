@@ -127,12 +127,8 @@ export interface Config {
   dailyPoints: number[];
   weeklyPointsPerQuestion: number;
   weeklyRequiredPractices: number;
-  /** Через сколько часов обновляется пара магических занятий (делитель 24). */
-  studySlotHours: number;
-  /** Максимум очков дому за каждое занятие. */
-  studyPoints: Record<StudySubject, number>;
-  /** Минимум за успешно завершённое занятие; скорость добавляет очки до максимума. */
-  studyMinimumPoints: number;
+  /** Через сколько часов после выполнения занятие снова доступно. */
+  studyCooldownHours: number;
   weeklyChestId: string;
   welcomeChestId: string;
   /** Сундуки, которые можно купить за пыль, их цены и недельные лимиты. */
@@ -587,7 +583,10 @@ export interface StudyContent {
   spells: {
     title: string;
     subtitle: string;
-    sequenceLength: number;
+    startLength: number;
+    maxLength: number;
+    basePoints: number;
+    pointsPerLevel: number;
     showMs: number;
     timeLimitSec: number;
     runes: StudyRune[];
@@ -595,7 +594,10 @@ export interface StudyContent {
   potion: {
     title: string;
     subtitle: string;
-    recipeLength: number;
+    startLength: number;
+    maxLength: number;
+    basePoints: number;
+    pointsPerLevel: number;
     boardSize: number;
     showMs: number;
     collectSec: number;
@@ -607,8 +609,10 @@ export interface StudyContent {
     title: string;
     subtitle: string;
     starCount: number;
-    initialSequenceLength: number;
-    maxSequenceLength: number;
+    startLength: number;
+    maxLength: number;
+    basePoints: number;
+    pointsPerLevel: number;
     showMsPerStar: number;
     baseTimeSec: number;
     secondsPerStar: number;
@@ -618,6 +622,8 @@ export interface StudyContent {
 export interface TimedStudyTask {
   taskKey: string;
   title: string;
+  level: number;
+  maxLevel: number;
   maxPoints: number;
   timeLimitSec: number;
 }
@@ -668,6 +674,9 @@ export interface StudyResult {
   correctCount: number;
   totalCount: number;
   elapsedMs: number;
+  level?: number;
+  nextLevel?: number;
+  nextAvailableAt?: string;
   sequenceLength?: number;
   nextSequenceLength?: number;
   /** Суммарный коэффициент надетых вещей на момент награды. */
@@ -683,29 +692,23 @@ export interface StudySubjectState {
   subject: StudySubject;
   title: string;
   subtitle: string;
+  level: number;
+  maxLevel: number;
   maxPoints: number;
-  status: 'available' | 'completed';
+  status: 'available' | 'cooldown';
+  nextAvailableAt?: string;
   task?: StudyTask;
   result?: StudyResult;
 }
 
-export interface StudySession {
-  key: string;
-  slot: number;
-  totalSlots: number;
-  startsAt: string;
-  endsAt: string;
-}
-
 export interface StudyResponse {
-  session: StudySession;
+  cooldownHours: number;
   subjects: StudySubjectState[];
 }
 
 export type StudySubmission =
   | { taskKey: string; input: string[]; elapsedMs: number }
-  | { taskKey: string; collected: string[]; stirred: boolean; elapsedMs: number }
-  | { taskKey: string; answers: Record<string, string>; elapsedMs: number };
+  | { taskKey: string; collected: string[]; stirred: boolean; elapsedMs: number };
 
 export interface ApiErrorShape {
   error: {

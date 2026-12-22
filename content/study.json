@@ -1,9 +1,12 @@
 {
   "spells": {
     "title": "Заклинания",
-    "subtitle": "Запомни порядок рун и повтори его",
-    "sequenceLength": 4,
-    "showMs": 3500,
+    "subtitle": "Запомни связку рун и повтори её в любом порядке",
+    "startLength": 4,
+    "maxLength": 12,
+    "basePoints": 5,
+    "pointsPerLevel": 1,
+    "showMs": 3000,
     "timeLimitSec": 15,
     "runes": [
       { "id": "flame", "name": "Искра", "color": "#FF8A5C", "glyph": "flame" },
@@ -11,14 +14,23 @@
       { "id": "wind", "name": "Ветер", "color": "#B9C8F2", "glyph": "wind" },
       { "id": "stone", "name": "Камень", "color": "#D6B27A", "glyph": "stone" },
       { "id": "star", "name": "Звезда", "color": "#F6D27A", "glyph": "star" },
-      { "id": "moon", "name": "Луна", "color": "#C9B6F5", "glyph": "moon" }
+      { "id": "moon", "name": "Луна", "color": "#C9B6F5", "glyph": "moon" },
+      { "id": "ice", "name": "Мороз", "color": "#9AD8FF", "glyph": "ice" },
+      { "id": "bolt", "name": "Молния", "color": "#FFE07A", "glyph": "bolt" },
+      { "id": "leaf", "name": "Рост", "color": "#8FD6A4", "glyph": "leaf" },
+      { "id": "eye", "name": "Взор", "color": "#D6A8F5", "glyph": "eye" },
+      { "id": "bell", "name": "Звон", "color": "#F2B36E", "glyph": "bell" },
+      { "id": "key", "name": "Ключ", "color": "#E0C28F", "glyph": "key" }
     ]
   },
   "potion": {
     "title": "Зельеварение",
-    "subtitle": "Запомни рецепт, собери ингредиенты и помешай",
-    "recipeLength": 4,
-    "boardSize": 8,
+    "subtitle": "Запомни рецепт, собери ингредиенты строго по порядку и помешай",
+    "startLength": 4,
+    "maxLength": 12,
+    "basePoints": 5,
+    "pointsPerLevel": 2,
+    "boardSize": 12,
     "showMs": 10000,
     "collectSec": 25,
     "stirSec": 12,
@@ -38,15 +50,19 @@
       { "id": "crystal", "name": "Осколок льда", "color": "#A9D8F5", "glyph": "crystal" },
       { "id": "feather", "name": "Перо ветра", "color": "#E8D9B8", "glyph": "feather" },
       { "id": "petal", "name": "Лепесток огнецвета", "color": "#F2A65C", "glyph": "flower" },
-      { "id": "thorn", "name": "Шип дикого тёрна", "color": "#9AA678", "glyph": "thorn" }
+      { "id": "thorn", "name": "Шип дикого тёрна", "color": "#9AA678", "glyph": "thorn" },
+      { "id": "moss", "name": "Мох тихой заводи", "color": "#7FAE7A", "glyph": "moss" },
+      { "id": "amber", "name": "Янтарная слеза", "color": "#E8B86A", "glyph": "amber" }
     ]
   },
   "astrology": {
     "title": "Астрология",
     "subtitle": "Запомни звёздный узор и повтори его по порядку",
     "starCount": 20,
-    "initialSequenceLength": 5,
-    "maxSequenceLength": 20,
+    "startLength": 5,
+    "maxLength": 20,
+    "basePoints": 5,
+    "pointsPerLevel": 2,
     "showMsPerStar": 450,
     "baseTimeSec": 20,
     "secondsPerStar": 2

@@ -56,6 +56,45 @@ export function RuneGlyph({ glyph, color, size = 44 }: { glyph: string; color: s
           <path d={star4(46, 18, 6)} fill="#fff6e2" opacity="0.85" />
         </>
       )}
+      {glyph === 'ice' && (
+        <g {...stroke}>
+          <path d="M32 7 V57 M10 19 L54 45 M54 19 L10 45" strokeWidth="2.8" />
+          <path d="M32 16 L26 10 M32 16 L38 10 M32 48 L26 54 M32 48 L38 54" strokeWidth="2.4" />
+          <path d="M19 26 L12 28 M19 26 L17 19 M45 38 L52 36 M45 38 L47 45" strokeWidth="2.4" />
+          <path d="M45 26 L52 28 M45 26 L47 19 M19 38 L12 36 M19 38 L17 45" strokeWidth="2.4" />
+        </g>
+      )}
+      {glyph === 'bolt' && (
+        <path d="M37 6 L15 35 H29 L25 58 L50 27 H35 Z" fill={color} stroke={color} strokeWidth="2" strokeLinejoin="round" />
+      )}
+      {glyph === 'leaf' && (
+        <>
+          <path d="M11 51 C11 24 28 11 55 9 C53 37 38 53 13 53 Z" fill={color} />
+          <path d="M16 48 Q30 32 47 17" stroke="#0b1026" strokeOpacity="0.28" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+        </>
+      )}
+      {glyph === 'eye' && (
+        <g {...stroke}>
+          <path d="M7 32 Q32 8 57 32 Q32 56 7 32 Z" fill={color} fillOpacity="0.18" />
+          <circle cx="32" cy="32" r="10" fill={color} stroke="none" />
+          <circle cx="32" cy="32" r="4.5" fill="#fff6e2" stroke="none" />
+        </g>
+      )}
+      {glyph === 'bell' && (
+        <>
+          <path d="M15 46 C20 40 20 26 24 19 C28 11 36 11 40 19 C44 26 44 40 49 46 Z" fill={color} />
+          <path d="M11 46 H53" {...stroke} strokeWidth="4" />
+          <circle cx="32" cy="54" r="4.5" fill={color} />
+          <path d="M32 7 V11" {...stroke} strokeWidth="3" />
+        </>
+      )}
+      {glyph === 'key' && (
+        <g {...stroke}>
+          <circle cx="21" cy="22" r="11" fill={color} fillOpacity="0.18" />
+          <path d="M29 30 L53 54 M42 43 L48 37 M48 49 L54 43" strokeWidth="4" />
+          <circle cx="21" cy="22" r="4" fill={color} stroke="none" />
+        </g>
+      )}
     </svg>
   );
 }
@@ -155,6 +194,13 @@ export function IngredientGlyph({ glyph, color, size = 44 }: { glyph: string; co
         <>
           <path d="M13 53 C17 27 34 11 55 8 C51 35 36 51 15 55 Z" fill={color} />
           <path d="M14 53 Q30 34 49 14 M22 44 L20 34 M30 36 L29 26 M38 28 L37 19" stroke="#0b1026" strokeOpacity="0.28" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        </>
+      )}
+      {glyph === 'amber' && (
+        <>
+          <path d="M32 6 L51 21 L45 52 L19 52 L13 21 Z" fill={color} fillOpacity="0.86" />
+          <path d="M13 21 H51 M32 6 L24 21 L26 52 M32 6 L40 21 L38 52" stroke="#0b1026" strokeOpacity="0.26" strokeWidth="2.2" fill="none" />
+          <ellipse cx="24" cy="30" rx="3.5" ry="6" fill="#fff" opacity="0.4" transform="rotate(24 24 30)" />
         </>
       )}
     </svg>
