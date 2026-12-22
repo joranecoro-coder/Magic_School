@@ -1,4 +1,4 @@
-import type { EquipmentSlot, ItemType, Rarity } from './types';
+import type { EquipmentSlot, Item, ItemType, Rarity } from './types';
 
 export const RARITY_META: Record<
   Rarity,
@@ -39,6 +39,15 @@ export function equipmentCoefficientHundredths(equipped: Partial<Record<Equipmen
     if (!item) return total;
     return total + Math.round(RARITY_META[item.rarity].coefficient * 100) - 100;
   }, 100);
+}
+
+/**
+ * Вещи, которые выдаются в начале игры и которые нельзя стереть в пыль:
+ * учебная метла и стартовая мантия своего дома. Остальные обычные вещи можно стирать.
+ */
+export function isProtectedStarterItem(item: Pick<Item, 'id' | 'type' | 'rarity' | 'houseSlug'>): boolean {
+  if (item.id === 'broom-starter') return true;
+  return item.type === 'mantle' && item.rarity === 'common' && Boolean(item.houseSlug);
 }
 
 /** Личные очки в сотых: база × коэффициент, без округления до целых. */

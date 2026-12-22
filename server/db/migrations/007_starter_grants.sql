@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS starter_grants (
+  player_id INTEGER PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+  granted_at TEXT NOT NULL
+);

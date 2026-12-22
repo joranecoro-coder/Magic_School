@@ -578,11 +578,22 @@ describe('API: полный игровой путь', () => {
         )
         .run(ready.player.id, itemId, quantity, now, now);
 
-    // Базовые обычные вещи защищены от стирания.
+    // Стартовая мантия дома и учебная метла защищены от стирания.
+    const starterMantleId = ready.equipped.mantle!.id;
+    const starterMantleDestroy = await t.post<{ error: { code: string } }>('/api/wardrobe/destroy', { itemId: starterMantleId });
+    expect(starterMantleDestroy.status).toBe(400);
+    expect(starterMantleDestroy.body.error.code).toBe('ITEM_NOT_DESTRUCTIBLE');
+    const starterBroomDestroy = await t.post<{ error: { code: string } }>('/api/wardrobe/destroy', { itemId: 'broom-starter' });
+    expect(starterBroomDestroy.status).toBe(400);
+    expect(starterBroomDestroy.body.error.code).toBe('ITEM_NOT_DESTRUCTIBLE');
+
+    // Обычную (серую) вещь не из стартовых можно стереть в пыль — и она не вернётся.
     const commonHat = t.ctx.content.items.find((item) => item.type === 'hat' && item.rarity === 'common')!;
-    const baseDestroy = await t.post<{ error: { code: string } }>('/api/wardrobe/destroy', { itemId: commonHat.id });
-    expect(baseDestroy.status).toBe(400);
-    expect(baseDestroy.body.error.code).toBe('ITEM_NOT_DESTRUCTIBLE');
+    const commonDestroy = await t.post<DestroyItemResponse>('/api/wardrobe/destroy', { itemId: commonHat.id });
+    expect(commonDestroy.status).toBe(200);
+    expect(commonDestroy.body).toMatchObject({ dustGained: 5, dust: 5, remaining: 0 });
+    const afterCommon = await t.get<WardrobeResponse>('/api/wardrobe');
+    expect(afterCommon.body.inventory.some((entry) => entry.item.id === commonHat.id)).toBe(false);
 
     // Надетую единственную копию нельзя стереть, пока она надета.
     grant('mantle-travel');
@@ -591,20 +602,19 @@ describe('API: полный игровой путь', () => {
     expect(equippedDestroy.status).toBe(409);
     expect(equippedDestroy.body.error.code).toBe('ITEM_EQUIPPED');
 
-    const starterMantleId = ready.equipped.mantle!.id;
     expect((await t.post('/api/wardrobe/equip', { slot: 'mantle', itemId: starterMantleId })).status).toBe(200);
     const rareDestroy = await t.post<DestroyItemResponse>('/api/wardrobe/destroy', { itemId: 'mantle-travel' });
     expect(rareDestroy.status).toBe(200);
-    expect(rareDestroy.body).toMatchObject({ dustGained: 12, dust: 12, remaining: 0 });
+    expect(rareDestroy.body).toMatchObject({ dustGained: 12, dust: 17, remaining: 0 });
 
     // Дубликат надетой вещи стереть можно — сама вещь остаётся надетой.
     grant('broom-azure', 2);
     expect((await t.post('/api/wardrobe/equip', { slot: 'broom', itemId: 'broom-azure' })).status).toBe(200);
     const duplicateDestroy = await t.post<DestroyItemResponse>('/api/wardrobe/destroy', { itemId: 'broom-azure' });
     expect(duplicateDestroy.status).toBe(200);
-    expect(duplicateDestroy.body).toMatchObject({ dustGained: 12, dust: 24, remaining: 1 });
+    expect(duplicateDestroy.body).toMatchObject({ dustGained: 12, dust: 29, remaining: 1 });
     const afterDestroy = await t.get<WardrobeResponse>('/api/wardrobe');
-    expect(afterDestroy.body.dust).toBe(24);
+    expect(afterDestroy.body.dust).toBe(29);
     expect(afterDestroy.body.equipment.broom).toBe('broom-azure');
     expect(afterDestroy.body.inventory.find((entry) => entry.item.id === 'broom-azure')?.quantity).toBe(1);
     expect(afterDestroy.body.inventory.some((entry) => entry.item.id === 'mantle-travel')).toBe(false);
@@ -613,7 +623,7 @@ describe('API: полный игровой путь', () => {
     grant('pet-phoenix');
     const mythicDestroy = await t.post<DestroyItemResponse>('/api/wardrobe/destroy', { itemId: 'pet-phoenix' });
     expect(mythicDestroy.status).toBe(200);
-    expect(mythicDestroy.body).toMatchObject({ dustGained: 200, dust: 224, remaining: 0 });
+    expect(mythicDestroy.body).toMatchObject({ dustGained: 200, dust: 229, remaining: 0 });
     t.ctx.db.prepare('UPDATE players SET dust = 310 WHERE id = ?').run(ready.player.id);
 
     const notOffered = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest', { chestId: 'forged' });

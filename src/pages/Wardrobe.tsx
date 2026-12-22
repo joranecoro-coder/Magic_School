@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Gift, Info, Sparkles, Trash2 } from 'lucide-react';
 import type { EquipmentSlot, Item, OpenChestResponse, WardrobeItem } from '@shared/types';
-import { ITEM_TYPE_LABELS, RARITY_META, SLOT_LABELS, SLOT_ORDER } from '@shared/constants';
+import { ITEM_TYPE_LABELS, RARITY_META, SLOT_LABELS, SLOT_ORDER, isProtectedStarterItem } from '@shared/constants';
 import { api, errorMessage } from '../lib/api';
 import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
@@ -468,8 +468,9 @@ export function WardrobePage() {
                       setPickerSlot(null);
                     }}
                     destroy={
-                      item.lootable
-                        ? {
+                      isProtectedStarterItem(item)
+                        ? undefined
+                        : {
                             label: `Стереть «${item.name}» в пыль и получить ${dust} пыли`,
                             blocked: destroyBlocked,
                             blockedReason: destroyBlocked ? 'Сначала снимите предмет — надетую вещь нельзя стереть' : undefined,
@@ -478,7 +479,6 @@ export function WardrobePage() {
                               setDestroyTarget(entry);
                             },
                           }
-                        : undefined
                     }
                   />
                 );

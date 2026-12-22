@@ -63,17 +63,24 @@ export function starterCollection(content: AppContent, houseSlug: string | null)
   );
 }
 
-/** Выдаёт базовый набор один раз; повторный вызов безопасен. */
+/**
+ * Выдаёт базовый набор один раз за аккаунт: факт выдачи фиксируется в starter_grants,
+ * чтобы стёртые в пыль обычные вещи не возвращались при следующем открытии гардероба.
+ */
 export function grantStarterCollection(
   db: Db,
   content: AppContent,
   playerId: number,
   houseSlug: string | null,
   nowIso: string,
-): void {
+): boolean {
+  const already = db.prepare('SELECT 1 AS ok FROM starter_grants WHERE player_id = ?').get(playerId);
+  if (already) return false;
   for (const item of starterCollection(content, houseSlug)) {
     grantInventoryItem(db, playerId, item.id, nowIso);
   }
+  db.prepare('INSERT OR IGNORE INTO starter_grants (player_id, granted_at) VALUES (?, ?)').run(playerId, nowIso);
+  return true;
 }
 
 /**

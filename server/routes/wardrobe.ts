@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { RARITY_META, SLOT_ORDER } from '../../shared/constants';
+import { isProtectedStarterItem, RARITY_META, SLOT_ORDER } from '../../shared/constants';
 import type {
   BuyDustChestResponse,
   DestroyItemResponse,
@@ -315,8 +315,8 @@ export function registerWardrobeRoutes(app: FastifyInstance, ctx: AppContext): v
     return transaction(ctx.db, () => {
       const item = ctx.content.itemById.get(body.itemId);
       if (!item) throw notFound('Предмет не найден');
-      if (!item.lootable) {
-        throw badRequest('ITEM_NOT_DESTRUCTIBLE', 'Базовые вещи из стартового набора нельзя стереть в пыль');
+      if (isProtectedStarterItem(item)) {
+        throw badRequest('ITEM_NOT_DESTRUCTIBLE', 'Стартовую мантию и учебную метлу нельзя стереть в пыль');
       }
       const owned = ctx.db
         .prepare('SELECT quantity FROM inventory WHERE player_id = ? AND item_id = ?')
