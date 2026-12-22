@@ -232,6 +232,12 @@ svg {
   background: linear-gradient(180deg, var(--house-soft, #f6d9a4) 0%, var(--house, #e8b86a) 100%);
 }
 
+.btn--danger {
+  color: #fff3ee;
+  background: linear-gradient(180deg, #c9584f 0%, #97313a 100%);
+  box-shadow: 0 10px 24px -14px rgba(201, 88, 79, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
 .btn--sm {
   min-height: 38px;
   padding: 0 14px;

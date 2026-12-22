@@ -1,6 +1,7 @@
 import type {
   ApiErrorShape,
   BuyDustChestResponse,
+  DestroyItemResponse,
   DailyPracticeResponse,
   EquipResponse,
   EquipmentSlot,
@@ -135,9 +136,11 @@ export const api = {
   // Гардероб
   getWardrobe: () => request<WardrobeResponse>('/wardrobe'),
   openChest: (chestRowId: number) => request<OpenChestResponse>(`/chests/${chestRowId}/open`, { method: 'POST' }),
-  buyDustChest: () => request<BuyDustChestResponse>('/wardrobe/dust-chest', { method: 'POST' }),
+  buyDustChest: (chestId: string) =>
+    request<BuyDustChestResponse>('/wardrobe/dust-chest', { method: 'POST', body: { chestId } }),
   equip: (slot: EquipmentSlot, itemId: string | null) =>
     request<EquipResponse>('/wardrobe/equip', { method: 'POST', body: { slot, itemId } }),
+  destroyItem: (itemId: string) => request<DestroyItemResponse>('/wardrobe/destroy', { method: 'POST', body: { itemId } }),
 };
 
 export type WardrobeItemDto = WardrobeItem;

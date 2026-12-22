@@ -7,6 +7,7 @@ import { cycleIndex } from '../server/time';
 import type {
   BuyDustChestResponse,
   DailyPracticeResponse,
+  DestroyItemResponse,
   HomeResponse,
   MeResponse,
   OpenChestResponse,
@@ -527,17 +528,17 @@ describe('API: полный игровой путь', () => {
     expect(wardrobe1.body.recentOpened[0]?.itemId).toBe('pet-phoenix');
 
     // --- Обмен пыли на базовый сундук ---
-    const poorBuy = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest');
+    const poorBuy = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest', { chestId: 'travel' });
     expect(poorBuy.status).toBe(400);
     expect(poorBuy.body.error.code).toBe('NOT_ENOUGH_DUST');
 
     // Начисляем пыль до 75: хватает на один сундук за 60.
     ctx.db.prepare('UPDATE players SET dust = 75 WHERE id = ?').run(ready.player.id);
-    const bought = await t.post<BuyDustChestResponse>('/api/wardrobe/dust-chest');
+    const bought = await t.post<BuyDustChestResponse>('/api/wardrobe/dust-chest', { chestId: 'travel' });
     expect(bought.status).toBe(200);
-    expect(bought.body.price).toBe(ctx.content.config.dustChestPrice);
+    expect(bought.body.price).toBe(60);
     expect(bought.body.dust).toBe(15);
-    expect(bought.body.chest.chestId).toBe(ctx.content.config.dustChestId);
+    expect(bought.body.chest.chestId).toBe('travel');
     expect(bought.body.chest.sourceLabel).toBe('Обмен пыли');
 
     const afterBuy = await t.get<WardrobeResponse>('/api/wardrobe');
@@ -545,7 +546,7 @@ describe('API: полный игровой путь', () => {
     expect(afterBuy.body.unopened.map((c) => c.chestId)).toEqual(['travel']);
     expect(afterBuy.body.unopened[0]?.id).toBe(bought.body.chest.id);
 
-    const poorBuyAgain = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest');
+    const poorBuyAgain = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest', { chestId: 'travel' });
     expect(poorBuyAgain.status).toBe(400);
     expect(poorBuyAgain.body.error.code).toBe('NOT_ENOUGH_DUST');
 
@@ -561,6 +562,70 @@ describe('API: полный игровой путь', () => {
     await completeOnboarding(t, 'tester2');
     const foreignChest = await t.post<{ error: { code: string } }>(`/api/chests/${forgedChest.id}/open`, undefined, 'tester2');
     expect(foreignChest.status).toBe(404);
+  });
+
+  it('стирает ненужные вещи в пыль с подтверждением правил и продаёт сундуки за пыль', async () => {
+    const t = await makeApp();
+    const ready = await completeOnboarding(t);
+    t.ctx.db.prepare('UPDATE players SET dust = 0 WHERE id = ?').run(ready.player.id);
+    const now = new Date().toISOString();
+    const grant = (itemId: string, quantity = 1) =>
+      t.ctx.db
+        .prepare(
+          `INSERT INTO inventory (player_id, item_id, quantity, first_acquired_at, last_acquired_at)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(player_id, item_id) DO UPDATE SET quantity = excluded.quantity`,
+        )
+        .run(ready.player.id, itemId, quantity, now, now);
+
+    // Базовые обычные вещи защищены от стирания.
+    const commonHat = t.ctx.content.items.find((item) => item.type === 'hat' && item.rarity === 'common')!;
+    const baseDestroy = await t.post<{ error: { code: string } }>('/api/wardrobe/destroy', { itemId: commonHat.id });
+    expect(baseDestroy.status).toBe(400);
+    expect(baseDestroy.body.error.code).toBe('ITEM_NOT_DESTRUCTIBLE');
+
+    // Надетую единственную копию нельзя стереть, пока она надета.
+    grant('mantle-travel');
+    expect((await t.post('/api/wardrobe/equip', { slot: 'mantle', itemId: 'mantle-travel' })).status).toBe(200);
+    const equippedDestroy = await t.post<{ error: { code: string } }>('/api/wardrobe/destroy', { itemId: 'mantle-travel' });
+    expect(equippedDestroy.status).toBe(409);
+    expect(equippedDestroy.body.error.code).toBe('ITEM_EQUIPPED');
+
+    const starterMantleId = ready.equipped.mantle!.id;
+    expect((await t.post('/api/wardrobe/equip', { slot: 'mantle', itemId: starterMantleId })).status).toBe(200);
+    const rareDestroy = await t.post<DestroyItemResponse>('/api/wardrobe/destroy', { itemId: 'mantle-travel' });
+    expect(rareDestroy.status).toBe(200);
+    expect(rareDestroy.body).toMatchObject({ dustGained: 12, dust: 12, remaining: 0 });
+
+    // Дубликат надетой вещи стереть можно — сама вещь остаётся надетой.
+    grant('broom-azure', 2);
+    expect((await t.post('/api/wardrobe/equip', { slot: 'broom', itemId: 'broom-azure' })).status).toBe(200);
+    const duplicateDestroy = await t.post<DestroyItemResponse>('/api/wardrobe/destroy', { itemId: 'broom-azure' });
+    expect(duplicateDestroy.status).toBe(200);
+    expect(duplicateDestroy.body).toMatchObject({ dustGained: 12, dust: 24, remaining: 1 });
+    const afterDestroy = await t.get<WardrobeResponse>('/api/wardrobe');
+    expect(afterDestroy.body.dust).toBe(24);
+    expect(afterDestroy.body.equipment.broom).toBe('broom-azure');
+    expect(afterDestroy.body.inventory.find((entry) => entry.item.id === 'broom-azure')?.quantity).toBe(1);
+    expect(afterDestroy.body.inventory.some((entry) => entry.item.id === 'mantle-travel')).toBe(false);
+
+    // Мифическая вещь даёт 200 пыли; накопленного хватает на «Звёздный сундук» за 300.
+    grant('pet-phoenix');
+    const mythicDestroy = await t.post<DestroyItemResponse>('/api/wardrobe/destroy', { itemId: 'pet-phoenix' });
+    expect(mythicDestroy.status).toBe(200);
+    expect(mythicDestroy.body).toMatchObject({ dustGained: 200, dust: 224, remaining: 0 });
+    t.ctx.db.prepare('UPDATE players SET dust = 310 WHERE id = ?').run(ready.player.id);
+
+    const notOffered = await t.post<{ error: { code: string } }>('/api/wardrobe/dust-chest', { chestId: 'forged' });
+    expect(notOffered.status).toBe(400);
+    expect(notOffered.body.error.code).toBe('CHEST_NOT_OFFERED');
+    const boughtStellar = await t.post<BuyDustChestResponse>('/api/wardrobe/dust-chest', { chestId: 'stellar' });
+    expect(boughtStellar.status).toBe(200);
+    expect(boughtStellar.body).toMatchObject({ price: 300, dust: 10 });
+    expect(boughtStellar.body.chest.chestId).toBe('stellar');
+
+    const missing = await t.post<{ error: { code: string } }>('/api/wardrobe/destroy', { itemId: 'pet-phoenix' });
+    expect(missing.status).toBe(404);
   });
 
   it('ник в игре берётся из имени (first_name), а не из логина', async () => {

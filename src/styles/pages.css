@@ -1130,6 +1130,104 @@
   color: var(--ok);
 }
 
+.slot-picker-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.slot-picker-item > .slot-picker-row {
+  min-width: 0;
+}
+
+.slot-picker-row__destroy {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.slot-picker-row__destroy:hover:not(:disabled) {
+  border-color: rgba(217, 99, 88, 0.55);
+  background: rgba(217, 99, 88, 0.12);
+  color: #ff9d90;
+}
+
+.slot-picker-row__destroy:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* Подтверждение стирания вещи в пыль */
+.destroy-modal {
+  max-width: 440px;
+}
+
+.destroy-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.destroy-confirm .display {
+  font-size: clamp(30px, 8vw, 38px);
+  line-height: 1.02;
+}
+
+.destroy-confirm__item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.destroy-confirm__item .item-tile {
+  flex: none;
+  border-radius: 14px;
+}
+
+.destroy-confirm__info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.destroy-confirm__info strong {
+  font-size: 14px;
+  line-height: 1.22;
+  color: #fff8ea;
+}
+
+.destroy-confirm__info span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.destroy-confirm__dust {
+  color: var(--gold-2);
+  white-space: nowrap;
+}
+
+.destroy-confirm__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .history-list {
   gap: 2px;
   padding: 6px 14px;
@@ -2832,6 +2930,12 @@ a.task-card:active {
 }
 
 /* ===== Гардероб: обмен пыли ===== */
+
+.dust-shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
 .dust-shop {
   display: flex;

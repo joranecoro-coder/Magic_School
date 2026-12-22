@@ -103,6 +103,11 @@ export interface StreakReward {
   chestId: string;
 }
 
+export interface DustChestOffer {
+  chestId: string;
+  price: number;
+}
+
 export interface Config {
   academyName: string;
   tagline: string;
@@ -120,10 +125,8 @@ export interface Config {
   studyMinimumPoints: number;
   weeklyChestId: string;
   welcomeChestId: string;
-  /** Базовый сундук, который можно купить за пыль. */
-  dustChestId: string;
-  /** Цена базового сундука в пыли. */
-  dustChestPrice: number;
+  /** Сундуки, которые можно купить за пыль, и их цены. */
+  dustChests: DustChestOffer[];
   chapterRewardDust: number;
   leaderboardSize: number;
   streakRewards: StreakReward[];
@@ -535,6 +538,13 @@ export interface BuyDustChestResponse {
   chest: UnopenedChest;
   dust: number;
   price: number;
+}
+
+export interface DestroyItemResponse {
+  item: Item;
+  dustGained: number;
+  dust: number;
+  remaining: number;
 }
 
 // ---------- Магические занятия («Обучение») ----------

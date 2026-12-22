@@ -34,8 +34,10 @@ describe('контент', () => {
     expect(content.onboarding.sorting.questions).toHaveLength(9);
     expect(content.story).toHaveLength(4);
     expect(content.config.dailyPoints).toEqual([2, 3, 5]);
-    expect(content.config.dustChestId).toBe('travel');
-    expect(content.config.dustChestPrice).toBeGreaterThan(0);
+    expect(content.config.dustChests).toEqual([
+      { chestId: 'travel', price: 60 },
+      { chestId: 'stellar', price: 300 },
+    ]);
     expect(content.study.spells.runes).toHaveLength(6);
     expect(content.study.potion.ingredients).toHaveLength(10);
     expect(content.study.creatures.creatures).toHaveLength(6);

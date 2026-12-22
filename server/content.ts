@@ -134,8 +134,7 @@ const configSchema = z.object({
   studyMinimumPoints: z.number().int().positive(),
   weeklyChestId: z.string().min(2),
   welcomeChestId: z.string().min(2),
-  dustChestId: z.string().min(2),
-  dustChestPrice: z.number().int().positive(),
+  dustChests: z.array(z.object({ chestId: z.string().min(2), price: z.number().int().positive() })).min(1),
   chapterRewardDust: z.number().int().nonnegative(),
   leaderboardSize: z.number().int().positive(),
   streakRewards: z.array(z.object({ day: z.number().int().positive(), chestId: z.string().min(2) })),
@@ -443,7 +442,12 @@ export function loadContent(explicitDir?: string): AppContent {
   }
   if (!chestById.has(config.welcomeChestId)) issues.push(`config.json: welcomeChestId «${config.welcomeChestId}» не найден в chests.json`);
   if (!chestById.has(config.weeklyChestId)) issues.push(`config.json: weeklyChestId «${config.weeklyChestId}» не найден в chests.json`);
-  if (!chestById.has(config.dustChestId)) issues.push(`config.json: dustChestId «${config.dustChestId}» не найден в chests.json`);
+  for (const offer of config.dustChests) {
+    if (!chestById.has(offer.chestId)) issues.push(`config.json: dustChests → «${offer.chestId}» не найден в chests.json`);
+  }
+  if (new Set(config.dustChests.map((offer) => offer.chestId)).size !== config.dustChests.length) {
+    issues.push('config.json: dustChests не должен повторять один и тот же сундук');
+  }
   for (const reward of config.streakRewards) {
     if (!chestById.has(reward.chestId)) issues.push(`config.json: streakRewards → «${reward.chestId}» не найден в chests.json`);
   }

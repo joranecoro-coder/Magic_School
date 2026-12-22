@@ -12,8 +12,10 @@
   "studyMinimumPoints": 5,
   "weeklyChestId": "forged",
   "welcomeChestId": "travel",
-  "dustChestId": "travel",
-  "dustChestPrice": 60,
+  "dustChests": [
+    { "chestId": "travel", "price": 60 },
+    { "chestId": "stellar", "price": 300 }
+  ],
   "chapterRewardDust": 15,
   "leaderboardSize": 5,
   "streakRewards": [

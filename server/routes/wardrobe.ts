@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { RARITY_META, SLOT_ORDER } from '../../shared/constants';
 import type {
   BuyDustChestResponse,
+  DestroyItemResponse,
   EquipmentSlot,
   Item,
   OpenChestResponse,
@@ -36,6 +37,14 @@ interface ChestRow {
 const equipSchema = z.object({
   slot: z.enum(['hat', 'mantle', 'wand', 'broom', 'pet']),
   itemId: z.string().min(1).max(80).nullable(),
+});
+
+const dustChestSchema = z.object({
+  chestId: z.string().min(2).max(60),
+});
+
+const destroySchema = z.object({
+  itemId: z.string().min(1).max(80),
 });
 
 function starterMantleFor(ctx: AppContext, player: PlayerRow): Item {
@@ -250,13 +259,16 @@ export function registerWardrobeRoutes(app: FastifyInstance, ctx: AppContext): v
     });
   });
 
-  // Обмен пыли (из дубликатов) на базовый сундук. Цена и сундук задаются в config.json.
+  // Обмен пыли (из дубликатов и стёртых вещей) на сундук. Цены и список задаются в config.json.
   app.post('/wardrobe/dust-chest', async (req) => {
     requireReady(req);
+    const body = parseBody(dustChestSchema, req.body);
     const config = ctx.content.config;
-    const chest = ctx.content.chestById.get(config.dustChestId);
-    if (!chest) throw badRequest('CONTENT_ERROR', 'Базовый сундук для обмена пыли не настроен');
-    const price = config.dustChestPrice;
+    const offer = config.dustChests.find((entry) => entry.chestId === body.chestId);
+    if (!offer) throw badRequest('CHEST_NOT_OFFERED', 'Этот сундук нельзя купить за пыль');
+    const chest = ctx.content.chestById.get(offer.chestId);
+    if (!chest) throw badRequest('CONTENT_ERROR', 'Сундук для обмена пыли не настроен');
+    const price = offer.price;
     const nowIso = ctx.clock().toISOString();
 
     return transaction(ctx.db, () => {
@@ -288,6 +300,51 @@ export function registerWardrobeRoutes(app: FastifyInstance, ctx: AppContext): v
         chest: toUnopenedChest(ctx, row)!,
         dust: fresh.dust - price,
         price,
+      };
+      return response;
+    });
+  });
+
+  // Стереть ненужную вещь в пыль. Базовые (обычные) вещи не стираются,
+  // а последнюю надетую копию сначала нужно снять.
+  app.post('/wardrobe/destroy', async (req) => {
+    requireReady(req);
+    const player = req.player;
+    const body = parseBody(destroySchema, req.body);
+
+    return transaction(ctx.db, () => {
+      const item = ctx.content.itemById.get(body.itemId);
+      if (!item) throw notFound('Предмет не найден');
+      if (!item.lootable) {
+        throw badRequest('ITEM_NOT_DESTRUCTIBLE', 'Базовые вещи из стартового набора нельзя стереть в пыль');
+      }
+      const owned = ctx.db
+        .prepare('SELECT quantity FROM inventory WHERE player_id = ? AND item_id = ?')
+        .get(player.id, item.id) as { quantity: number } | undefined;
+      const quantity = Number(owned?.quantity ?? 0);
+      if (quantity <= 0) throw notFound('Этого предмета нет в гардеробе');
+
+      const equipment = readEquipment(ctx.db, player.id);
+      if (equipment[item.type] === item.id && quantity <= 1) {
+        throw conflict('ITEM_EQUIPPED', 'Сначала снимите этот предмет — потом его можно стереть в пыль');
+      }
+
+      if (quantity > 1) {
+        ctx.db
+          .prepare('UPDATE inventory SET quantity = quantity - 1 WHERE player_id = ? AND item_id = ?')
+          .run(player.id, item.id);
+      } else {
+        ctx.db.prepare('DELETE FROM inventory WHERE player_id = ? AND item_id = ?').run(player.id, item.id);
+      }
+
+      const dustGained = RARITY_META[item.rarity].dust;
+      ctx.db.prepare('UPDATE players SET dust = dust + ? WHERE id = ?').run(dustGained, player.id);
+      const fresh = getPlayerById(ctx.db, player.id) ?? player;
+      const response: DestroyItemResponse = {
+        item,
+        dustGained,
+        dust: fresh.dust,
+        remaining: quantity - 1,
       };
       return response;
     });

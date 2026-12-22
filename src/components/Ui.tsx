@@ -17,7 +17,7 @@ export function vars(values: Record<string, string | number | undefined>): Style
 // ---------- Кнопка ----------
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'accent';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   full?: boolean;
   loading?: boolean;
