@@ -588,7 +588,7 @@ export interface DestroyItemResponse {
   remaining: number;
 }
 
-// ---------- Практикум дня ----------
+// ---------- Занятия ----------
 
 export type StudySubject = 'spells' | 'potion' | 'astrology';
 

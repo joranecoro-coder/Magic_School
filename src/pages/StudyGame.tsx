@@ -176,7 +176,7 @@ function StudyResultCard({
         </p>
       )}
       <Link to="/story" className="btn btn--primary btn--md btn--full">
-        <span>К практикуму дня</span>
+        <span>К занятиям</span>
       </Link>
     </Card>
   );

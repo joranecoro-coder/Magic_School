@@ -13,7 +13,7 @@ const STUDY_ICONS: Record<StudySubject, typeof Sparkles> = {
   astrology: Star,
 };
 
-/** Вкладка «Практикум дня»: три ежедневных занятия с личным прогрессом и восстановлением. */
+/** Вкладка «Занятия»: три ежедневных занятия с личным прогрессом и восстановлением. */
 export function StoryPage() {
   const studyQuery = useQuery({ queryKey: queryKeys.study, queryFn: api.getStudy, refetchInterval: 60_000 });
 
@@ -33,18 +33,18 @@ export function StoryPage() {
     <div className="study-page">
       <div className="page-head">
         <span className="eyebrow">
-          <GraduationCap size={14} /> Практикум дня
+          <GraduationCap size={14} /> Занятия
         </span>
-        <h1 className="display">Практикум дня</h1>
+        <h1 className="display">Занятия</h1>
         <p className="lead">
           Три занятия: заклинания, зельеварение и астрология. За успех — 5 очков и +1 за каждый новый уровень; занятие
           снова откроется через {study.cooldownHours} часов.
         </p>
       </div>
 
-      <section className="study-board" aria-label="Занятия практикума дня">
+      <section className="study-board" aria-label="Занятия">
         <div className="task-board__head">
-          <h2 className="cup-section-title">Занятия</h2>
+          <h2 className="cup-section-title">Выбери занятие</h2>
         </div>
 
         <div className="study-list">

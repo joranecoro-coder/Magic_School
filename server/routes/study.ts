@@ -96,7 +96,7 @@ function cooldownEndsAt(latest: StudyAttemptHistoryRow | undefined, cooldownHour
   return Number.isFinite(createdAt) ? createdAt + cooldownHours * 60 * 60 * 1000 : 0;
 }
 
-/** Сводка «Практикума дня»: у каждого предмета свой уровень и 12-часовое восстановление. */
+/** Сводка занятий: у каждого предмета свой уровень и 12-часовое восстановление. */
 export function buildStudy(ctx: AppContext, player: PlayerRow): StudyResponse {
   const now = ctx.clock();
   const cooldownHours = ctx.content.config.studyCooldownHours;

@@ -65,7 +65,7 @@ describe('fallbackBackTarget', () => {
     expect(fallbackBackTarget('/story/ch01')).toBe('/');
   });
 
-  it('с занятия возвращает к практикуму дня', () => {
+  it('с занятия возвращает на вкладку «Занятия»', () => {
     expect(fallbackBackTarget('/study/spells')).toBe('/story');
     expect(fallbackBackTarget('/study/potion')).toBe('/story');
   });

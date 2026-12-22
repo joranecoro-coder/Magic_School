@@ -99,7 +99,7 @@ async function completeOnboarding(
   return chosen.body;
 }
 
-describe('«Практикум дня» (занятия)', () => {
+describe('вкладка «Занятия»', () => {
   it('выдаёт три занятия с прогрессией, 12 рунами, 12 ингредиентами и 20 звёздами', async () => {
     const t = await makeApp();
     await completeOnboarding(t);
