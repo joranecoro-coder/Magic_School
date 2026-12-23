@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Crown, Info, Trophy, Users } from 'lucide-react';
 import type { HouseCupRow } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
-import { formatAverage, formatWeekRange, initials, plural, withCount } from '../lib/format';
+import { formatPoints, formatWeekRange, initials, plural, withCount } from '../lib/format';
 import { queryKeys, useMe } from '../lib/queries';
 import { haptic } from '../lib/telegram';
 import { GameCrest } from '../components/Art';
@@ -24,7 +24,7 @@ export function HousePage() {
 
   const cup = cupQuery.data;
   const ownHouse = cup.houses.find((row) => row.isPlayerHouse);
-  const maxAverage = Math.max(1, ...cup.houses.map((row) => row.average));
+  const maxTotal = Math.max(1, ...cup.houses.map((row) => row.totalPoints));
 
   return (
     <div
@@ -52,7 +52,7 @@ export function HousePage() {
           <Trophy size={14} /> Неделя {formatWeekRange(cup.weekStart, cup.weekEnd)}
         </span>
         <h1 className="display">Кубок школы</h1>
-        <p className="lead">Четыре факультета, один кубок. В зачёт идёт средний вклад активного ученика.</p>
+        <p className="lead">Четыре факультета, один кубок. В зачёт идут все очки учеников за неделю — они суммируются.</p>
       </div>
 
       <div className="seg-tabs" role="tablist" aria-label="Разделы Кубка школы">
@@ -86,7 +86,7 @@ export function HousePage() {
         <>
           <section className="cup-columns" aria-label="Столбики факультетов за неделю">
             {cup.houses.map((row) => (
-              <HouseColumn key={row.slug} row={row} maxAverage={maxAverage} />
+              <HouseColumn key={row.slug} row={row} maxTotal={maxTotal} />
             ))}
           </section>
         </>
@@ -168,7 +168,8 @@ export function HousePage() {
           </h2>
           <p className="card-text">{cup.rules}</p>
           <ul className="cup-info__list">
-            <li>Активный участник — ученик, который на этой неделе выполнил хотя бы одно ежедневное задание.</li>
+            <li>В Кубок факультетов идут все очки учеников за неделю: они суммируются, среднее не считается.</li>
+            <li>Активный участник — ученик, который на этой неделе выполнил хотя бы одно задание или занятие либо получил награду за вход.</li>
             <li>Неделя — с понедельника по воскресенье по Москве.</li>
             <li>
               Зельеварение и астрология приносят 100 × множитель очков факультету и +100 Магической пыли. Надетые метла,
@@ -184,10 +185,10 @@ export function HousePage() {
   );
 }
 
-function HouseColumn({ row, maxAverage }: { row: HouseCupRow; maxAverage: number }) {
+function HouseColumn({ row, maxTotal }: { row: HouseCupRow; maxTotal: number }) {
   const isLeader = row.rank === 1 && (row.totalPoints > 0 || row.activeMembers > 0);
-  const percent = Math.max(0, Math.min(100, (row.average / maxAverage) * 100));
-  const fillPercent = row.average > 0 ? Math.max(percent, 4) : 0;
+  const percent = Math.max(0, Math.min(100, (row.totalPoints / maxTotal) * 100));
+  const fillPercent = row.totalPoints > 0 ? Math.max(percent, 4) : 0;
 
   return (
     <div
@@ -212,10 +213,10 @@ function HouseColumn({ row, maxAverage }: { row: HouseCupRow; maxAverage: number
           <div className="cup-column__fill" style={{ height: `${fillPercent}%` }} />
         </div>
         <span className="cup-column__score" style={{ bottom: `calc(${percent}% + 4px)` }}>
-          {formatAverage(row.average)}
+          {formatPoints(row.totalPoints)}
         </span>
       </div>
-      <span className="cup-column__total">{withCount(row.totalPoints, 'очко', 'очка', 'очков')}</span>
+      <span className="cup-column__total">{withCount(row.activeMembers, 'ученик', 'ученика', 'учеников')}</span>
     </div>
   );
 }

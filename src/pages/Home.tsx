@@ -72,6 +72,7 @@ export function HomePage() {
     markIntro.mutate();
   };
   const shortChestName = (chestId: string) => (chestId === 'forged' ? 'Кованый' : chestId === 'star' ? 'Звёздный' : 'Дорожный');
+  const extraUnopened = Math.max(0, home.unopenedChestsCount - (home.hasWelcomeChest ? 1 : 0));
 
   return (
     <div className="home" style={vars({ '--house': house?.colors.primary ?? '#e8b86a', '--house-soft': house?.colors.soft ?? '#f6d9a4' })}>
@@ -79,7 +80,18 @@ export function HomePage() {
         <Link to="/wardrobe?tab=chests" className="home-chest-banner" onClick={() => haptic('select')}>
           <Gift size={18} />
           <span>
-            <strong>У вас есть сундук{home.unopenedChestsCount > 1 ? `ы (${home.unopenedChestsCount})` : ''}!</strong> Проверьте в гардеробе
+            {home.hasWelcomeChest ? (
+              <>
+                <strong>
+                  У вас приветственный сундук{extraUnopened > 0 ? ` и ещё ${withCount(extraUnopened, 'сундук', 'сундука', 'сундуков')}` : ''}!
+                </strong>{' '}
+                Проверьте в гардеробе
+              </>
+            ) : (
+              <>
+                <strong>У вас есть {withCount(home.unopenedChestsCount, 'сундук', 'сундука', 'сундуков')}!</strong> Проверьте в гардеробе
+              </>
+            )}
           </span>
           <ChevronRight size={17} />
         </Link>
@@ -205,6 +217,14 @@ export function HomePage() {
             <GraduationCap size={14} /> Награды за вход
           </span>
           <h2 id="visit-intro-title" className="display">Заходи каждый день!</h2>
+          {home.hasWelcomeChest && (
+            <div className="visit-intro__welcome">
+              <Gift size={16} />
+              <span>
+                <b>У вас приветственный сундук!</b> Он уже ждёт тебя в гардеробе.
+              </span>
+            </div>
+          )}
           <p className="card-text">
             Каждый день за вход ты получаешь очки факультету и сундук. Чем длиннее серия подряд, тем больше очков:
             на 4-й и 6-й день — «Кованый сундук», на 7-й — «Звёздный». Пропустишь день — серия начнётся заново,

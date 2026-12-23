@@ -47,13 +47,10 @@ export function buildHouseCup(ctx: AppContext, player: PlayerRow): HouseCupRespo
   const info = weekInfo(ctx.clock(), ctx.content.config.timezone);
   const houses = ctx.content.houses;
 
-  const raw = houses.map((house) => {
-    const stats = houseWeekStats(ctx, info.weekKey, house.slug);
-    const exact = stats.active > 0 ? stats.total / stats.active : 0;
-    return { house, ...stats, exact, average: Math.round(exact * 10) / 10 };
-  });
+  const raw = houses.map((house) => ({ house, ...houseWeekStats(ctx, info.weekKey, house.slug) }));
 
-  const sorted = [...raw].sort((a, b) => b.exact - a.exact || b.total - a.total || a.house.order - b.house.order);
+  // В Кубок идут все очки учеников факультета: суммируем, а не усредняем.
+  const sorted = [...raw].sort((a, b) => b.total - a.total || b.active - a.active || a.house.order - b.house.order);
   const ranks = new Map(sorted.map((entry, index) => [entry.house.slug, index + 1]));
 
   // Вклад игроков дома игрока (для лидерборда и личной позиции).
@@ -85,7 +82,6 @@ export function buildHouseCup(ctx: AppContext, player: PlayerRow): HouseCupRespo
     rank: ranks.get(entry.house.slug) ?? 0,
     totalPoints: entry.total,
     activeMembers: entry.active,
-    average: entry.average,
     isPlayerHouse: entry.house.slug === player.house_slug,
     topContributors:
       entry.house.slug === player.house_slug
@@ -119,7 +115,6 @@ export function buildHouseCup(ctx: AppContext, player: PlayerRow): HouseCupRespo
       weeklyPoints: playerWeeklyPoints,
       weeklyRank: playerRankIndex >= 0 ? playerRankIndex + 1 : null,
       activeMembers: ownHouse?.activeMembers ?? 0,
-      average: ownHouse?.average ?? 0,
       allTimePoints,
       personalWeeklyPoints: personalPointsTotal(ctx.db, player.id, info.weekKey),
       personalAllTimePoints: personalPointsTotal(ctx.db, player.id),
@@ -127,7 +122,7 @@ export function buildHouseCup(ctx: AppContext, player: PlayerRow): HouseCupRespo
       contributionShare,
     },
     rules:
-      'В зачёт недели идёт средний вклад активного участника факультета: сумма очков делится на число учеников, которые на этой неделе выполнили хотя бы одно задание. Так большой факультет не побеждает только за счёт размера. При равенстве выше факультет с большим суммарным вкладом.',
+      'В зачёт недели идёт сумма всех очков учеников факультета: очки за задания, занятия и награды за вход складываются. Побеждает факультет с наибольшей суммой; при равенстве выше факультет с большим числом активных учеников.',
   };
 }
 

@@ -13,6 +13,9 @@ export function buildHome(ctx: AppContext, player: PlayerRow): HomeResponse {
   const cup = buildHouseCup(ctx, player);
   const leader = cup.houses.find((house) => house.rank === 1) ?? cup.houses[0];
   const ownHouse = cup.houses.find((house) => house.isPlayerHouse);
+  const welcomeChest = ctx.db
+    .prepare("SELECT 1 AS ok FROM player_chests WHERE player_id = ? AND source_key = 'welcome' AND opened_at IS NULL")
+    .get(player.id);
 
   return {
     dailyVisit: buildDailyVisitState(ctx, player.id),
@@ -20,7 +23,6 @@ export function buildHome(ctx: AppContext, player: PlayerRow): HomeResponse {
       leaderName: leader?.name ?? null,
       leaderColor: leader?.colors.primary ?? null,
       playerHouseRank: ownHouse?.rank ?? null,
-      playerHouseAverage: ownHouse?.average ?? null,
       playerWeeklyPoints: cup.player.weeklyPoints,
       standings: cup.houses.map((house) => ({
         slug: house.slug,
@@ -28,12 +30,13 @@ export function buildHome(ctx: AppContext, player: PlayerRow): HomeResponse {
         symbol: house.symbol,
         color: house.colors.primary,
         soft: house.colors.soft,
-        average: house.average,
+        totalPoints: house.totalPoints,
         rank: house.rank,
         isPlayerHouse: house.isPlayerHouse,
       })),
     },
     unopenedChestsCount: unopenedChestsCount(ctx.db, player.id),
+    hasWelcomeChest: Boolean(welcomeChest),
   };
 }
 

@@ -442,7 +442,6 @@ export interface HomeResponse {
     leaderName: string | null;
     leaderColor: string | null;
     playerHouseRank: number | null;
-    playerHouseAverage: number | null;
     playerWeeklyPoints: number;
     /** Короткая таблица для визуальной гонки на главной. */
     standings: {
@@ -451,12 +450,13 @@ export interface HomeResponse {
       symbol: House['symbol'];
       color: string;
       soft: string;
-      average: number;
+      totalPoints: number;
       rank: number;
       isPlayerHouse: boolean;
     }[];
   };
   unopenedChestsCount: number;
+  hasWelcomeChest: boolean;
 }
 
 export interface StoryChapterSummary {
@@ -516,7 +516,6 @@ export interface HouseCupRow {
   rank: number;
   totalPoints: number;
   activeMembers: number;
-  average: number;
   isPlayerHouse: boolean;
   topContributors: { name: string; points: number; isPlayer: boolean }[];
 }
@@ -532,7 +531,6 @@ export interface HouseCupResponse {
     weeklyPoints: number;
     weeklyRank: number | null;
     activeMembers: number;
-    average: number;
     /** Все очки вклада игрока в дом за всё время (без коэффициента). */
     allTimePoints: number;
     /** Личные очки за неделю с учётом коэффициента образа. */

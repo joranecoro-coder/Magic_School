@@ -12,19 +12,23 @@ interface SeedStudent {
 
 // Демо-соседи по домам. Используются ТОЛЬКО при DEMO_MODE=true и DEMO_SEED=true,
 // чтобы Кубок школы не был пустым в локальной демонстрации.
+// Суммы по домам: Арденор 100 (4), Терранор 105 (3), Астровин 105 (2), Морвейн 125 (5).
+// Это специально показывает разницу между суммой очков и средним вкладом.
 const DEMO_STUDENTS: SeedStudent[] = [
-  { key: 'miron', name: 'Мирон', house: 'vspolokh', points: 30 },
-  { key: 'vera', name: 'Вера', house: 'vspolokh', points: 22 },
-  { key: 'timur', name: 'Тимур', house: 'vspolokh', points: 18 },
-  { key: 'lada', name: 'Лада', house: 'tumana', points: 34 },
-  { key: 'elisey', name: 'Елисей', house: 'tumana', points: 26 },
-  { key: 'nika', name: 'Ника', house: 'tumana', points: 14 },
-  { key: 'savva', name: 'Савва', house: 'zerkala', points: 28 },
-  { key: 'agata', name: 'Агата', house: 'zerkala', points: 24 },
-  { key: 'fedor', name: 'Фёдор', house: 'zerkala', points: 16 },
-  { key: 'ulyana', name: 'Ульяна', house: 'korney', points: 26 },
-  { key: 'lev', name: 'Лев', house: 'korney', points: 20 },
-  { key: 'marfa', name: 'Марфа', house: 'korney', points: 18 },
+  { key: 'miron', name: 'Мирон', house: 'vspolokh', points: 40 },
+  { key: 'vera', name: 'Вера', house: 'vspolokh', points: 30 },
+  { key: 'timur', name: 'Тимур', house: 'vspolokh', points: 20 },
+  { key: 'galena', name: 'Гелена', house: 'vspolokh', points: 10 },
+  { key: 'ulyana', name: 'Ульяна', house: 'korney', points: 50 },
+  { key: 'lev', name: 'Лев', house: 'korney', points: 35 },
+  { key: 'marfa', name: 'Марфа', house: 'korney', points: 20 },
+  { key: 'savva', name: 'Савва', house: 'zerkala', points: 60 },
+  { key: 'agata', name: 'Агата', house: 'zerkala', points: 45 },
+  { key: 'lada', name: 'Лада', house: 'tumana', points: 35 },
+  { key: 'elisey', name: 'Елисей', house: 'tumana', points: 30 },
+  { key: 'nika', name: 'Ника', house: 'tumana', points: 25 },
+  { key: 'orfey', name: 'Орфей', house: 'tumana', points: 20 },
+  { key: 'vesta', name: 'Веста', house: 'tumana', points: 15 },
 ];
 
 export function ensureDemoSeed(ctx: AppContext): void {

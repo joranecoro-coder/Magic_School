@@ -36,11 +36,6 @@ export function questionsWord(n: number): string {
   return plural(n, 'вопрос', 'вопроса', 'вопросов');
 }
 
-/** 23.3 → '23,3' (средний вклад в Кубке). */
-export function formatAverage(n: number): string {
-  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
-}
-
 /** 19 → '19', 9.5 → '9,5', 12.75 → '12,75' (личные очки без потери дробной части). */
 export function formatPoints(n: number): string {
   const rounded = Math.round(n * 100) / 100;

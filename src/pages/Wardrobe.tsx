@@ -10,6 +10,7 @@ import type {
   OpenChestResponse,
   PaymentStatusResponse,
   Rarity,
+  UnopenedChest,
   WardrobeItem,
 } from '@shared/types';
 import { ITEM_TYPE_LABELS, RARITY_META, RARITY_ORDER, SLOT_LABELS, SLOT_ORDER } from '@shared/constants';
@@ -206,6 +207,22 @@ export function WardrobePage() {
     .map((id) => data.chests.find((chest) => chest.id === id))
     .filter((chest): chest is (typeof data.chests)[number] => Boolean(chest));
 
+  // Одинаковые закрытые сундуки складываются в одну строку: «Дорожный ×2».
+  const unopenedGroups = Array.from(
+    data.unopened
+      .reduce((groups, entry) => {
+        const group = groups.get(entry.chestId);
+        if (group) {
+          group.entries.push(entry);
+          group.quantity += 1;
+        } else {
+          groups.set(entry.chestId, { chestId: entry.chestId, chest: entry.chest, entries: [entry], quantity: 1 });
+        }
+        return groups;
+      }, new Map<string, { chestId: string; chest: UnopenedChest['chest']; entries: UnopenedChest[]; quantity: number }>())
+      .values(),
+  );
+
   return (
     <div
       className={cx('wardrobe-page', section === 'overview' && 'wardrobe-page--fit')}
@@ -358,20 +375,25 @@ export function WardrobePage() {
 
       {section === 'chests' && (
         <>
-          {data.unopened.length > 0 && (
+          {unopenedGroups.length > 0 && (
             <>
               <SectionTitle title="Закрытые сундуки" hint="Подарки и купленные сундуки — открой их бесплатно" />
               <div className="chest-list">
-                {data.unopened.map((entry) => {
+                {unopenedGroups.map((group) => {
+                  const entry = group.entries[0]!;
                   const payload = { chestRowId: entry.id };
                   const busy = openChest.isPending && openChest.variables && chestKey(openChest.variables) === chestKey(payload);
+                  const sourceLabel = group.entries.map((item) => item.sourceLabel).join(' · ');
                   return (
-                    <div key={entry.id} className="chest-row" style={vars({ '--chest': entry.chest.accent })}>
-                      <ChestArt chest={entry.chest} size={78} />
+                    <div key={group.chestId} className="chest-row" style={vars({ '--chest': group.chest.accent })}>
+                      <ChestArt chest={group.chest} size={78} />
                       <div className="chest-row__info">
-                        <strong>{entry.chest.name}</strong>
-                        <span>{entry.sourceLabel}</span>
-                        <span className="chest-row__sub">{entry.chest.subtitle}</span>
+                        <strong className="chest-row__title">
+                          {group.chest.name}
+                          {group.quantity > 1 && <span className="chest-row__count">×{group.quantity}</span>}
+                        </strong>
+                        <span>{sourceLabel}</span>
+                        <span className="chest-row__sub">{group.chest.subtitle}</span>
                       </div>
                       <Button
                         size="sm"
