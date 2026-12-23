@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Flame, Gift, Info, Sparkles, Trophy, User } from 'lucide-react';
+import { BookOpen, Info, Sparkles, Trophy, User } from 'lucide-react';
 import { api } from '../lib/api';
-import { formatPoints, withCount } from '../lib/format';
+import { formatPoints } from '../lib/format';
 import { queryKeys, useMe } from '../lib/queries';
 import { isTelegramEnvironment, setDemoUser } from '../lib/telegram';
 import { GameCrest } from '../components/Art';
@@ -11,7 +11,6 @@ import { Button, Card, SectionTitle, vars } from '../components/Ui';
 
 export function ProfilePage() {
   const { data: me } = useMe();
-  const storyQuery = useQuery({ queryKey: queryKeys.story, queryFn: api.getStory });
   const cupQuery = useQuery({ queryKey: queryKeys.houseCup, queryFn: api.getHouseCup });
   const [demoName, setDemoName] = useState('');
 
@@ -69,41 +68,24 @@ export function ProfilePage() {
         <div className="stat-card">
           <BookOpen size={17} />
           <strong>{player.practiceCount}</strong>
-          <span>практик пройдено</span>
-        </div>
-        <div className="stat-card">
-          <Flame size={17} />
-          <strong>{withCount(player.streakCurrent, 'день', 'дня', 'дней')}</strong>
-          <span>серия сейчас</span>
+          <span>заданий выполнено</span>
         </div>
         <div className="stat-card">
           <Sparkles size={17} />
           <strong>
             {player.dust} {dustWord}
           </strong>
-          <span>в копилке</span>
+          <span>Магической пыли в копилке</span>
         </div>
         <div className="stat-card">
           <Trophy size={17} />
           <strong>{cupQuery.data ? `${formatPoints(cupQuery.data.player.weeklyPoints)} очков` : '…'}</strong>
-          <span>вклад дому за неделю</span>
+          <span>очков факультету за неделю</span>
         </div>
         <div className="stat-card">
           <Sparkles size={17} />
           <strong>{formatPoints(player.personalPoints)}</strong>
           <span>личных очков всего</span>
-        </div>
-        <div className="stat-card">
-          <User size={17} />
-          <strong>{withCount(player.streakBest, 'день', 'дня', 'дней')}</strong>
-          <span>лучшая серия</span>
-        </div>
-        <div className="stat-card">
-          <Gift size={17} />
-          <strong>
-            {storyQuery.data ? `${storyQuery.data.completedCount} / ${storyQuery.data.chapters.length}` : '…'}
-          </strong>
-          <span>глав прочитано</span>
         </div>
       </div>
 
@@ -124,10 +106,7 @@ export function ProfilePage() {
               <b>Множитель.</b> База ×1.00; надетые предметы дают +0.05 (обычный), +0.10 (элитный) и +0.15 (мифический), максимум ×1.45. Палочка множитель не меняет.
             </li>
             <li>
-              <b>Кубок школы.</b> Недельная гонка по среднему вкладу активного ученика: ежедневные задания приносят очки с учётом множителя. При равенстве решает сумма очков.
-            </li>
-            <li>
-              <b>Сюжет.</b> Главы открываются после 0, 3, 6 и 9 практик; за выбор в главе — {config.chapterRewardDust} пыли.
+              <b>Кубок школы.</b> Недельная гонка по среднему вкладу активного ученика: ежедневные задания приносят очки с учётом множителя. Вкладка «Кубок факультетов» показывает гонку, «Рейтинг факультета» — лучших учеников недели.
             </li>
             <li>
               <b>Сундуки и вечная коллекция.</b> Все 36 предметов открываются из сундуков и остаются в коллекции навсегда. Дубликаты распыляются в пыль: обычный +50, элитный +120, мифический +300. «Дорожный» — 300 пыли, «Кованый» — 1000 пыли раз в 24 часа, 75 ⭐ или бесплатно за каждых {config.referral.activePerChest} активных друзей, «Звёздный» — 250 ⭐ с гарантией мифического предмета на 5-м открытии.

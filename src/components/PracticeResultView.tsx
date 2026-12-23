@@ -57,7 +57,7 @@ export function PracticeResultView({ result, accent, houseName, onHome }: Practi
           </div>
         </div>
         <div className="result-hero__body">
-          <span className="eyebrow">{isDaily ? 'Практика дня пройдена' : 'Большой практикум пройден'}</span>
+          <span className="eyebrow">Задание выполнено</span>
           <h2>{result.title}</h2>
           <div className="result-hero__chips">
             {result.pointsAwarded > 0 ? (

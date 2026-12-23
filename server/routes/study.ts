@@ -201,7 +201,9 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
             nowIso,
           );
         if (result.dustAwarded && result.dustAwarded > 0) {
-          ctx.db.prepare('UPDATE players SET dust = dust + ? WHERE id = ?').run(result.dustAwarded, fresh.id);
+          ctx.db.prepare('UPDATE players SET dust = dust + ?, practice_count = practice_count + 1 WHERE id = ?').run(result.dustAwarded, fresh.id);
+        } else {
+          ctx.db.prepare('UPDATE players SET practice_count = practice_count + 1 WHERE id = ?').run(fresh.id);
         }
         maybeRewardReferrer(ctx, fresh.id, nowIso);
       }

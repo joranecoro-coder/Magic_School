@@ -57,9 +57,10 @@ export function welcomeText(academyName: string): string {
     `✉️ Тебе письмо из «${academyName}».`,
     '',
     'Внутри — испытание палочки, распределение Компасом Призвания и твой дом.',
-    'Каждый день: короткая практика на 3 минуты, очки дому, главы истории и сундуки с редкими находками.',
+    'Каждый день — два задания: зельеварение и астрология. За них дают очки факультету и Магическую пыль.',
+    'Сундуки приносят мётлы, артефакты и питомцев в вечную коллекцию, а надетые предметы увеличивают множитель очков.',
     '',
-    'Открой письмо — магия начинается с первого шага.',
+    'Нажми «Открыть академию» — магия начинается с первого шага.',
   ].join('\n');
 }
 
@@ -79,7 +80,7 @@ export function buildStartReply(ctx: AppContext, chatId: number, refCode?: strin
     ...(hasHttps
       ? {
           reply_markup: {
-            inline_keyboard: [[{ text: 'Открыть письмо', web_app: { url: appUrl } }]],
+            inline_keyboard: [[{ text: 'Открыть академию', web_app: { url: appUrl } }]],
           },
         }
       : {}),
@@ -125,7 +126,7 @@ export async function handleTelegramUpdate(ctx: AppContext, update: TelegramUpda
   if (text.startsWith('/help')) {
     await callTelegram(ctx.botToken, 'sendMessage', {
       chat_id: chatId,
-      text: 'Нажми «Открыть письмо» в меню или отправь /start, чтобы войти в академию. Практика дня, главы истории и сундуки — внутри приложения.',
+      text: 'Нажми «Открыть академию» в меню или отправь /start, чтобы войти в академию. Внутри — два ежедневных задания, сундуки, вечная коллекция, гардероб и Кубок школы.',
     });
   }
 }
@@ -150,7 +151,7 @@ export async function setupTelegramWebhook(params: {
   });
   const commands = await callTelegram(botToken, 'setMyCommands', {
     commands: [
-      { command: 'start', description: 'Открыть письмо из академии' },
+      { command: 'start', description: 'Открыть академию' },
       { command: 'help', description: 'Как играть' },
     ],
   });

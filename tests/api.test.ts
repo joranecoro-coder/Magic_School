@@ -567,6 +567,23 @@ describe('API: новая система сундуков, коллекции и
     expect(webhook.statusCode).toBe(401);
   });
 
+  it('загружает картинку для сторис и отдаёт её по публичной ссылке без авторизации', async () => {
+    const t = await makeApp();
+    await completeOnboarding(t);
+    const binary = Buffer.alloc(200, 7);
+    const upload = await t.post<{ id: string; url: string }>('/api/share/image', {
+      dataUrl: `data:image/png;base64,${binary.toString('base64')}`,
+    });
+    expect(upload.status).toBe(200);
+    expect(upload.body.id).toMatch(/^[a-f0-9-]+$/);
+    expect(upload.body.url).toContain(`/share/${upload.body.id}.png`);
+    const path = new URL(upload.body.url).pathname;
+    const fetched = await t.app.inject({ method: 'GET', url: path });
+    expect(fetched.statusCode).toBe(200);
+    expect(fetched.headers['content-type']).toContain('image/png');
+    expect(fetched.rawPayload.length).toBe(200);
+  });
+
   it('ограничивает доступ по списку ALLOWED_TELEGRAM_IDS', async () => {
     const t = await makeApp({ allowedTelegramIds: ['demo:tester'] });
     expect((await t.get<MeResponse>('/api/me')).status).toBe(200);

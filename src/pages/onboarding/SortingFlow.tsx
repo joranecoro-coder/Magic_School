@@ -157,7 +157,7 @@ function SortingResultView({ data }: { data: Awaited<ReturnType<typeof api.getSo
             equipped={me.equipped}
             size={232}
             className="result-stage__char"
-            ariaLabel={`${me.character.name} в мантии дома ${house.name}`}
+            ariaLabel={`${me.character.name} в цветах дома ${house.name}`}
           />
         )}
         <div className="result-stage__badge result-stage__badge--crest">
@@ -218,7 +218,7 @@ function SortingResultView({ data }: { data: Awaited<ReturnType<typeof api.getSo
         </Button>
       </div>
       <p className="onboarding__foot">
-        Факультет выбирается один раз и остаётся с тобой до конца сезона — изменить его будет нельзя. Тебя ждут мантия, учебная метла и приветственный сундук.
+        Факультет выбирается один раз и остаётся с тобой до конца сезона — изменить его будет нельзя. Тебя ждут два ежедневных задания, сундуки с находками и вечная коллекция.
       </p>
     </div>
   );

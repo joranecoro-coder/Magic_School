@@ -150,6 +150,10 @@ export const api = {
   buyStarsChest: (chestId: string) => request<BuyChestResponse>('/payments/chest', { method: 'POST', body: { chestId } }),
   getPayment: (paymentId: number) => request<PaymentStatusResponse>(`/payments/${paymentId}`),
 
+  // Картинка для шаринга / сторис
+  uploadShareCard: (dataUrl: string) =>
+    request<{ id: string; url: string }>('/share/image', { method: 'POST', body: { dataUrl } }),
+
   // Друзья (рефералы)
   getReferrals: () => request<ReferralsResponse>('/referrals'),
   bindReferral: (code: string) => request<BindReferralResponse>('/referrals/bind', { method: 'POST', body: { code } }),

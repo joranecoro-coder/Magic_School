@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Flame, GraduationCap, Sparkles, Trophy } from 'lucide-react';
+import { ChevronRight, GraduationCap, Sparkles, Trophy } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import { formatDayShort, withCount } from '../lib/format';
 import { queryKeys, useMe } from '../lib/queries';
@@ -78,7 +78,7 @@ export function HomePage() {
           </div>
           <div className="home-hero__stats">
             <span>
-              <Flame size={15} /> {withCount(player.streakCurrent, 'день', 'дня', 'дней')}
+              <GraduationCap size={15} /> {withCount(player.practiceCount, 'задание', 'задания', 'заданий')}
             </span>
             <span>
               <Sparkles size={15} /> {player.dust} {dustWord}

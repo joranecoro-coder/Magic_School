@@ -16,6 +16,8 @@ import { registerStoryRoutes } from './routes/story';
 import { registerStudyRoutes } from './routes/study';
 import { registerWardrobeRoutes } from './routes/wardrobe';
 import { registerDailyTasksRoutes } from './routes/daily-tasks';
+import { registerShareRoutes } from './routes/share';
+import { getShareImage } from './share-images';
 import { ensureDemoSeed } from './seed';
 
 export interface CreateAppOptions extends AppOptions {
@@ -66,6 +68,14 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Created
     },
   }));
 
+  // Публичная ссылка на временную картинку для Telegram Stories / шаринга.
+  app.get<{ Params: { file: string } }>('/share/:file', async (req, reply) => {
+    const id = req.params.file.replace(/\.png$/i, '');
+    const data = getShareImage(id);
+    if (!data) return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Картинка не найдена' } });
+    return reply.type('image/png').header('Cache-Control', 'public, max-age=3600').send(data);
+  });
+
   // Вебхук Telegram: без initData-авторизации, но с проверкой секрета.
   app.post('/api/telegram/webhook', async (req, reply) => {
     const provided = req.headers['x-telegram-bot-api-secret-token'];
@@ -99,6 +109,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Created
       registerStudyRoutes(api, ctx);
       registerDailyTasksRoutes(api, ctx);
       registerWardrobeRoutes(api, ctx);
+      registerShareRoutes(api, ctx);
       registerReferralsRoutes(api, ctx);
       registerPaymentsRoutes(api, ctx);
     },

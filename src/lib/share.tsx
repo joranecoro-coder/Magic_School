@@ -192,7 +192,7 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
       </g>
     );
   } else {
-    title = data.result.kind === 'daily' ? 'Практика дня' : 'Большой практикум';
+    title = 'Выполненное задание';
     subtitle = data.result.title;
     const percent = data.result.maxScore > 0 ? data.result.score / data.result.maxScore : 0;
     badge = (
@@ -436,7 +436,7 @@ function PanelContent({ data, accent, soft }: { data: ShareCardData; accent: str
         );
       })}
       <text x="112" y="1160" fontFamily={BODY} fontSize="24" fontWeight="500" fill={MUTED}>
-        {result.score === result.maxScore ? 'Идеальный результат. Так держать!' : 'Каждая практика делает магию сильнее.'}
+        {result.score === result.maxScore ? 'Идеальный результат. Так держать!' : 'Каждое задание делает магию сильнее.'}
       </text>
     </g>
   );
