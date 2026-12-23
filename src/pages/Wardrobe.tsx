@@ -309,7 +309,7 @@ export function WardrobePage() {
                   showWand
                   size={360}
                   className="char-stage__char wardrobe-stage__char"
-                  ariaLabel={`${character.name} в полном образе`}
+                  ariaLabel={`${me.player.displayName} в полном образе`}
                 />
               ) : house ? (
                 <GameCrest house={house} size={150} className="char-stage__char" />

@@ -69,7 +69,7 @@ export function CharacterVisual(props: CharacterProps) {
           width={size}
           height={height}
           className={cx('student-portrait', animated && 'student-portrait--animated')}
-          alt={ariaLabel ?? `Персонаж ${character.name}`}
+          alt={ariaLabel ?? 'Твой образ'}
           loading="lazy"
           decoding="async"
         />

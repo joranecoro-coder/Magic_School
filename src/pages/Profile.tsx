@@ -38,7 +38,7 @@ export function ProfilePage() {
               equipped={equipped}
               wandColor={starterWand?.color}
               size={186}
-              ariaLabel={`${character.name} из дома ${house?.name ?? 'академии'}`}
+              ariaLabel={`${player.displayName} из дома ${house?.name ?? 'академии'}`}
             />
           ) : house ? (
             <GameCrest house={house} size={96} />

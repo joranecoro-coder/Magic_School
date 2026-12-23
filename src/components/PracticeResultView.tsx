@@ -32,7 +32,7 @@ export function PracticeResultView({ result, accent, houseName, onHome }: Practi
               equipped={me.equipped}
               wandColor={me.starterWand?.color}
               size={196}
-              ariaLabel={`${me.character.name} после практики`}
+              ariaLabel={`${me.player.displayName} после практики`}
             />
           )}
           <div className="result-hero__ring result-hero__ring--badge">

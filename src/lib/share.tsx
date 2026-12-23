@@ -172,8 +172,8 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
       </g>
     );
   } else if (data.kind === 'sorting') {
-    title = data.character?.portrait ? data.character.name : `Факультет ${data.house.name}`;
-    subtitle = data.character?.portrait ? `Ученик факультета ${data.house.name}` : data.house.motto;
+    title = data.character?.portrait ? data.playerName : `Факультет ${data.house.name}`;
+    subtitle = data.character?.portrait ? `Твой образ · ученик факультета ${data.house.name}` : data.house.motto;
     badge = (
       <g transform="translate(846 118)">
         <circle cx="80" cy="80" r="84" fill={data.house.colors.primary} fillOpacity="0.14" />

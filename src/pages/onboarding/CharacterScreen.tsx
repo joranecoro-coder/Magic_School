@@ -52,8 +52,10 @@ export function CharacterScreen() {
 
       <div className="onboarding__head onboarding__head--center">
         <span className="eyebrow">Шаг 4 из 4 · {me.house?.name}</span>
-        <h1 className="display display--center">Кто идёт в академию?</h1>
-        <p className="lead lead--center">Выбери ученика своего факультета: один парень и одна девушка, в цветах твоего дома.</p>
+        <h1 className="display display--center">Выбери свой образ</h1>
+        <p className="lead lead--center">
+          Ты — {me.player.displayName}, ученик факультета {me.house.name}. Выбери портрет, который станет тобой в академии.
+        </p>
       </div>
 
       <div className="char-stage char-stage--picker" style={vars({ '--stage-glow': `${selected.accent}55` })}>
@@ -66,15 +68,15 @@ export function CharacterScreen() {
           casting={casting}
           size={248}
           className="char-stage__char"
-          ariaLabel={`Персонаж ${selected.name}`}
+          ariaLabel={`Твой образ — ${me.player.displayName}`}
         />
         <div className="char-stage__caption">
           <span className="char-stage__name">
-            <strong>{selected.name}</strong>
+            <strong>{me.player.displayName}</strong>
             <span>{selected.title}</span>
           </span>
           <span className="pill pill--accent">
-            <UserRound size={13} /> ученик
+            <UserRound size={13} /> твой образ
           </span>
         </div>
       </div>
@@ -101,14 +103,20 @@ export function CharacterScreen() {
               setSelectedId(character.id);
             }}
           >
-            <CharacterArt character={character} house={me.house} size={70} animated={false} />
-            <span className="char-pick__name">{character.name}</span>
+            <CharacterArt
+              character={character}
+              house={me.house}
+              size={70}
+              animated={false}
+              ariaLabel={`${me.player.displayName} — ${character.gender === 'male' ? 'юноша' : 'девушка'}`}
+            />
+            <span className="char-pick__name">{character.gender === 'male' ? 'Юноша' : 'Девушка'}</span>
           </button>
         ))}
       </div>
 
       <Card className="char-about">
-        <p className="char-about__title">{selected.title}</p>
+        <p className="char-about__title">Твой образ · {selected.title}</p>
         <p className="card-text">{selected.description}</p>
       </Card>
 
