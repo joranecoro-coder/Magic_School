@@ -1,9 +1,13 @@
 import type { FastifyInstance } from 'fastify';
-import type { HomeResponse } from '../../shared/types';
-import { unopenedChestsCount, type AppContext, type PlayerRow } from '../context';
+import type { ClaimDailyVisitResponse, HomeResponse } from '../../shared/types';
+import { getPlayerById, grantChests, unopenedChestsCount, type AppContext, type PlayerRow } from '../context';
+import { transaction } from '../db';
+import { conflict } from '../errors';
+import { buildDailyVisitState, claimDailyVisitRow } from '../game/daily-visits';
+import { maybeRewardReferrer } from '../game/referrals';
 import { ensureDemoSeed } from '../seed';
 import { buildHouseCup } from './house';
-import { sendMe, route } from './helpers';
+import { requireReady, sendMe, route } from './helpers';
 
 export function buildHome(ctx: AppContext, player: PlayerRow): HomeResponse {
   const cup = buildHouseCup(ctx, player);
@@ -11,6 +15,7 @@ export function buildHome(ctx: AppContext, player: PlayerRow): HomeResponse {
   const ownHouse = cup.houses.find((house) => house.isPlayerHouse);
 
   return {
+    dailyVisit: buildDailyVisitState(ctx, player.id),
     cup: {
       leaderName: leader?.name ?? null,
       leaderColor: leader?.colors.primary ?? null,
@@ -45,4 +50,37 @@ export function registerMiscRoutes(app: FastifyInstance, ctx: AppContext): void 
     '/home',
     route(async (req) => buildHome(ctx, req.player)),
   );
+
+  app.post('/home/visit', async (req): Promise<ClaimDailyVisitResponse> => {
+    requireReady(req);
+    const nowIso = ctx.clock().toISOString();
+    return transaction(ctx.db, () => {
+      const fresh = getPlayerById(ctx.db, req.player.id) ?? req.player;
+      if (!fresh.house_slug) throw conflict('NO_HOUSE', 'Сначала пройдите распределение');
+      const state = buildDailyVisitState(ctx, fresh.id);
+      if (state.claimedToday) throw conflict('ALREADY_CLAIMED', 'Награда за сегодня уже получена');
+      const claimed = claimDailyVisitRow(ctx, fresh.id, fresh.house_slug, nowIso);
+      const chestsGranted = grantChests(
+        ctx.db,
+        ctx.content,
+        fresh.id,
+        [
+          {
+            chestId: claimed.chestId,
+            sourceKey: `visit:${claimed.gameDay}`,
+            sourceLabel: `Ежедневный вход · день ${claimed.streakDay}`,
+          },
+        ],
+        nowIso,
+      );
+      maybeRewardReferrer(ctx, fresh.id, nowIso);
+      return {
+        claimed: true,
+        streakDay: claimed.streakDay,
+        pointsAwarded: claimed.pointsAwarded,
+        chestsGranted,
+        dailyVisit: buildDailyVisitState(ctx, fresh.id),
+      };
+    });
+  });
 }

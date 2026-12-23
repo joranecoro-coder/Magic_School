@@ -4,12 +4,11 @@ import { api, errorMessage } from '../../lib/api';
 import { queryKeys, useInvalidate, useMe } from '../../lib/queries';
 import { haptic } from '../../lib/telegram';
 import { WandArt } from '../../components/Art';
-import { CharacterVisual } from '../../components/Character';
 import { Quiz } from '../../components/Quiz';
 import { ShareCardButton } from '../../components/ShareCard';
 import { useToast } from '../../components/Toast';
-import { Button, Card, ErrorState, ScreenLoader, vars } from '../../components/Ui';
-import { Fact, OnboardingHeader, ScoreRows } from './Steps';
+import { Button, ErrorState, ScreenLoader, vars } from '../../components/Ui';
+import { OnboardingHeader } from './Steps';
 
 /**
  * Испытание палочки: тест (9 вопросов) → результат.
@@ -86,7 +85,7 @@ function WandTestView({
   });
 
   return (
-    <div className="onboarding">
+    <div className="onboarding onboarding--test">
       <OnboardingHeader step={2} />
       <div className="onboarding__head">
         <span className="eyebrow">Шаг 2 из 4</span>
@@ -126,35 +125,14 @@ function WandResultView({ data }: { data: Awaited<ReturnType<typeof api.getWandR
     },
   });
 
-  const rows = data.scores.map((row) => ({
-    id: row.wandId,
-    name: row.name,
-    percent: row.percent,
-    highlight: row.wandId === data.wand.id,
-    color: row.wandId === data.wand.id ? data.wand.color : undefined,
-  }));
-
   return (
     <div className="onboarding onboarding--wand-result" style={vars({ '--wand': data.wand.color, '--stage-glow': `${data.wand.color}66` })}>
       <OnboardingHeader step={2} />
 
       <div className="result-stage result-stage--wand">
         <div className="result-stage__halo" aria-hidden="true" />
-        {me?.character ? (
-          <CharacterVisual
-            character={me.character}
-            house={me.house}
-            equipped={me.equipped}
-            wandColor={data.wand.color}
-            size={232}
-            className="result-stage__char"
-            ariaLabel={`${me.character.name} с палочкой ${data.wand.name}`}
-          />
-        ) : (
-          <WandArt wand={data.wand} size={176} />
-        )}
-        <div className="result-stage__badge">
-          <WandArt wand={data.wand} size={86} />
+        <div className="wand-reveal">
+          <WandArt wand={data.wand} size={204} />
         </div>
       </div>
 
@@ -163,18 +141,6 @@ function WandResultView({ data }: { data: Awaited<ReturnType<typeof api.getWandR
         <h1 className="display display--center">{data.wand.name}</h1>
         <p className="lead lead--center">{data.wand.description}</p>
       </div>
-
-      <Card className="facts-grid">
-        <Fact label="Древесина" value={data.wand.wood} />
-        <Fact label="Сердцевина" value={data.wand.core} />
-        <Fact label="Длина" value={data.wand.length} />
-        <Fact label="Свойство" value={data.wand.property} />
-      </Card>
-
-      <Card>
-        <h3 className="card-title">Как палочка тебя услышала</h3>
-        <ScoreRows rows={rows} />
-      </Card>
 
       <div className="onboarding__actions">
         <ShareCardButton
@@ -195,7 +161,7 @@ function WandResultView({ data }: { data: Awaited<ReturnType<typeof api.getWandR
           }}
         />
         <Button size="lg" full loading={confirm.isPending} onClick={() => confirm.mutate()} icon={<Check size={18} />}>
-          Подтвердить палочку
+          Взять палочку
         </Button>
       </div>
       <p className="onboarding__foot">Палочка выбирается один раз и остаётся с тобой до конца сезона — изменить её будет нельзя.</p>

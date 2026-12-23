@@ -4,12 +4,11 @@ import { api, errorMessage } from '../../lib/api';
 import { queryKeys, useInvalidate, useMe } from '../../lib/queries';
 import { haptic } from '../../lib/telegram';
 import { CompassArt, GameCrest } from '../../components/Art';
-import { CharacterVisual } from '../../components/Character';
 import { Quiz } from '../../components/Quiz';
 import { ShareCardButton } from '../../components/ShareCard';
 import { useToast } from '../../components/Toast';
 import { Button, Card, ErrorState, ScreenLoader, vars } from '../../components/Ui';
-import { OnboardingHeader, ScoreRows } from './Steps';
+import { OnboardingHeader } from './Steps';
 
 /**
  * Распределение Компасом Призвания: тест (9 вопросов) → факультет.
@@ -86,7 +85,7 @@ function SortingTestView({
   });
 
   return (
-    <div className="onboarding">
+    <div className="onboarding onboarding--test">
       <OnboardingHeader step={3} />
       <div className="onboarding__head onboarding__head--compass">
         <CompassArt size={104} className="compass-hero" />
@@ -128,14 +127,6 @@ function SortingResultView({ data }: { data: Awaited<ReturnType<typeof api.getSo
     },
   });
 
-  const rows = data.scores.map((row) => ({
-    id: row.houseSlug,
-    name: row.name,
-    percent: row.percent,
-    highlight: row.houseSlug === house.slug,
-    color: row.houseSlug === house.slug ? house.colors.soft : row.color,
-  }));
-
   return (
     <div
       className="onboarding onboarding--house"
@@ -150,18 +141,8 @@ function SortingResultView({ data }: { data: Awaited<ReturnType<typeof api.getSo
 
       <div className="result-stage result-stage--house">
         <div className="result-stage__halo" aria-hidden="true" />
-        {me?.character && (
-          <CharacterVisual
-            character={me.character}
-            house={house}
-            equipped={me.equipped}
-            size={232}
-            className="result-stage__char"
-            ariaLabel={`${me.character.name} в цветах дома ${house.name}`}
-          />
-        )}
-        <div className="result-stage__badge result-stage__badge--crest">
-          <GameCrest house={house} size={108} />
+        <div className="house-crest-reveal">
+          <GameCrest house={house} size={176} />
         </div>
       </div>
 
@@ -180,18 +161,12 @@ function SortingResultView({ data }: { data: Awaited<ReturnType<typeof api.getSo
         ))}
       </div>
 
-      <Card>
-        <h3 className="card-title">Голос Компаса</h3>
-        <ScoreRows rows={rows} />
-      </Card>
-
       <Card className="house-lore">
         <div className="house-lore__facts">
           <span>Стихия: {house.element}</span>
           <span>Ветер: {house.wind}</span>
           <span>Символ: {house.symbolName}</span>
         </div>
-        <p className="house-lore__shadow">Теневая сторона: {house.shadow}</p>
       </Card>
 
       <div className="onboarding__actions">

@@ -15,6 +15,7 @@ export interface TelegramWebApp {
   openInvoice?: (url: string, callback?: (status: string) => void) => void;
   openTelegramLink?: (url: string) => void;
   shareToStory?: (mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }) => void;
+  shareMessage?: (preparedMessageId: string) => void;
   BackButton?: {
     isVisible?: boolean;
     show: () => void;

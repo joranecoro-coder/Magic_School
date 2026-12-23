@@ -409,7 +409,34 @@ export interface WeeklyPracticeResponse {
   result?: PracticeResult;
 }
 
+export interface DailyVisitDay {
+  day: number;
+  points: number;
+  chestId: string;
+  chestName: string;
+}
+
+export interface DailyVisitState {
+  gameDay: string;
+  claimedToday: boolean;
+  streakDay: number;
+  points: number;
+  chestId: string;
+  chestName: string;
+  nextAvailableAt: string | null;
+  schedule: DailyVisitDay[];
+}
+
+export interface ClaimDailyVisitResponse {
+  claimed: boolean;
+  streakDay: number;
+  pointsAwarded: number;
+  chestsGranted: GrantedChest[];
+  dailyVisit: DailyVisitState;
+}
+
 export interface HomeResponse {
+  dailyVisit: DailyVisitState;
   cup: {
     leaderName: string | null;
     leaderColor: string | null;

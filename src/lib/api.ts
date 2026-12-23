@@ -2,6 +2,7 @@ import type {
   ApiErrorShape,
   BindReferralResponse,
   BuyChestResponse,
+  ClaimDailyVisitResponse,
   CollectionResponse,
   DailyPracticeResponse,
   DailyTasksResponse,
@@ -100,6 +101,7 @@ export function errorMessage(error: unknown): string {
 export const api = {
   getMe: () => request<MeResponse>('/me'),
   getHome: () => request<HomeResponse>('/home'),
+  claimDailyVisit: () => request<ClaimDailyVisitResponse>('/home/visit', { method: 'POST' }),
 
   // Онбординг
   readLetter: () => request<MeResponse>('/onboarding/letter/read', { method: 'POST' }),
@@ -153,6 +155,11 @@ export const api = {
   // Картинка для шаринга / сторис
   uploadShareCard: (dataUrl: string) =>
     request<{ id: string; url: string }>('/share/image', { method: 'POST', body: { dataUrl } }),
+  prepareTelegramShare: (dataUrl: string, caption: string) =>
+    request<{ prepared_message_id: string; url: string }>('/share/telegram', {
+      method: 'POST',
+      body: { dataUrl, caption },
+    }),
 
   // Друзья (рефералы)
   getReferrals: () => request<ReferralsResponse>('/referrals'),

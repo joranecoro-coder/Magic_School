@@ -59,7 +59,10 @@ export function WardrobePage() {
   const wardrobeQuery = useQuery({ queryKey: queryKeys.wardrobe, queryFn: api.getWardrobe });
   const collectionQuery = useQuery({ queryKey: queryKeys.collection, queryFn: api.getCollection });
 
-  const [section, setSection] = useState<'overview' | 'chests' | 'collection'>('overview');
+  const initialTab = new URLSearchParams(window.location.search).get('tab');
+  const [section, setSection] = useState<'overview' | 'chests' | 'collection'>(
+    initialTab === 'chests' ? 'chests' : initialTab === 'collection' ? 'collection' : 'overview',
+  );
   const [pickerSlot, setPickerSlot] = useState<EquipmentSlot | null>(null);
   const [wandOpen, setWandOpen] = useState(false);
   const [reveal, setReveal] = useState<OpenChestResponse | null>(null);
@@ -292,7 +295,7 @@ export function WardrobePage() {
               )}
               <div className="char-stage__caption">
                 <span className="char-stage__name">
-                  <strong>{character?.name ?? me.player.displayName}</strong>
+                  <strong>{me.player.displayName}</strong>
                   <span>{house ? `Дом ${house.name}` : 'Академия'}</span>
                 </span>
                 <span className="pill pill--gold wardrobe-coef" title="Итоговый множитель очков">

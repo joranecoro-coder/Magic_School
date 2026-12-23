@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Camera, Download, Loader2, MessageCircle, Phone, Send, Share2, Sparkles } from 'lucide-react';
 import { api } from '../lib/api';
 import { buildShareSvg, svgToPng, type ShareCardData } from '../lib/share';
-import { getWebApp, haptic, isTelegramEnvironment, openTelegramLink } from '../lib/telegram';
+import { getWebApp, haptic, isTelegramEnvironment } from '../lib/telegram';
 import { useToast } from './Toast';
 import { Button, Modal } from './Ui';
 
@@ -61,6 +61,7 @@ function ShareCardModal({ open, onClose, data }: { open: boolean; onClose: () =>
   const [blob, setBlob] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
   const [storyBusy, setStoryBusy] = useState(false);
+  const [telegramBusy, setTelegramBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dataKey = JSON.stringify(data);
 
@@ -102,8 +103,7 @@ function ShareCardModal({ open, onClose, data }: { open: boolean; onClose: () =>
   }, [previewUrl]);
 
   const fileName = `academy-${data.kind}-${new Date().toISOString().slice(0, 10)}.png`;
-  const shareUrl = window.location.origin;
-  const shareText = `Мой результат в «${data.academyName}»! Присоединяйся: ${shareUrl}`;
+  const shareText = `Мой результат в «${data.academyName}»!`;
 
   const download = () => {
     if (!previewUrl) return;
@@ -143,24 +143,42 @@ function ShareCardModal({ open, onClose, data }: { open: boolean; onClose: () =>
     toast.show('Картинка сохранена — отправь её в нужном приложении', 'info');
   };
 
-  const shareSocial = async (kind: 'telegram' | 'whatsapp' | 'viber' | 'instagram') => {
+  const shareTelegram = async () => {
     if (!blob) return;
+    const webApp = getWebApp();
+    if (isTelegramEnvironment() && webApp?.shareMessage) {
+      setTelegramBusy(true);
+      try {
+        const dataUrl = await blobToDataUrl(blob);
+        const prepared = await api.prepareTelegramShare(dataUrl, shareText);
+        webApp.shareMessage(prepared.prepared_message_id);
+        haptic('success');
+      } catch (telegramError) {
+        toast.show(telegramError instanceof Error ? telegramError.message : 'Не получилось подготовить сообщение Telegram', 'error');
+        const native = await tryNativeShare();
+        if (native === 'unsupported') download();
+      } finally {
+        setTelegramBusy(false);
+      }
+      return;
+    }
     const native = await tryNativeShare();
     if (native !== 'unsupported') return;
-    if (kind === 'telegram') {
-      openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`);
-      return;
-    }
-    if (kind === 'whatsapp') {
-      window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    if (kind === 'viber') {
-      window.location.href = `viber://forward?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
-      return;
-    }
     download();
-    toast.show('Картинка сохранена — открой Instagram и отправь её в сообщение или сторис', 'info');
+    toast.show('Картинка сохранена — открой Telegram и отправь её в чат', 'info');
+  };
+
+  const shareSocial = async (kind: 'telegram' | 'whatsapp' | 'viber' | 'instagram') => {
+    if (!blob) return;
+    if (kind === 'telegram') {
+      await shareTelegram();
+      return;
+    }
+    const native = await tryNativeShare();
+    if (native !== 'unsupported') return;
+    download();
+    const appName = kind === 'whatsapp' ? 'WhatsApp' : kind === 'viber' ? 'Viber' : 'Instagram';
+    toast.show(`Картинка сохранена — открой ${appName} и отправь её в сообщение или сторис`, 'info');
   };
 
   const shareInstagramStory = async () => {
@@ -221,7 +239,7 @@ function ShareCardModal({ open, onClose, data }: { open: boolean; onClose: () =>
           Поделиться картинкой
         </Button>
         <div className="share-social-grid">
-          <Button variant="secondary" size="sm" disabled={!blob || busy} onClick={() => void shareSocial('telegram')} icon={<Send size={16} />}>
+          <Button variant="secondary" size="sm" loading={telegramBusy} disabled={!blob || busy || telegramBusy} onClick={() => void shareSocial('telegram')} icon={<Send size={16} />}>
             Telegram
           </Button>
           <Button variant="secondary" size="sm" disabled={!blob || busy} onClick={() => void shareSocial('whatsapp')} icon={<MessageCircle size={16} />}>
