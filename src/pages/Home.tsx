@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronRight, Gift, GraduationCap, Sparkles, Trophy } from 'lucide-react';
@@ -27,31 +27,33 @@ export function HomePage() {
   const invalidate = useInvalidate();
   const homeQuery = useQuery({ queryKey: queryKeys.home, queryFn: api.getHome });
   const [grantedChests, setGrantedChests] = useState<GrantedChest[] | null>(null);
-  const [introClosed, setIntroClosed] = useState(false);
+  const [claimedPoints, setClaimedPoints] = useState<number | null>(null);
+  const [visitOpen, setVisitOpen] = useState(false);
+  const [visitAutoOpened, setVisitAutoOpened] = useState(false);
+
+  useEffect(() => {
+    if (!homeQuery.data || visitAutoOpened) return;
+    setVisitAutoOpened(true);
+    if (!homeQuery.data.dailyVisit.claimedToday) setVisitOpen(true);
+  }, [homeQuery.data, visitAutoOpened]);
 
   const claimVisit = useMutation({
     mutationFn: api.claimDailyVisit,
     onSuccess: async (response) => {
       haptic(response.chestsGranted.length > 0 ? 'success' : 'medium');
-      toast.show(`Награда за вход: +${response.pointsAwarded} очков и «${response.dailyVisit.chestName}»`, 'success');
-      if (response.chestsGranted.length > 0) setGrantedChests(response.chestsGranted);
+      setVisitOpen(false);
+      setClaimedPoints(response.pointsAwarded);
+      if (response.chestsGranted.length > 0) {
+        setGrantedChests(response.chestsGranted);
+      } else {
+        toast.show(`Награда за вход: +${response.pointsAwarded} очков и «${response.dailyVisit.chestName}»`, 'success');
+      }
       await invalidate(queryKeys.home, queryKeys.me, queryKeys.wardrobe, queryKeys.houseCup);
     },
     onError: async (error) => {
       haptic('error');
       toast.show(errorMessage(error), 'error');
       await invalidate(queryKeys.home);
-    },
-  });
-
-  const markIntro = useMutation({
-    mutationFn: api.markVisitIntroSeen,
-    onSuccess: async () => {
-      setIntroClosed(true);
-      await invalidate(queryKeys.home);
-    },
-    onError: () => {
-      setIntroClosed(true);
     },
   });
 
@@ -65,12 +67,6 @@ export function HomePage() {
   const visit = home.dailyVisit;
   const { house, player, config, character, equipped, starterWand } = me;
   const dustWord = player.dust === 1 ? 'пылинка' : player.dust > 1 && player.dust < 5 ? 'пылинки' : 'пыли';
-  const showVisitIntro = !visit.introSeen && !introClosed;
-  const closeVisitIntro = () => {
-    haptic('select');
-    setIntroClosed(true);
-    markIntro.mutate();
-  };
   const shortChestName = (chestId: string) => (chestId === 'forged' ? 'Кованый' : chestId === 'star' ? 'Звёздный' : 'Дорожный');
   const extraUnopened = Math.max(0, home.unopenedChestsCount - (home.hasWelcomeChest ? 1 : 0));
 
@@ -99,7 +95,22 @@ export function HomePage() {
 
       <div className="home__greeting">
         <h1 className="display">Здравствуй, {player.firstName}</h1>
-        <span className="eyebrow home__date">{formatDayShort(me.gameDay)}</span>
+        <div className="home__greeting-side">
+          <span className="eyebrow home__date">{formatDayShort(me.gameDay)}</span>
+          <button
+            type="button"
+            className={cx('home-visit-corner', !visit.claimedToday && 'is-ready')}
+            aria-label={`Награды за вход: день ${visit.streakDay} из 7`}
+            title="Награды за вход"
+            onClick={() => {
+              haptic('select');
+              setVisitOpen(true);
+            }}
+          >
+            <Gift size={15} />
+            <span>{visit.streakDay}/7</span>
+          </button>
+        </div>
       </div>
 
       <section className="home-hero">
@@ -162,41 +173,6 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className={cx('home-visit', visit.claimedToday && 'is-claimed')} aria-label="Ежедневный вход">
-        <div className="home-visit__head">
-          <span className="eyebrow">Ежедневный вход · день {visit.streakDay} из 7</span>
-          <span className="pill pill--gold">
-            <Sparkles size={13} /> +{visit.points} очков
-          </span>
-        </div>
-        <strong className="home-visit__title">
-          {visit.claimedToday ? `Сегодня получено: +${visit.points} очков и «${visit.chestName}»` : `Получить +${visit.points} очков и «${visit.chestName}»`}
-        </strong>
-        <p className="home-visit__meta">
-          Каждый день — сундук и очки: 1-й день +25, 2-й +50 … 7-й +175. На 4-й и 6-й день — «Кованый сундук», на 7-й — «Звёздный».
-          На новой неделе серия начинается с +25.
-        </p>
-        <div className="home-visit__days" aria-label="Награды за 7 дней">
-          {visit.schedule.map((entry) => (
-            <span
-              key={entry.day}
-              className={cx('home-visit__day', entry.day === visit.streakDay && 'is-today', entry.day < visit.streakDay && 'is-done')}
-              title={`День ${entry.day}: +${entry.points} очков и «${entry.chestName}»`}
-            >
-              <b>{entry.points}</b>
-              <em>{shortChestName(entry.chestId)}</em>
-            </span>
-          ))}
-        </div>
-        {visit.claimedToday && visit.nextAvailableAt ? (
-          <ResetCountdown resetAt={visit.nextAvailableAt} prefix="Следующая награда через" className="home-visit__timer" />
-        ) : (
-          <Button size="md" full loading={claimVisit.isPending} disabled={claimVisit.isPending} onClick={() => claimVisit.mutate()}>
-            {`Получить +${visit.points} очков и сундук`}
-          </Button>
-        )}
-      </section>
-
       <Link to="/story" className="home-study">
         <span className="home-study__icon">
           <GraduationCap size={24} />
@@ -211,12 +187,14 @@ export function HomePage() {
         <ChevronRight size={20} className="home-study__arrow" />
       </Link>
 
-      <Modal open={showVisitIntro} onClose={closeVisitIntro} labelledBy="visit-intro-title" className="visit-intro-modal">
+      <Modal open={visitOpen} onClose={() => setVisitOpen(false)} labelledBy="visit-intro-title" className="visit-intro-modal">
         <div className="visit-intro">
           <span className="eyebrow">
-            <GraduationCap size={14} /> Награды за вход
+            <Gift size={14} /> Ежедневный вход · день {visit.streakDay} из 7
           </span>
-          <h2 id="visit-intro-title" className="display">Заходи каждый день!</h2>
+          <h2 id="visit-intro-title" className="display">
+            {visit.claimedToday ? 'Сегодня уже получено' : 'Забери награду за вход'}
+          </h2>
           {home.hasWelcomeChest && (
             <div className="visit-intro__welcome">
               <Gift size={16} />
@@ -225,32 +203,70 @@ export function HomePage() {
               </span>
             </div>
           )}
-          <p className="card-text">
-            Каждый день за вход ты получаешь очки факультету и сундук. Чем длиннее серия подряд, тем больше очков:
-            на 4-й и 6-й день — «Кованый сундук», на 7-й — «Звёздный». Пропустишь день — серия начнётся заново,
-            а новая неделя снова начинается с +25.
-          </p>
           <div className="visit-intro__grid">
             {visit.schedule.map((entry) => (
-              <div key={entry.day} className={cx('visit-intro__day', `visit-intro__day--${entry.chestId}`)}>
+              <div
+                key={entry.day}
+                className={cx(
+                  'visit-intro__day',
+                  `visit-intro__day--${entry.chestId}`,
+                  entry.day === visit.streakDay && !visit.claimedToday && 'is-today',
+                  (entry.day < visit.streakDay || (entry.day === visit.streakDay && visit.claimedToday)) && 'is-done',
+                )}
+              >
                 <span>День {entry.day}</span>
                 <b>+{entry.points}</b>
                 <em>{shortChestName(entry.chestId)}</em>
               </div>
             ))}
           </div>
-          <Button size="lg" full loading={markIntro.isPending} onClick={closeVisitIntro}>
-            Понятно, начинаю
-          </Button>
+          {visit.claimedToday ? (
+            <>
+              <p className="visit-intro__status">
+                Сегодня: <b>+{visit.points} очков</b> и «{visit.chestName}».
+              </p>
+              {visit.nextAvailableAt && (
+                <ResetCountdown resetAt={visit.nextAvailableAt} prefix="Следующая награда через" className="home-visit__timer" />
+              )}
+              <Button size="lg" full onClick={() => setVisitOpen(false)}>
+                Закрыть
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="visit-intro__status">
+                Сегодня: <b>+{visit.points} очков</b> и «{visit.chestName}».
+              </p>
+              <p className="card-note visit-intro__note">
+                На 4-й и 6-й день — «Кованый сундук», на 7-й — «Звёздный». Пропустишь день — серия начнётся заново.
+              </p>
+              <Button size="lg" full loading={claimVisit.isPending} disabled={claimVisit.isPending} onClick={() => claimVisit.mutate()}>
+                Забрать +{visit.points} очков и сундук
+              </Button>
+            </>
+          )}
         </div>
       </Modal>
 
-      <Modal open={Boolean(grantedChests?.length)} onClose={() => setGrantedChests(null)} labelledBy="home-chest-popup-title" className="home-chest-modal">
+      <Modal
+        open={Boolean(grantedChests?.length)}
+        onClose={() => {
+          setGrantedChests(null);
+          setClaimedPoints(null);
+        }}
+        labelledBy="home-chest-popup-title"
+        className="home-chest-modal"
+      >
         <div className="home-chest-popup">
           <span className="eyebrow">
             <Gift size={14} /> Награда за вход
           </span>
           <h2 id="home-chest-popup-title" className="display">У вас есть сундук!</h2>
+          {claimedPoints !== null && (
+            <p className="home-chest-popup__reward">
+              +{claimedPoints} очков факультету уже начислено
+            </p>
+          )}
           <div className="home-chest-popup__list">
             {(grantedChests ?? []).map((chest) => (
               <div key={`${chest.chestId}-${chest.sourceLabel}`} className="home-chest-popup__row">
@@ -268,12 +284,20 @@ export function HomePage() {
             full
             onClick={() => {
               setGrantedChests(null);
+              setClaimedPoints(null);
               navigate('/wardrobe?tab=chests');
             }}
           >
             Проверить сундук
           </Button>
-          <Button variant="secondary" full onClick={() => setGrantedChests(null)}>
+          <Button
+            variant="secondary"
+            full
+            onClick={() => {
+              setGrantedChests(null);
+              setClaimedPoints(null);
+            }}
+          >
             Позже
           </Button>
         </div>

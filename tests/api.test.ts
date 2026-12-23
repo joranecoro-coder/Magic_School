@@ -117,7 +117,7 @@ async function completeOnboarding(t: TestApp, user = 'tester', options: { sortin
   expect(earlyCharacter.body.error.code).toBe('STAGE_CONFLICT');
 
   const wandResponse = await get<{ quiz: PublicQuiz }>('/api/onboarding/wand');
-  expect(wandResponse.body.quiz.questions).toHaveLength(9);
+  expect(wandResponse.body.quiz.questions).toHaveLength(6);
   const wandSubmit = await post<WandResultResponse>('/api/onboarding/wand/submit', {
     answers: answerAll(wandResponse.body.quiz, 1),
   });
@@ -137,7 +137,7 @@ async function completeOnboarding(t: TestApp, user = 'tester', options: { sortin
   await post('/api/onboarding/wand/confirm');
 
   const sortingResponse = await get<{ quiz: PublicQuiz }>('/api/onboarding/sorting');
-  expect(sortingResponse.body.quiz.questions).toHaveLength(9);
+  expect(sortingResponse.body.quiz.questions).toHaveLength(8);
   const sortingFirst = await post<SortingResultResponse>('/api/onboarding/sorting/submit', {
     answers: answerAll(sortingResponse.body.quiz, finalSortingOption),
   });

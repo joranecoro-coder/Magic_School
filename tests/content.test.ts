@@ -30,8 +30,8 @@ describe('контент', () => {
     expect(content.chests.map((c) => c.id)).toEqual(['travel', 'forged', 'star']);
     expect(content.daily).toHaveLength(24);
     expect(content.weekly).toHaveLength(5);
-    expect(content.onboarding.wand.questions).toHaveLength(9);
-    expect(content.onboarding.sorting.questions).toHaveLength(9);
+    expect(content.onboarding.wand.questions).toHaveLength(6);
+    expect(content.onboarding.sorting.questions).toHaveLength(8);
     expect(content.story).toHaveLength(4);
     expect(content.config.dailyPoints).toEqual([2, 3, 5]);
     expect(content.config.dustChests).toEqual([

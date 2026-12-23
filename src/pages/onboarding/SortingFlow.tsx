@@ -11,7 +11,7 @@ import { Button, ErrorState, ScreenLoader, vars } from '../../components/Ui';
 import { OnboardingHeader } from './Steps';
 
 /**
- * Распределение Компасом Призвания: тест (9 вопросов) → факультет.
+ * Распределение Компасом Призвания: тест (8 вопросов) → факультет.
  * Факультет выбирается один раз: после прохождения теста результат изменить нельзя.
  */
 export function SortingFlow() {

@@ -4,9 +4,9 @@ import { cx } from '../../components/Ui';
 const STEPS = ['Письмо', 'Палочка', 'Распределение', 'Персонаж'];
 
 /** Верхняя полоса онбординга: четыре шага поступления в академию. */
-export function OnboardingHeader({ step }: { step: 1 | 2 | 3 | 4 }) {
+export function OnboardingHeader({ step, compact = false }: { step: 1 | 2 | 3 | 4; compact?: boolean }) {
   return (
-    <div className="ob-steps" aria-label={`Шаг ${step} из 4`}>
+    <div className={cx('ob-steps', compact && 'ob-steps--compact')} aria-label={`Шаг ${step} из 4`}>
       {STEPS.map((label, index) => {
         const number = index + 1;
         const done = number < step;

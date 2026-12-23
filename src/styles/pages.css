@@ -2371,11 +2371,44 @@
   display: flex;
   flex: none;
   flex-direction: row;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-width: 0;
   padding-top: 0;
+}
+
+.home__greeting-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.home-visit-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-visit-corner.is-ready {
+  border-color: rgba(232, 184, 106, 0.65);
+  background: rgba(232, 184, 106, 0.16);
+  color: var(--gold-2);
+  box-shadow: 0 0 14px -6px rgba(232, 184, 106, 0.8);
 }
 
 .home__greeting h1 {
@@ -4708,6 +4741,12 @@ a.task-card:active {
   line-height: 1.04;
 }
 
+.home-chest-popup__reward {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-2);
+}
+
 .home-chest-popup__list {
   display: flex;
   flex-direction: column;
@@ -4831,4 +4870,28 @@ a.task-card:active {
 .visit-intro__day--star {
   border-color: rgba(142, 164, 242, 0.65);
   background: rgba(142, 164, 242, 0.14);
+}
+
+.visit-intro__day.is-today {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold) inset, 0 8px 18px -12px rgba(232, 184, 106, 0.9);
+}
+
+.visit-intro__day.is-done {
+  opacity: 0.48;
+}
+
+.visit-intro__status {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.visit-intro__status b {
+  color: var(--gold-2);
+}
+
+.visit-intro__note {
+  text-align: center;
 }

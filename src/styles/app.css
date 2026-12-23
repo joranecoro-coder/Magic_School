@@ -291,6 +291,15 @@
   padding: 4px 2px;
 }
 
+.ob-steps--compact {
+  gap: 4px;
+  padding: 2px 2px 0;
+}
+
+.ob-steps--compact .ob-step__label {
+  display: none;
+}
+
 .ob-step {
   display: flex;
   align-items: center;
@@ -1692,9 +1701,50 @@
 
 /* ===== Онбординг: персонаж и результаты с моделью ===== */
 
+.onboarding--character {
+  gap: 10px;
+  padding-top: calc(8px + var(--safe-top));
+  padding-bottom: calc(14px + var(--safe-bottom));
+}
+
+.onboarding--character .ob-steps {
+  flex: none;
+}
+
+.onboarding--character .onboarding__head {
+  gap: 3px;
+  padding-top: 0;
+}
+
+.onboarding--character .display {
+  font-size: clamp(26px, 7.4vw, 34px);
+  line-height: 1;
+}
+
+.onboarding--character .lead {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
 .onboarding--character .char-stage {
-  min-height: 286px;
-  padding-top: 18px;
+  flex: 1 1 auto;
+  height: clamp(280px, 36dvh, 300px);
+  min-height: 280px;
+  max-height: 300px;
+  padding-top: 8px;
+}
+
+.onboarding--character .char-pick {
+  flex: none;
+}
+
+.onboarding--character .onboarding__actions {
+  gap: 7px;
+}
+
+.onboarding--character .onboarding__foot {
+  font-size: 11px;
+  line-height: 1.3;
 }
 
 .char-about {

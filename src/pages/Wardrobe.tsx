@@ -609,6 +609,8 @@ export function WardrobePage() {
         {reveal && (() => {
           const revealSlot = (SLOT_ORDER as string[]).includes(reveal.item.type) ? (reveal.item.type as EquipmentSlot) : null;
           const canEquip = reveal.is_upgrade && revealSlot !== null;
+          const nextChest = data.unopened.find((entry) => entry.id !== reveal.chest.id) ?? null;
+          const openAnotherBusy = openChest.isPending && nextChest !== null && openChest.variables?.chestRowId === nextChest.id;
           const look = { ...equipped };
           if (revealSlot) look[revealSlot] = reveal.item;
           return (
@@ -640,10 +642,22 @@ export function WardrobePage() {
                 </div>
               )}
               <div className="reveal-card__actions">
-                {canEquip && (
+                {nextChest && (
                   <Button
                     size="lg"
                     full
+                    loading={openAnotherBusy}
+                    disabled={openChest.isPending && !openAnotherBusy}
+                    onClick={() => openChest.mutate({ chestRowId: nextChest.id })}
+                  >
+                    Открыть ещё один
+                  </Button>
+                )}
+                {canEquip && (
+                  <Button
+                    size={nextChest ? 'md' : 'lg'}
+                    full
+                    variant="secondary"
                     loading={equipBusy === `${revealSlot}:${reveal.item.id}`}
                     onClick={() => {
                       equipItem.mutate({ slot: revealSlot, itemId: reveal.item.id });
@@ -674,8 +688,13 @@ export function WardrobePage() {
                     }}
                   />
                 )}
-                <Button size={canEquip ? 'md' : 'lg'} full variant={canEquip ? 'secondary' : 'primary'} onClick={() => setReveal(null)}>
-                  {canEquip ? 'Оставить в коллекции' : 'Забрать'}
+                <Button
+                  size={nextChest || canEquip ? 'md' : 'lg'}
+                  full
+                  variant={nextChest ? 'secondary' : 'primary'}
+                  onClick={() => setReveal(null)}
+                >
+                  Закрыть
                 </Button>
               </div>
               <p className="card-note">В копилке: {reveal.dust} Магической пыли</p>

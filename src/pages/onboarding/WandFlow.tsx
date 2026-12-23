@@ -11,7 +11,7 @@ import { Button, ErrorState, ScreenLoader, vars } from '../../components/Ui';
 import { OnboardingHeader } from './Steps';
 
 /**
- * Испытание палочки: тест (9 вопросов) → результат.
+ * Испытание палочки: тест (6 вопросов) → результат.
  * Палочка выбирается один раз: после прохождения теста результат изменить нельзя.
  */
 export function WandFlow() {
