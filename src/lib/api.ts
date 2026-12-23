@@ -102,6 +102,7 @@ export const api = {
   getMe: () => request<MeResponse>('/me'),
   getHome: () => request<HomeResponse>('/home'),
   claimDailyVisit: () => request<ClaimDailyVisitResponse>('/home/visit', { method: 'POST' }),
+  markVisitIntroSeen: () => request<{ introSeen: boolean }>('/home/visit/intro', { method: 'POST' }),
 
   // Онбординг
   readLetter: () => request<MeResponse>('/onboarding/letter/read', { method: 'POST' }),

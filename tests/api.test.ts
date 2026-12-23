@@ -576,7 +576,22 @@ describe('API: новая система сундуков, коллекции и
       streakDay: 1,
       points: 25,
       chestId: 'travel',
+      introSeen: false,
     });
+    expect(home0.body.dailyVisit.schedule.map((day) => [day.day, day.chestId])).toEqual([
+      [1, 'travel'],
+      [2, 'travel'],
+      [3, 'travel'],
+      [4, 'forged'],
+      [5, 'travel'],
+      [6, 'forged'],
+      [7, 'star'],
+    ]);
+    const intro = await t.post<{ introSeen: boolean }>('/api/home/visit/intro');
+    expect(intro.status).toBe(200);
+    expect(intro.body.introSeen).toBe(true);
+    const homeIntro = await t.get<HomeResponse>('/api/home');
+    expect(homeIntro.body.dailyVisit.introSeen).toBe(true);
     const first = await t.post<{
       claimed: boolean;
       streakDay: number;
@@ -599,9 +614,9 @@ describe('API: новая система сундуков, коллекции и
 
     const expected = [
       { day: '2026-12-16', streakDay: 3, pointsAwarded: 75, chest: 'travel' },
-      { day: '2026-12-17', streakDay: 4, pointsAwarded: 100, chest: 'travel' },
-      { day: '2026-12-18', streakDay: 5, pointsAwarded: 125, chest: 'forged' },
-      { day: '2026-12-19', streakDay: 6, pointsAwarded: 150, chest: 'travel' },
+      { day: '2026-12-17', streakDay: 4, pointsAwarded: 100, chest: 'forged' },
+      { day: '2026-12-18', streakDay: 5, pointsAwarded: 125, chest: 'travel' },
+      { day: '2026-12-19', streakDay: 6, pointsAwarded: 150, chest: 'forged' },
       { day: '2026-12-20', streakDay: 7, pointsAwarded: 175, chest: 'star' },
     ];
     for (const step of expected) {

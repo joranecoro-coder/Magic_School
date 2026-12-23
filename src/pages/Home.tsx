@@ -27,6 +27,7 @@ export function HomePage() {
   const invalidate = useInvalidate();
   const homeQuery = useQuery({ queryKey: queryKeys.home, queryFn: api.getHome });
   const [grantedChests, setGrantedChests] = useState<GrantedChest[] | null>(null);
+  const [introClosed, setIntroClosed] = useState(false);
 
   const claimVisit = useMutation({
     mutationFn: api.claimDailyVisit,
@@ -43,6 +44,17 @@ export function HomePage() {
     },
   });
 
+  const markIntro = useMutation({
+    mutationFn: api.markVisitIntroSeen,
+    onSuccess: async () => {
+      setIntroClosed(true);
+      await invalidate(queryKeys.home);
+    },
+    onError: () => {
+      setIntroClosed(true);
+    },
+  });
+
   if (!me) return null;
   if (homeQuery.isPending) return <ScreenLoader label="Собираем сводку дня…" />;
   if (homeQuery.error || !homeQuery.data) {
@@ -53,6 +65,13 @@ export function HomePage() {
   const visit = home.dailyVisit;
   const { house, player, config, character, equipped, starterWand } = me;
   const dustWord = player.dust === 1 ? 'пылинка' : player.dust > 1 && player.dust < 5 ? 'пылинки' : 'пыли';
+  const showVisitIntro = !visit.introSeen && !introClosed;
+  const closeVisitIntro = () => {
+    haptic('select');
+    setIntroClosed(true);
+    markIntro.mutate();
+  };
+  const shortChestName = (chestId: string) => (chestId === 'forged' ? 'Кованый' : chestId === 'star' ? 'Звёздный' : 'Дорожный');
 
   return (
     <div className="home" style={vars({ '--house': house?.colors.primary ?? '#e8b86a', '--house-soft': house?.colors.soft ?? '#f6d9a4' })}>
@@ -142,7 +161,7 @@ export function HomePage() {
           {visit.claimedToday ? `Сегодня получено: +${visit.points} очков и «${visit.chestName}»` : `Получить +${visit.points} очков и «${visit.chestName}»`}
         </strong>
         <p className="home-visit__meta">
-          Заходи каждый день подряд: 1-й день +25, 2-й +50 … 7-й +175 очков. На 5-й день — «Кованый сундук», на 7-й — «Звёздный».
+          Каждый день — сундук и очки: 1-й день +25, 2-й +50 … 7-й +175. На 4-й и 6-й день — «Кованый сундук», на 7-й — «Звёздный».
           На новой неделе серия начинается с +25.
         </p>
         <div className="home-visit__days" aria-label="Награды за 7 дней">
@@ -153,7 +172,7 @@ export function HomePage() {
               title={`День ${entry.day}: +${entry.points} очков и «${entry.chestName}»`}
             >
               <b>{entry.points}</b>
-              <em>{entry.day === 5 ? 'Кованый' : entry.day === 7 ? 'Звёздный' : 'Дорожный'}</em>
+              <em>{shortChestName(entry.chestId)}</em>
             </span>
           ))}
         </div>
@@ -179,6 +198,32 @@ export function HomePage() {
         </span>
         <ChevronRight size={20} className="home-study__arrow" />
       </Link>
+
+      <Modal open={showVisitIntro} onClose={closeVisitIntro} labelledBy="visit-intro-title" className="visit-intro-modal">
+        <div className="visit-intro">
+          <span className="eyebrow">
+            <GraduationCap size={14} /> Награды за вход
+          </span>
+          <h2 id="visit-intro-title" className="display">Заходи каждый день!</h2>
+          <p className="card-text">
+            Каждый день за вход ты получаешь очки факультету и сундук. Чем длиннее серия подряд, тем больше очков:
+            на 4-й и 6-й день — «Кованый сундук», на 7-й — «Звёздный». Пропустишь день — серия начнётся заново,
+            а новая неделя снова начинается с +25.
+          </p>
+          <div className="visit-intro__grid">
+            {visit.schedule.map((entry) => (
+              <div key={entry.day} className={cx('visit-intro__day', `visit-intro__day--${entry.chestId}`)}>
+                <span>День {entry.day}</span>
+                <b>+{entry.points}</b>
+                <em>{shortChestName(entry.chestId)}</em>
+              </div>
+            ))}
+          </div>
+          <Button size="lg" full loading={markIntro.isPending} onClick={closeVisitIntro}>
+            Понятно, начинаю
+          </Button>
+        </div>
+      </Modal>
 
       <Modal open={Boolean(grantedChests?.length)} onClose={() => setGrantedChests(null)} labelledBy="home-chest-popup-title" className="home-chest-modal">
         <div className="home-chest-popup">

@@ -4698,3 +4698,70 @@ a.task-card:active {
   font-size: 11px;
   color: var(--muted);
 }
+
+/* ===== Первое окно с расписанием наград за вход ===== */
+
+.visit-intro-modal {
+  max-width: 420px;
+}
+
+.visit-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.visit-intro .display {
+  font-size: clamp(27px, 7.4vw, 35px);
+  line-height: 1.04;
+}
+
+.visit-intro__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+}
+
+.visit-intro__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.visit-intro__day span {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.visit-intro__day b {
+  font-size: 13px;
+  color: var(--gold-2);
+}
+
+.visit-intro__day em {
+  font-size: 7.5px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.visit-intro__day--forged {
+  border-color: rgba(232, 180, 90, 0.55);
+  background: rgba(232, 180, 90, 0.12);
+}
+
+.visit-intro__day--star {
+  border-color: rgba(142, 164, 242, 0.65);
+  background: rgba(142, 164, 242, 0.14);
+}

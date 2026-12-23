@@ -51,6 +51,15 @@ export function registerMiscRoutes(app: FastifyInstance, ctx: AppContext): void 
     route(async (req) => buildHome(ctx, req.player)),
   );
 
+  app.post('/home/visit/intro', async (req) => {
+    requireReady(req);
+    const nowIso = ctx.clock().toISOString();
+    ctx.db
+      .prepare('INSERT OR IGNORE INTO daily_visit_intro (player_id, seen_at) VALUES (?, ?)')
+      .run(req.player.id, nowIso);
+    return { introSeen: true };
+  });
+
   app.post('/home/visit', async (req): Promise<ClaimDailyVisitResponse> => {
     requireReady(req);
     const nowIso = ctx.clock().toISOString();

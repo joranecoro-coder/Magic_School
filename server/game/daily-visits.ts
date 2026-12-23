@@ -16,7 +16,7 @@ export function visitPoints(day: number): number {
 
 export function visitChestId(day: number): string {
   if (day >= 7) return 'star';
-  if (day === 5) return 'forged';
+  if (day === 4 || day === 6) return 'forged';
   return 'travel';
 }
 
@@ -54,6 +54,7 @@ function nextStreakDay(last: VisitRow | undefined, today: string, weekKey: strin
 export function buildDailyVisitState(ctx: AppContext, playerId: number): DailyVisitState {
   const now = ctx.clock();
   const info = weekInfo(now, ctx.content.config.timezone);
+  const introSeen = Boolean(ctx.db.prepare('SELECT 1 AS ok FROM daily_visit_intro WHERE player_id = ?').get(playerId));
   const today = todayVisit(ctx, playerId, info.gameDay);
   if (today) {
     const chestId = today.chest_id;
@@ -66,6 +67,7 @@ export function buildDailyVisitState(ctx: AppContext, playerId: number): DailyVi
       chestName: chestName(ctx, chestId),
       nextAvailableAt: nextDayResetAt(now, ctx.content.config.timezone).toISOString(),
       schedule: visitSchedule(ctx),
+      introSeen,
     };
   }
   const day = nextStreakDay(lastVisit(ctx, playerId), info.gameDay, info.weekKey);
@@ -79,6 +81,7 @@ export function buildDailyVisitState(ctx: AppContext, playerId: number): DailyVi
     chestName: chestName(ctx, chestId),
     nextAvailableAt: null,
     schedule: visitSchedule(ctx),
+    introSeen,
   };
 }
 

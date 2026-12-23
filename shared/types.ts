@@ -425,6 +425,7 @@ export interface DailyVisitState {
   chestName: string;
   nextAvailableAt: string | null;
   schedule: DailyVisitDay[];
+  introSeen: boolean;
 }
 
 export interface ClaimDailyVisitResponse {
