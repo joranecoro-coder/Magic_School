@@ -3288,14 +3288,9 @@ a.task-card:active {
   color: var(--muted);
 }
 
-.study-board__note {
-  padding: 12px 14px;
-}
-
-.study-board__note .card-text {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted);
+.study-head {
+  position: relative;
+  padding-right: 46px;
 }
 
 .study-list {

@@ -198,7 +198,7 @@ export function WardrobePage() {
           haptic('select');
           setPickerSlot(slot);
         }}
-        aria-label={`${SLOT_LABELS[slot]}: ${item?.name ?? 'не надето'}. Открыть выбор`}
+        aria-label={`${SLOT_LABELS[slot]}: ${item?.name ?? 'пусто'}. Открыть выбор`}
       >
         <span className="wardrobe-slot__icon">
           {item ? <ItemTile item={item} size="sm" /> : <span className="wardrobe-slot__plus" aria-hidden="true">+</span>}
@@ -239,14 +239,14 @@ export function WardrobePage() {
           <Sparkles size={14} /> Гардероб
         </span>
         <h1 className="display">
-          {section === 'chests' ? 'Сундуки' : section === 'collection' ? 'Коллекция' : 'Твой образ'}
+          {section === 'chests' ? 'Сундуки' : section === 'collection' ? 'Коллекция' : 'Твои вещи'}
         </h1>
         <p className="lead">
           {section === 'chests'
             ? 'Три сундука: открывай за Магическую пыль, Telegram Stars или бесплатно за друзей.'
             : section === 'collection'
               ? 'Все 36 предметов. Открытые сверкают цветом, закрытые ждут своей очереди.'
-              : 'Надень открытые метлу, артефакт и питомца. Множитель очков растёт от каждого надетого предмета.'}
+              : 'Используй открытые метлу, артефакт и питомца. Множитель очков растёт от каждого предмета в образе.'}
         </p>
       </div>
 
@@ -309,7 +309,7 @@ export function WardrobePage() {
                   showWand
                   size={360}
                   className="char-stage__char wardrobe-stage__char"
-                  ariaLabel={`${me.player.displayName} в полном образе`}
+                  ariaLabel={`${me.player.displayName} в своём образе`}
                 />
               ) : house ? (
                 <GameCrest house={house} size={150} className="char-stage__char" />
@@ -551,7 +551,7 @@ export function WardrobePage() {
               <p className="card-note">
                 {pickerItems.length > 0
                   ? 'Выбери открытый предмет — он сразу появится на ученике.'
-                  : 'Открой предмет этой категории из сундука, чтобы надеть его.'}
+                  : 'Открой предмет этой категории из сундука, чтобы использовать его.'}
               </p>
             </div>
             <div className="slot-picker">
@@ -638,7 +638,7 @@ export function WardrobePage() {
               )}
               {canEquip && (
                 <div className="pill pill--gold reveal-card__result">
-                  <Sparkles size={14} /> Лучше надетого — можно сразу надеть
+                  <Sparkles size={14} /> Лучше текущего — можно сразу использовать
                 </div>
               )}
               <div className="reveal-card__actions">
@@ -664,7 +664,7 @@ export function WardrobePage() {
                       setReveal(null);
                     }}
                   >
-                    Надеть в гардеробе
+                    Использовать
                   </Button>
                 )}
                 {character && (
@@ -729,7 +729,7 @@ function SlotPickerRow({
           <strong>{title}</strong>
           <span>{meta}</span>
         </span>
-        <span className={cx('slot-picker-row__state', active && 'is-active')}>{active ? 'Надето' : 'Надеть'}</span>
+        <span className={cx('slot-picker-row__state', active && 'is-active')}>{active ? 'Используется' : 'Использовать'}</span>
       </button>
     </div>
   );
