@@ -9,7 +9,7 @@ const content = loadContent();
 const houses = content.houses; // Арденор, Терранор, Астровин, Морвейн
 const heroChar = content.characters[0]!;
 const heroHouse = houses[0]!;
-const starterMantle = content.items.find((item) => !item.lootable && item.type === 'mantle' && item.houseSlug === heroHouse.slug)!;
+const starterArtifact = content.items.find((item) => !item.lootable && item.type === 'artifact')!;
 const wand = content.wands[0]!;
 
 /** Каждый отдельный renderToStaticMarkup получает одинаковые id градиентов — делаем их уникальными в одном документе. */
@@ -28,7 +28,7 @@ const hero = uniquify(
     <Character
       character={heroChar}
       house={heroHouse}
-      equipped={{ mantle: starterMantle }}
+      equipped={{ artifact: starterArtifact }}
       wandColor={wand.color}
       size={236}
       animated={false}
@@ -38,7 +38,7 @@ const hero = uniquify(
 );
 const miniHero = uniquify(
   renderToStaticMarkup(
-    <Character character={heroChar} house={heroHouse} equipped={{ mantle: starterMantle }} wandColor={wand.color} size={108} animated={false} />,
+    <Character character={heroChar} house={heroHouse} equipped={{ artifact: starterArtifact }} wandColor={wand.color} size={108} animated={false} />,
   ),
   'mini',
 );

@@ -125,7 +125,7 @@ export function CharacterScreen() {
             seasonName: me.config.seasonName,
             character: selected,
             equipped: me.equipped,
-            wandColor: me.starterWand?.color ?? me.equipped.wand?.color,
+            wandColor: me.starterWand?.color,
           }}
         />
         <Button

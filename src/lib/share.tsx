@@ -102,13 +102,6 @@ function Lines({
 
 function ShareItemGlyph({ type, color }: { type: Item['type']; color: string }) {
   switch (type) {
-    case 'mantle':
-      return (
-        <g fill={color}>
-          <path d="M60 18 L96 34 L108 118 L12 118 L24 34 Z" />
-          <path d="M44 30 L60 60 L76 30" fill="none" stroke="#0b1026" strokeWidth="7" strokeLinejoin="round" opacity="0.55" />
-        </g>
-      );
     case 'wand':
       return (
         <g>
@@ -142,13 +135,13 @@ function ShareItemGlyph({ type, color }: { type: Item['type']; color: string }) 
           <path d={star(96, 92, 9)} fill={GOLD} />
         </g>
       );
-    case 'hat':
+    case 'artifact':
       return (
         <g>
-          <ellipse cx="60" cy="88" rx="48" ry="11" fill={color} />
-          <path d="M38 86 L48 26 Q60 14 72 26 L82 86 Z" fill={color} />
-          <path d="M44 76 Q60 82 76 76" fill="none" stroke={GOLD_SOFT} strokeWidth="5" />
-          <path d="M74 44 Q88 34 90 46 Q82 48 78 56 Z" fill={color} />
+          <circle cx="60" cy="60" r="40" fill="none" stroke={color} strokeWidth="8" />
+          <path d="M60 28 L70 60 L60 92 L50 60 Z" fill={GOLD_SOFT} />
+          <path d="M60 28 L70 60 L60 60 Z" fill={color} />
+          <circle cx="60" cy="60" r="6" fill={GOLD} />
         </g>
       );
   }
@@ -227,8 +220,8 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
   }
 
   const equipped = { ...(data.equipped ?? {}) };
-  if (data.kind === 'loot' && ['hat', 'mantle', 'wand', 'broom', 'pet'].includes(data.item.type)) {
-    equipped[data.item.type] = data.item;
+  if (data.kind === 'loot' && ['broom', 'pet', 'artifact'].includes(data.item.type)) {
+    equipped[data.item.type as EquipmentSlot] = data.item;
   }
   const wandColor = data.kind === 'wand' ? data.wand.color : data.kind === 'loot' && data.item.type === 'wand' ? data.item.color : data.wandColor;
 
@@ -411,7 +404,7 @@ function PanelContent({ data, accent, soft }: { data: ShareCardData; accent: str
     return (
       <g>
         <text x="108" y="1024" fontFamily={BODY} fontSize="17" fontWeight="700" letterSpacing="2.4" fill={GOLD}>
-          {RARITY_META[data.item.rarity].label.toUpperCase()} · {data.item.type === 'hat' ? 'ШЛЯПА' : data.item.type === 'broom' ? 'МЕТЛА' : data.item.type === 'mantle' ? 'МАНТИЯ' : data.item.type === 'wand' ? 'ПАЛОЧКА' : 'ПИТОМЕЦ'}
+          {RARITY_META[data.item.rarity].label.toUpperCase()} · {data.item.type === 'broom' ? 'МЕТЛА' : data.item.type === 'artifact' ? 'АРТЕФАКТ' : data.item.type === 'wand' ? 'ПАЛОЧКА' : 'ПИТОМЕЦ'}
         </text>
         <Lines text={data.item.description} x={108} y={1070} size={27} lineHeight={35} maxChars={40} maxLines={2} fill={INK} font={BODY} weight={500} />
         <text x="108" y="1172" fontFamily={DISPLAY} fontSize="27" fontStyle="italic" fontWeight="600" fill={soft}>

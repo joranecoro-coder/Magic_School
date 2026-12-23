@@ -1,35 +1,45 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { isProtectedStarterItem, RARITY_META, SLOT_ORDER } from '../../shared/constants';
+import { RARITY_META, RARITY_ORDER, SLOT_ORDER } from '../../shared/constants';
 import type {
-  BuyDustChestResponse,
-  DestroyItemResponse,
-  DustChestUsage,
+  ChestCooldownState,
+  CollectionItemView,
+  CollectionProgress,
+  CollectionResponse,
+  EquipResponse,
   EquipmentSlot,
   Item,
   OpenChestResponse,
   OpenedChestRecord,
+  Rarity,
+  ReferralFreeState,
   UnopenedChest,
   WardrobeItem,
   WardrobeResponse,
 } from '../../shared/types';
-import { getPlayerById, type AppContext, type PlayerRow } from '../context';
+import { getPlayerById, type AppContext } from '../context';
 import { transaction } from '../db';
-import { badRequest, conflict, forbidden, notFound } from '../errors';
-import { equippedCoefficientHundredths, grantStarterCollection, readEquipment, setEquipmentSlot, starterBroom, starterMantle } from '../game/equipment';
+import { ApiError, badRequest, conflict, forbidden, notFound } from '../errors';
+import {
+  equippedCoefficientHundredths,
+  readEquipment,
+  resolveEquipped,
+  setEquipmentSlot,
+  unlockItem,
+  unlockedItemIds,
+} from '../game/equipment';
 import { rollChest, toChestView } from '../game/loot';
-import { addDays, localTimeToUtc, weekInfo } from '../time';
 import { parseBody, requireReady } from './helpers';
 
 interface InventoryRow {
   item_id: string;
-  quantity: number;
 }
 
 interface ChestRow {
   id: number;
   chest_id: string;
+  source_key: string;
   source_label: string;
   acquired_at: string;
   opened_at: string | null;
@@ -37,47 +47,33 @@ interface ChestRow {
 }
 
 const equipSchema = z.object({
-  slot: z.enum(['hat', 'mantle', 'wand', 'broom', 'pet']),
+  slot: z.enum(['broom', 'artifact', 'pet']),
   itemId: z.string().min(1).max(80).nullable(),
 });
 
-const dustChestSchema = z.object({
-  chestId: z.string().min(2).max(60),
-});
+const openChestSchema = z
+  .object({
+    chestId: z.string().min(2).max(60).optional(),
+    chestRowId: z.number().int().positive().optional(),
+    method: z.enum(['dust', 'stars', 'free']).optional(),
+    payment: z.enum(['dust', 'stars', 'free']).optional(),
+  })
+  .refine((value) => Boolean(value.chestId || value.chestRowId), {
+    message: 'Укажите chestId или chestRowId',
+  });
 
-const destroySchema = z.object({
-  itemId: z.string().min(1).max(80),
-});
+type OpenChestBody = z.infer<typeof openChestSchema>;
 
-/** Границы текущей игровой недели (по часовому поясу академии) в UTC ISO. */
-function dustWeekWindow(ctx: AppContext, nowIso: string): { startAt: string; resetAt: string } {
-  const timeZone = ctx.content.config.timezone;
-  const info = weekInfo(new Date(nowIso), timeZone);
-  return {
-    startAt: localTimeToUtc(info.weekStart, 0, timeZone).toISOString(),
-    resetAt: localTimeToUtc(addDays(info.weekEnd, 1), 0, timeZone).toISOString(),
-  };
+function sortItems(a: Item, b: Item): number {
+  const rarityDiff = RARITY_META[a.rarity].order - RARITY_META[b.rarity].order;
+  if (rarityDiff !== 0) return rarityDiff;
+  const typeDiff = SLOT_ORDER.indexOf(a.type as EquipmentSlot) - SLOT_ORDER.indexOf(b.type as EquipmentSlot);
+  if (typeDiff !== 0) return typeDiff;
+  return a.name.localeCompare(b.name, 'ru');
 }
 
-/** Сколько раз игрок уже обменивал пыль на этот сундук с начала недели. */
-function countDustChestPurchases(ctx: AppContext, playerId: number, chestId: string, weekStartIso: string): number {
-  const row = ctx.db
-    .prepare(
-      `SELECT COUNT(*) AS used FROM player_chests
-        WHERE player_id = ? AND chest_id = ? AND source_key LIKE 'dust:%' AND acquired_at >= ?`,
-    )
-    .get(playerId, chestId, weekStartIso) as { used: number };
-  return Number(row.used);
-}
-
-function starterMantleFor(ctx: AppContext, player: PlayerRow): Item {
-  const mantle = starterMantle(ctx.content, player.house_slug);
-  if (!mantle) throw badRequest('CONTENT_ERROR', 'Не найдена стартовая мантия дома');
-  return mantle;
-}
-
-function toWardrobeItem(item: Item, quantity: number, equipment: Record<EquipmentSlot, string | null>): WardrobeItem {
-  return { item, quantity, equipped: equipment[item.type] === item.id };
+function toWardrobeItem(item: Item, equipment: Record<EquipmentSlot, string | null>): WardrobeItem {
+  return { item, quantity: 1, equipped: equipment[item.type as EquipmentSlot] === item.id };
 }
 
 function toUnopenedChest(ctx: AppContext, row: ChestRow): UnopenedChest | null {
@@ -87,81 +83,123 @@ function toUnopenedChest(ctx: AppContext, row: ChestRow): UnopenedChest | null {
     : null;
 }
 
-function sortInventory(a: WardrobeItem, b: WardrobeItem): number {
-  const rarityDiff = RARITY_META[b.item.rarity].order - RARITY_META[a.item.rarity].order;
-  if (rarityDiff !== 0) return rarityDiff;
-  const typeDiff = SLOT_ORDER.indexOf(a.item.type) - SLOT_ORDER.indexOf(b.item.type);
-  if (typeDiff !== 0) return typeDiff;
-  return a.item.name.localeCompare(b.item.name, 'ru');
+function activeReferralsCount(ctx: AppContext, playerId: number): number {
+  const threshold = ctx.content.config.referral.thresholdPoints;
+  const row = ctx.db
+    .prepare(
+      `SELECT COUNT(*) AS count
+         FROM referrals r
+        WHERE r.referrer_id = ?
+          AND (SELECT COALESCE(SUM(pl.delta), 0) FROM point_ledger pl WHERE pl.player_id = r.invited_id) >= ?`,
+    )
+    .get(playerId, threshold) as { count: number };
+  return Number(row.count);
+}
+
+function freeChestState(ctx: AppContext, playerId: number): ReferralFreeState {
+  const activePerChest = ctx.content.config.referral.activePerChest;
+  const activeReferrals = activeReferralsCount(ctx, playerId);
+  const freeEarned = Math.floor(activeReferrals / activePerChest);
+  const usedRow = ctx.db
+    .prepare("SELECT COUNT(*) AS count FROM player_chests WHERE player_id = ? AND source_key LIKE 'open:free:%'")
+    .get(playerId) as { count: number };
+  const freeUsed = Number(usedRow.count);
+  return {
+    activeReferrals,
+    activePerChest,
+    freeEarned,
+    freeUsed,
+    freeAvailable: Math.max(0, freeEarned - freeUsed),
+  };
+}
+
+function chestCooldownState(ctx: AppContext, playerId: number, chestId: string, cooldownHours: number | undefined, now: Date): ChestCooldownState {
+  if (!cooldownHours) return { nextAvailableAt: null, retryAfterSeconds: 0 };
+  const row = ctx.db
+    .prepare(
+      `SELECT acquired_at FROM player_chests
+        WHERE player_id = ? AND chest_id = ? AND source_key LIKE 'open:dust:%'
+        ORDER BY acquired_at DESC, id DESC LIMIT 1`,
+    )
+    .get(playerId, chestId) as { acquired_at: string } | undefined;
+  if (!row) return { nextAvailableAt: null, retryAfterSeconds: 0 };
+  const last = new Date(row.acquired_at).getTime();
+  const next = last + cooldownHours * 60 * 60 * 1000;
+  const remaining = next - now.getTime();
+  if (!Number.isFinite(next) || remaining <= 0) return { nextAvailableAt: null, retryAfterSeconds: 0 };
+  return { nextAvailableAt: new Date(next).toISOString(), retryAfterSeconds: Math.ceil(remaining / 1000) };
+}
+
+export function buildCollection(ctx: AppContext, playerId: number): CollectionResponse {
+  const player = getPlayerById(ctx.db, playerId);
+  if (!player) throw notFound('Игрок не найден');
+  const unlocked = unlockedItemIds(ctx.db, playerId);
+  const items: CollectionItemView[] = [...ctx.content.items]
+    .sort(sortItems)
+    .map((item) => ({ ...item, is_unlocked: unlocked.has(item.id) }));
+  const equipped = resolveEquipped(ctx.content, ctx.db, playerId);
+  const equipment: Record<EquipmentSlot, string | null> = {
+    broom: equipped.broom?.id ?? null,
+    artifact: equipped.artifact?.id ?? null,
+    pet: equipped.pet?.id ?? null,
+  };
+  const progress = Object.fromEntries(
+    RARITY_ORDER.map((rarity: Rarity) => {
+      const all = ctx.content.items.filter((item) => item.rarity === rarity);
+      const owned = all.filter((item) => unlocked.has(item.id)).length;
+      return [rarity, { unlocked: owned, total: all.length } satisfies CollectionProgress];
+    }),
+  ) as Record<Rarity, CollectionProgress>;
+  const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, playerId);
+  return {
+    items,
+    equipped,
+    equipment,
+    multiplier: coefficientHundredths / 100,
+    coefficient: coefficientHundredths / 100,
+    progress,
+    dust: player.dust,
+  };
 }
 
 export function buildWardrobe(ctx: AppContext, playerId: number): WardrobeResponse {
   const player = getPlayerById(ctx.db, playerId);
-  if (!player || !player.house_slug) throw conflict('NO_HOUSE', 'Сначала пройдите распределение');
+  if (!player) throw notFound('Игрок не найден');
+  if (!player.house_slug) throw conflict('NO_HOUSE', 'Сначала пройдите распределение');
   const starterWand = ctx.content.wandById.get(player.starter_wand_id ?? '');
   if (!starterWand) throw badRequest('CONTENT_ERROR', 'У игрока не найдена стартовая палочка');
 
-  let equipment = readEquipment(ctx.db, playerId);
-  const nowIso = ctx.clock().toISOString();
-  // Базовый серый набор доступен каждому игроку; уже выданные вещи не трогаем.
-  grantStarterCollection(ctx.db, ctx.content, playerId, player.house_slug, nowIso);
-  // Самовосстановление: если мантия или метла не надеты, возвращаем стартовые.
-  if (!equipment.mantle) {
-    const mantle = starterMantleFor(ctx, player);
-    transaction(ctx.db, () => {
-      ctx.db
-        .prepare(
-          `INSERT INTO inventory (player_id, item_id, quantity, first_acquired_at, last_acquired_at)
-           VALUES (?, ?, 1, ?, ?)
-           ON CONFLICT(player_id, item_id) DO NOTHING`,
-        )
-        .run(playerId, mantle.id, nowIso, nowIso);
-      setEquipmentSlot(ctx.db, playerId, 'mantle', mantle.id, nowIso);
-    });
-    equipment = { ...equipment, mantle: mantle.id };
-  }
-  if (!equipment.broom) {
-    const broom = starterBroom(ctx.content);
-    if (!broom) throw badRequest('CONTENT_ERROR', 'Не найдена стартовая метла');
-    transaction(ctx.db, () => {
-      ctx.db
-        .prepare(
-          `INSERT INTO inventory (player_id, item_id, quantity, first_acquired_at, last_acquired_at)
-           VALUES (?, ?, 1, ?, ?)
-           ON CONFLICT(player_id, item_id) DO NOTHING`,
-        )
-        .run(playerId, broom.id, nowIso, nowIso);
-      setEquipmentSlot(ctx.db, playerId, 'broom', broom.id, nowIso);
-    });
-    equipment = { ...equipment, broom: broom.id };
-  }
+  const now = ctx.clock();
+  const nowIso = now.toISOString();
+  const unlocked = unlockedItemIds(ctx.db, playerId);
+  const equipped = resolveEquipped(ctx.content, ctx.db, playerId);
+  const equipment: Record<EquipmentSlot, string | null> = {
+    broom: equipped.broom?.id ?? null,
+    artifact: equipped.artifact?.id ?? null,
+    pet: equipped.pet?.id ?? null,
+  };
+  const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, playerId);
 
-  const inventoryRows = ctx.db
-    .prepare('SELECT item_id, quantity FROM inventory WHERE player_id = ?')
-    .all(playerId) as unknown as InventoryRow[];
-  const inventory = inventoryRows
-    .map((row) => {
-      const item = ctx.content.itemById.get(row.item_id);
-      return item ? toWardrobeItem(item, Number(row.quantity), equipment) : null;
-    })
-    .filter((entry): entry is WardrobeItem => Boolean(entry))
-    .sort(sortInventory);
+  const inventory = ctx.content.items
+    .filter((item) => unlocked.has(item.id))
+    .sort(sortItems)
+    .map((item) => toWardrobeItem(item, equipment));
 
   const unopenedRows = ctx.db
     .prepare(
-      `SELECT id, chest_id, source_label, acquired_at, opened_at, item_id
+      `SELECT id, chest_id, source_key, source_label, acquired_at, opened_at, item_id
          FROM player_chests WHERE player_id = ? AND opened_at IS NULL
         ORDER BY acquired_at ASC, id ASC`,
     )
     .all(playerId) as unknown as ChestRow[];
-  const unopened: UnopenedChest[] = unopenedRows
+  const unopened = unopenedRows
     .map((row) => toUnopenedChest(ctx, row))
     .filter((entry): entry is UnopenedChest => Boolean(entry));
 
   const openedRows = ctx.db
     .prepare(
-      `SELECT id, chest_id, source_label, acquired_at, opened_at, item_id
-         FROM player_chests WHERE player_id = ? AND opened_at IS NOT NULL
+      `SELECT id, chest_id, source_key, source_label, acquired_at, opened_at, item_id
+         FROM player_chests WHERE player_id = ? AND opened_at IS NOT NULL AND item_id IS NOT NULL
         ORDER BY opened_at DESC, id DESC LIMIT 12`,
     )
     .all(playerId) as unknown as ChestRow[];
@@ -182,31 +220,162 @@ export function buildWardrobe(ctx: AppContext, playerId: number): WardrobeRespon
     })
     .filter((entry): entry is OpenedChestRecord => Boolean(entry));
 
-  const dustWeek = dustWeekWindow(ctx, nowIso);
-  const dustChestUsage: Record<string, DustChestUsage> = {};
+  const chestCooldowns: Record<string, ChestCooldownState> = {};
   for (const offer of ctx.content.config.dustChests) {
-    const used = countDustChestPurchases(ctx, playerId, offer.chestId, dustWeek.startAt);
-    const weeklyLimit = offer.weeklyLimit ?? null;
-    dustChestUsage[offer.chestId] = {
-      used,
-      weeklyLimit,
-      remaining: weeklyLimit === null ? null : Math.max(0, weeklyLimit - used),
-      resetAt: weeklyLimit === null ? null : dustWeek.resetAt,
-    };
+    chestCooldowns[offer.chestId] = chestCooldownState(ctx, playerId, offer.chestId, offer.cooldownHours, now);
   }
 
   return {
     dust: player.dust,
     starterWand,
     equipment,
-    coefficient: equippedCoefficientHundredths(ctx.content, ctx.db, playerId, player.house_slug) / 100,
+    coefficient: coefficientHundredths / 100,
+    multiplier: coefficientHundredths / 100,
+    equipped,
     inventory,
     unopened,
     recentOpened,
     chests: ctx.content.chests.map((chest) => toChestView(chest, ctx.content.itemById)),
     catalog: ctx.content.items,
-    dustChestUsage,
+    chestCooldowns,
+    referralFree: freeChestState(ctx, playerId),
   };
+}
+
+function openChestForPlayer(ctx: AppContext, playerId: number, body: OpenChestBody): OpenChestResponse {
+  const now = ctx.clock();
+  const nowIso = now.toISOString();
+
+  return transaction(ctx.db, () => {
+    let player = getPlayerById(ctx.db, playerId);
+    if (!player) throw notFound('Игрок не найден');
+    if (!player.house_slug) throw conflict('NO_HOUSE', 'Сначала пройдите распределение');
+
+    let row: ChestRow | undefined;
+    let chestId: string;
+    let method: 'dust' | 'stars' | 'free' | 'row';
+
+    if (body.chestRowId !== undefined) {
+      row = ctx.db
+        .prepare('SELECT * FROM player_chests WHERE id = ? AND player_id = ?')
+        .get(body.chestRowId, playerId) as unknown as ChestRow | undefined;
+      if (!row) throw notFound('Сундук не найден');
+      if (row.opened_at) throw conflict('CHEST_ALREADY_OPENED', 'Этот сундук уже открыт');
+      chestId = row.chest_id;
+      method = 'row';
+    } else {
+      chestId = body.chestId!;
+      method = body.method ?? body.payment ?? (chestId === 'star' ? 'stars' : 'dust');
+    }
+
+    const chest = ctx.content.chestById.get(chestId);
+    if (!chest) throw notFound('Такого сундука нет в коллекции');
+
+    let sourceKey: string;
+    let sourceLabel: string;
+
+    if (method === 'row') {
+      sourceKey = row!.source_key;
+      sourceLabel = row!.source_label;
+    } else if (method === 'dust') {
+      const offer = ctx.content.config.dustChests.find((entry) => entry.chestId === chest.id);
+      if (!offer) throw badRequest('CHEST_NOT_OFFERED', 'Этот сундук нельзя купить за пыль');
+      if (offer.cooldownHours) {
+        const cooldown = chestCooldownState(ctx, playerId, chest.id, offer.cooldownHours, now);
+        if (cooldown.nextAvailableAt) {
+          throw new ApiError(429, 'CHEST_COOLDOWN', `Сундук снова доступен через ${Math.ceil(cooldown.retryAfterSeconds / 60)} мин.`, cooldown);
+        }
+      }
+      if (player.dust < offer.price) {
+        throw badRequest('NOT_ENOUGH_DUST', `Не хватает Магической пыли: нужно ${offer.price}, у тебя ${player.dust}`, {
+          required: offer.price,
+          dust: player.dust,
+        });
+      }
+      const update = ctx.db.prepare('UPDATE players SET dust = dust - ? WHERE id = ? AND dust >= ?').run(offer.price, playerId, offer.price);
+      if (Number(update.changes) !== 1) throw conflict('NOT_ENOUGH_DUST', 'Не хватает Магической пыли');
+      sourceKey = `open:dust:${randomUUID()}`;
+      sourceLabel = 'Покупка за Магическую пыль';
+    } else if (method === 'stars') {
+      const offer = ctx.content.config.starsChests.find((entry) => entry.chestId === chest.id);
+      if (!offer) throw badRequest('CHEST_NOT_OFFERED', 'Этот сундук нельзя купить за звёзды');
+      if (!ctx.demoMode) {
+        throw conflict('USE_PAYMENT_INVOICE', 'Оплатите сундук за звёзды через счёт Telegram', {
+          chestId: chest.id,
+          stars: offer.price,
+        });
+      }
+      sourceKey = `open:stars:${randomUUID()}`;
+      sourceLabel = 'Покупка за Telegram Stars';
+    } else {
+      if (chest.id !== 'forged') throw badRequest('CHEST_NOT_OFFERED', 'Бесплатный сундук доступен только для «Кованого»');
+      const free = freeChestState(ctx, playerId);
+      if (free.freeAvailable <= 0) {
+        throw conflict('NO_FREE_CHEST', `Нужно ${free.activePerChest} активных рефералов для бесплатного сундука`, free);
+      }
+      sourceKey = `open:free:${randomUUID()}`;
+      sourceLabel = 'Бесплатно за друзей';
+    }
+
+    const pityRow = ctx.db
+      .prepare('SELECT counter FROM chest_pity WHERE player_id = ? AND chest_id = ?')
+      .get(playerId, chest.id) as { counter: number } | undefined;
+    const counterBefore = Number(pityRow?.counter ?? 0);
+    const roll = rollChest(chest, counterBefore, ctx.content, ctx.rng(), ctx.rng());
+    const item = ctx.content.itemById.get(roll.itemId);
+    if (!item) throw new Error(`Сундук ${chest.id} ссылается на неизвестный предмет ${roll.itemId}`);
+
+    const unlocked = unlockItem(ctx.db, playerId, item.id, nowIso);
+    const isDuplicate = !unlocked;
+    const dustGained = isDuplicate ? RARITY_META[item.rarity].dust : 0;
+    if (dustGained > 0) {
+      ctx.db.prepare('UPDATE players SET dust = dust + ? WHERE id = ?').run(dustGained, playerId);
+    }
+
+    let chestRowId: number;
+    if (method === 'row' && row) {
+      const update = ctx.db
+        .prepare('UPDATE player_chests SET opened_at = ?, item_id = ? WHERE id = ? AND player_id = ? AND opened_at IS NULL')
+        .run(nowIso, item.id, row.id, playerId);
+      if (Number(update.changes) !== 1) throw conflict('CHEST_ALREADY_OPENED', 'Этот сундук уже открыт');
+      chestRowId = Number(row.id);
+    } else {
+      const info = ctx.db
+        .prepare(
+          `INSERT INTO player_chests (player_id, chest_id, source_key, source_label, acquired_at, opened_at, item_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(playerId, chest.id, sourceKey, sourceLabel, nowIso, nowIso, item.id);
+      chestRowId = Number(info.lastInsertRowid);
+    }
+
+    if (chest.pity) {
+      ctx.db
+        .prepare(
+          `INSERT INTO chest_pity (player_id, chest_id, counter, updated_at)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT(player_id, chest_id) DO UPDATE SET counter = excluded.counter, updated_at = excluded.updated_at`,
+        )
+        .run(playerId, chest.id, roll.counterAfter, nowIso);
+    }
+
+    player = getPlayerById(ctx.db, playerId) ?? player;
+    const current = resolveEquipped(ctx.content, ctx.db, playerId)[item.type as EquipmentSlot];
+    const isUpgrade = !current || (current.id !== item.id && RARITY_META[item.rarity].order > RARITY_META[current.rarity].order);
+
+    return {
+      chest: { id: chestRowId, chestId: chest.id, name: chest.name },
+      item,
+      rarity: item.rarity,
+      is_duplicate: isDuplicate,
+      isDuplicate,
+      dust_gained: dustGained,
+      dustGained,
+      dust: player.dust,
+      is_upgrade: isUpgrade,
+      opened_at: nowIso,
+    };
+  });
 }
 
 export function registerWardrobeRoutes(app: FastifyInstance, ctx: AppContext): void {
@@ -215,189 +384,26 @@ export function registerWardrobeRoutes(app: FastifyInstance, ctx: AppContext): v
     return buildWardrobe(ctx, req.player.id);
   });
 
-  app.post<{ Params: { id: string } }>('/chests/:id/open', async (req) => {
+  app.get('/wardrobe/collection', async (req): Promise<CollectionResponse> => {
+    requireReady(req);
+    return buildCollection(ctx, req.player.id);
+  });
+
+  app.post('/chest/open', async (req): Promise<OpenChestResponse> => {
+    requireReady(req);
+    const body = parseBody(openChestSchema, req.body);
+    return openChestForPlayer(ctx, req.player.id, body);
+  });
+
+  // Совместимость со старым маршрутом открытия заранее выданного сундука.
+  app.post<{ Params: { id: string } }>('/chests/:id/open', async (req): Promise<OpenChestResponse> => {
     requireReady(req);
     const chestRowId = Number(req.params.id);
     if (!Number.isInteger(chestRowId) || chestRowId <= 0) throw badRequest('INVALID_CHEST', 'Некорректный сундук');
-    const player = req.player;
-    const nowIso = ctx.clock().toISOString();
-
-    return transaction(ctx.db, () => {
-      const row = ctx.db
-        .prepare('SELECT * FROM player_chests WHERE id = ? AND player_id = ?')
-        .get(chestRowId, player.id) as unknown as ChestRow | undefined;
-      if (!row) throw notFound('Сундук не найден');
-      if (row.opened_at) throw conflict('CHEST_ALREADY_OPENED', 'Этот сундук уже открыт');
-
-      // Ещё раз проверяем внутри транзакции, чтобы исключить двойное открытие.
-      const chest = ctx.content.chestById.get(row.chest_id);
-      if (!chest) throw notFound('Такого сундука нет в коллекции');
-
-      const pityRow = ctx.db
-        .prepare('SELECT counter FROM chest_pity WHERE player_id = ? AND chest_id = ?')
-        .get(player.id, chest.id) as { counter: number } | undefined;
-      const counterBefore = Number(pityRow?.counter ?? 0);
-      const roll = rollChest(chest, counterBefore, ctx.rng());
-      const item = ctx.content.itemById.get(roll.itemId);
-      if (!item) throw new Error(`Сундук ${chest.id} ссылается на неизвестный предмет ${roll.itemId}`);
-
-      const fresh = getPlayerById(ctx.db, player.id) ?? player;
-      const existing = ctx.db
-        .prepare('SELECT quantity FROM inventory WHERE player_id = ? AND item_id = ?')
-        .get(player.id, item.id) as { quantity: number } | undefined;
-      const isDuplicate = Boolean(existing);
-      const dustGained = isDuplicate ? RARITY_META[item.rarity].dust : 0;
-
-      if (existing) {
-        ctx.db
-          .prepare('UPDATE inventory SET quantity = quantity + 1, last_acquired_at = ? WHERE player_id = ? AND item_id = ?')
-          .run(nowIso, player.id, item.id);
-      } else {
-        ctx.db
-          .prepare(
-            `INSERT INTO inventory (player_id, item_id, quantity, first_acquired_at, last_acquired_at)
-             VALUES (?, ?, 1, ?, ?)`,
-          )
-          .run(player.id, item.id, nowIso, nowIso);
-      }
-
-      const dustAfter = fresh.dust + dustGained;
-      if (dustGained > 0) {
-        ctx.db.prepare('UPDATE players SET dust = dust + ? WHERE id = ?').run(dustGained, player.id);
-      }
-
-      const update = ctx.db
-        .prepare('UPDATE player_chests SET opened_at = ?, item_id = ? WHERE id = ? AND player_id = ? AND opened_at IS NULL')
-        .run(nowIso, item.id, chestRowId, player.id);
-      if (Number(update.changes) !== 1) throw conflict('CHEST_ALREADY_OPENED', 'Этот сундук уже открыт');
-
-      if (chest.pity) {
-        ctx.db
-          .prepare(
-            `INSERT INTO chest_pity (player_id, chest_id, counter, updated_at)
-             VALUES (?, ?, ?, ?)
-             ON CONFLICT(player_id, chest_id) DO UPDATE SET counter = excluded.counter, updated_at = excluded.updated_at`,
-          )
-          .run(player.id, chest.id, roll.counterAfter, nowIso);
-      }
-
-      const equipment = readEquipment(ctx.db, player.id);
-      const quantity = (existing?.quantity ?? 0) + 1;
-      const response: OpenChestResponse = {
-        chest: { id: Number(row.id), chestId: chest.id, name: chest.name },
-        item,
-        isDuplicate,
-        dustGained,
-        dust: dustAfter,
-        inventoryItem: toWardrobeItem(item, quantity, equipment),
-        openedAt: nowIso,
-      };
-      return response;
-    });
+    return openChestForPlayer(ctx, req.player.id, { chestRowId });
   });
 
-  // Обмен пыли (из дубликатов и стёртых вещей) на сундук. Цены и список задаются в config.json.
-  app.post('/wardrobe/dust-chest', async (req) => {
-    requireReady(req);
-    const body = parseBody(dustChestSchema, req.body);
-    const config = ctx.content.config;
-    const offer = config.dustChests.find((entry) => entry.chestId === body.chestId);
-    if (!offer) throw badRequest('CHEST_NOT_OFFERED', 'Этот сундук нельзя купить за пыль');
-    const chest = ctx.content.chestById.get(offer.chestId);
-    if (!chest) throw badRequest('CONTENT_ERROR', 'Сундук для обмена пыли не настроен');
-    const price = offer.price;
-    const nowIso = ctx.clock().toISOString();
-    const week = dustWeekWindow(ctx, nowIso);
-
-    return transaction(ctx.db, () => {
-      const fresh = getPlayerById(ctx.db, req.player.id) ?? req.player;
-      if (offer.weeklyLimit !== undefined) {
-        const used = countDustChestPurchases(ctx, fresh.id, offer.chestId, week.startAt);
-        if (used >= offer.weeklyLimit) {
-          throw conflict(
-            'DUST_CHEST_LIMIT',
-            `Лимит на неделю исчерпан: «${chest.name}» можно обменять не больше ${offer.weeklyLimit} раз в неделю`,
-          );
-        }
-      }
-      if (fresh.dust < price) {
-        throw badRequest('NOT_ENOUGH_DUST', `Не хватает пыли: нужно ${price}, у тебя ${fresh.dust}`);
-      }
-      const updated = ctx.db
-        .prepare('UPDATE players SET dust = dust - ? WHERE id = ? AND dust >= ?')
-        .run(price, fresh.id, price);
-      if (Number(updated.changes) !== 1) {
-        throw conflict('NOT_ENOUGH_DUST', 'Не хватает пыли для обмена');
-      }
-      const info = ctx.db
-        .prepare(
-          `INSERT INTO player_chests (player_id, chest_id, source_key, source_label, acquired_at)
-           VALUES (?, ?, ?, 'Обмен пыли', ?)`,
-        )
-        .run(fresh.id, chest.id, `dust:${randomUUID()}`, nowIso);
-      const row: ChestRow = {
-        id: Number(info.lastInsertRowid),
-        chest_id: chest.id,
-        source_label: 'Обмен пыли',
-        acquired_at: nowIso,
-        opened_at: null,
-        item_id: null,
-      };
-      const response: BuyDustChestResponse = {
-        chest: toUnopenedChest(ctx, row)!,
-        dust: fresh.dust - price,
-        price,
-      };
-      return response;
-    });
-  });
-
-  // Стереть ненужную вещь в пыль. Базовые (обычные) вещи не стираются,
-  // а последнюю надетую копию сначала нужно снять.
-  app.post('/wardrobe/destroy', async (req) => {
-    requireReady(req);
-    const player = req.player;
-    const body = parseBody(destroySchema, req.body);
-
-    return transaction(ctx.db, () => {
-      const item = ctx.content.itemById.get(body.itemId);
-      if (!item) throw notFound('Предмет не найден');
-      if (isProtectedStarterItem(item)) {
-        throw badRequest('ITEM_NOT_DESTRUCTIBLE', 'Стартовую мантию и учебную метлу нельзя стереть в пыль');
-      }
-      const owned = ctx.db
-        .prepare('SELECT quantity FROM inventory WHERE player_id = ? AND item_id = ?')
-        .get(player.id, item.id) as { quantity: number } | undefined;
-      const quantity = Number(owned?.quantity ?? 0);
-      if (quantity <= 0) throw notFound('Этого предмета нет в гардеробе');
-
-      const equipment = readEquipment(ctx.db, player.id);
-      if (equipment[item.type] === item.id && quantity <= 1) {
-        throw conflict('ITEM_EQUIPPED', 'Сначала снимите этот предмет — потом его можно стереть в пыль');
-      }
-
-      if (quantity > 1) {
-        ctx.db
-          .prepare('UPDATE inventory SET quantity = quantity - 1 WHERE player_id = ? AND item_id = ?')
-          .run(player.id, item.id);
-      } else {
-        ctx.db.prepare('DELETE FROM inventory WHERE player_id = ? AND item_id = ?').run(player.id, item.id);
-      }
-
-      const dustGained = RARITY_META[item.rarity].dust;
-      ctx.db.prepare('UPDATE players SET dust = dust + ? WHERE id = ?').run(dustGained, player.id);
-      const fresh = getPlayerById(ctx.db, player.id) ?? player;
-      const response: DestroyItemResponse = {
-        item,
-        dustGained,
-        dust: fresh.dust,
-        remaining: quantity - 1,
-      };
-      return response;
-    });
-  });
-
-  app.post('/wardrobe/equip', async (req) => {
+  app.post('/wardrobe/equip', async (req): Promise<EquipResponse> => {
     requireReady(req);
     const player = req.player;
     const body = parseBody(equipSchema, req.body);
@@ -405,24 +411,29 @@ export function registerWardrobeRoutes(app: FastifyInstance, ctx: AppContext): v
 
     return transaction(ctx.db, () => {
       if (body.itemId === null) {
-        if (body.slot === 'mantle') {
-          throw badRequest('MANTLE_REQUIRED', 'Мантию нельзя снять совсем — можно надеть стартовую мантию дома');
-        }
-        if (body.slot === 'broom') {
-          throw badRequest('BROOM_REQUIRED', 'Без метлы нельзя — можно надеть учебную метлу');
-        }
         setEquipmentSlot(ctx.db, player.id, body.slot, null, nowIso);
       } else {
         const item = ctx.content.itemById.get(body.itemId);
         if (!item) throw notFound('Предмет не найден');
         if (item.type !== body.slot) throw badRequest('SLOT_MISMATCH', 'Этот предмет нельзя надеть в выбранный слот');
         const owned = ctx.db
-          .prepare('SELECT quantity FROM inventory WHERE player_id = ? AND item_id = ?')
-          .get(player.id, item.id) as { quantity: number } | undefined;
-        if (!owned) throw forbidden('Этого предмета пока нет в гардеробе');
+          .prepare('SELECT 1 AS ok FROM user_collection WHERE player_id = ? AND item_id = ?')
+          .get(player.id, item.id);
+        if (!owned) throw forbidden('Этого предмета пока нет в коллекции — открой его из сундука');
         setEquipmentSlot(ctx.db, player.id, body.slot, item.id, nowIso);
       }
-      return { equipment: readEquipment(ctx.db, player.id) };
+      const equipped = resolveEquipped(ctx.content, ctx.db, player.id);
+      const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, player.id);
+      return {
+        equipment: {
+          broom: equipped.broom?.id ?? null,
+          artifact: equipped.artifact?.id ?? null,
+          pet: equipped.pet?.id ?? null,
+        },
+        equipped,
+        multiplier: coefficientHundredths / 100,
+        coefficient: coefficientHundredths / 100,
+      };
     });
   });
 }

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { BindReferralResponse, HouseSlug, ReferralInvited, ReferralsResponse } from '../../shared/types';
-import { grantChests, type AppContext, type PlayerRow } from '../context';
+import type { AppContext, PlayerRow } from '../context';
 import type { Db } from '../db';
 
 interface ReferralInvitedRow {
@@ -59,32 +59,20 @@ export function bindReferral(ctx: AppContext, player: PlayerRow, rawCode: string
 }
 
 /**
- * Проверяет, набрал ли приглашённый порог очков факультету, и один раз выдаёт
- * пригласившему награду. Вызывается внутри транзакции после начисления очков.
+ * Отмечает приглашённого активным, когда он набрал порог очков факультету.
+ * Бесплатный «Кованый» сундук начисляется не сразу, а по одному за каждых
+ * `activePerChest` активных рефералов (см. POST /api/chest/open, method: free).
  */
 export function maybeRewardReferrer(ctx: AppContext, invitedId: number, nowIso: string): void {
   const referral = ctx.db
-    .prepare('SELECT id, referrer_id FROM referrals WHERE invited_id = ? AND reward_granted_at IS NULL')
-    .get(invitedId) as { id: number; referrer_id: number } | undefined;
+    .prepare('SELECT id FROM referrals WHERE invited_id = ? AND reward_granted_at IS NULL')
+    .get(invitedId) as { id: number } | undefined;
   if (!referral) return;
-  const { rewardChestId, thresholdPoints } = ctx.content.config.referral;
+  const { thresholdPoints } = ctx.content.config.referral;
   if (housePointsTotal(ctx.db, invitedId) < thresholdPoints) return;
-  grantChests(
-    ctx.db,
-    ctx.content,
-    referral.referrer_id,
-    [
-      {
-        chestId: rewardChestId,
-        sourceKey: `referral:${invitedId}`,
-        sourceLabel: `Друг набрал ${thresholdPoints} очков`,
-      },
-    ],
-    nowIso,
-  );
   ctx.db
-    .prepare('UPDATE referrals SET reward_granted_at = ?, reward_chest_id = ? WHERE id = ? AND reward_granted_at IS NULL')
-    .run(nowIso, rewardChestId, referral.id);
+    .prepare('UPDATE referrals SET reward_granted_at = ? WHERE id = ? AND reward_granted_at IS NULL')
+    .run(nowIso, referral.id);
 }
 
 export function buildReferralsResponse(ctx: AppContext, player: PlayerRow): ReferralsResponse {
@@ -120,6 +108,13 @@ export function buildReferralsResponse(ctx: AppContext, player: PlayerRow): Refe
       rewardGrantedAt: row.reward_granted_at,
     };
   });
+  const activePerChest = ctx.content.config.referral.activePerChest;
+  const activeInvitedCount = invited.filter((entry) => entry.points >= thresholdPoints).length;
+  const freeChestsEarned = Math.floor(activeInvitedCount / activePerChest);
+  const usedRow = ctx.db
+    .prepare("SELECT COUNT(*) AS count FROM player_chests WHERE player_id = ? AND source_key LIKE 'open:free:%'")
+    .get(player.id) as { count: number };
+  const freeChestsUsed = Number(usedRow.count);
   return {
     code,
     link,
@@ -130,5 +125,10 @@ export function buildReferralsResponse(ctx: AppContext, player: PlayerRow): Refe
     invited,
     totalInvited: invited.length,
     rewardedCount: invited.filter((entry) => entry.rewardGranted).length,
+    activePerChest,
+    activeInvitedCount,
+    freeChestsEarned,
+    freeChestsUsed,
+    freeChestsAvailable: Math.max(0, freeChestsEarned - freeChestsUsed),
   };
 }

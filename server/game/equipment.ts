@@ -9,7 +9,7 @@ export interface EquipmentRow {
 }
 
 export function emptyEquipment(): Record<EquipmentSlot, string | null> {
-  return { hat: null, mantle: null, wand: null, broom: null, pet: null };
+  return { broom: null, artifact: null, pet: null };
 }
 
 export function readEquipment(db: Db, playerId: number): Record<EquipmentSlot, string | null> {
@@ -31,97 +31,78 @@ export function setEquipmentSlot(db: Db, playerId: number, slot: EquipmentSlot, 
     .run(playerId, slot, itemId, nowIso);
 }
 
-export function grantInventoryItem(db: Db, playerId: number, itemId: string, nowIso: string): void {
-  db
+/** Множество открытых навсегда предметов игрока (user_collection). */
+export function unlockedItemIds(db: Db, playerId: number): Set<string> {
+  const rows = db.prepare('SELECT item_id FROM user_collection WHERE player_id = ?').all(playerId) as unknown as { item_id: string }[];
+  return new Set(rows.map((row) => row.item_id));
+}
+
+/** Добавляет предмет в вечную коллекцию. Возвращает true, если предмет выпал впервые. */
+export function unlockItem(db: Db, playerId: number, itemId: string, nowIso: string): boolean {
+  const info = db
     .prepare(
-      `INSERT INTO inventory (player_id, item_id, quantity, first_acquired_at, last_acquired_at)
-       VALUES (?, ?, 1, ?, ?)
+      `INSERT INTO user_collection (player_id, item_id, unlocked_at)
+       VALUES (?, ?, ?)
        ON CONFLICT(player_id, item_id) DO NOTHING`,
     )
-    .run(playerId, itemId, nowIso, nowIso);
-}
-
-export function starterMantle(content: AppContent, houseSlug: string | null): Item | null {
-  if (!houseSlug) return null;
-  return (
-    content.items.find(
-      (item) => item.rarity === 'common' && item.type === 'mantle' && item.houseSlug === houseSlug,
-    ) ?? null
-  );
-}
-
-export function starterBroom(content: AppContent): Item | null {
-  const explicit = content.itemById.get('broom-starter');
-  if (explicit && explicit.type === 'broom' && explicit.rarity === 'common' && !explicit.lootable) return explicit;
-  return content.items.find((item) => item.type === 'broom' && item.rarity === 'common' && !item.lootable) ?? null;
-}
-
-/** Базовый серый набор: стартовые обычные вещи (не из сундуков), кроме чужих домовых мантий. */
-export function starterCollection(content: AppContent, houseSlug: string | null): Item[] {
-  return content.items.filter(
-    (item) =>
-      item.rarity === 'common' &&
-      !item.lootable &&
-      (item.type !== 'mantle' || !item.houseSlug || item.houseSlug === houseSlug),
-  );
+    .run(playerId, itemId, nowIso);
+  return Number(info.changes) > 0;
 }
 
 /**
- * Выдаёт базовый набор один раз за аккаунт: факт выдачи фиксируется в starter_grants,
- * чтобы стёртые в пыль обычные вещи не возвращались при следующем открытии гардероба.
- */
-export function grantStarterCollection(
-  db: Db,
-  content: AppContent,
-  playerId: number,
-  houseSlug: string | null,
-  nowIso: string,
-): boolean {
-  const already = db.prepare('SELECT 1 AS ok FROM starter_grants WHERE player_id = ?').get(playerId);
-  if (already) return false;
-  for (const item of starterCollection(content, houseSlug)) {
-    grantInventoryItem(db, playerId, item.id, nowIso);
-  }
-  db.prepare('INSERT OR IGNORE INTO starter_grants (player_id, granted_at) VALUES (?, ?)').run(playerId, nowIso);
-  return true;
-}
-
-/**
- * Полный образ игрока для отрисовки: надетые предметы плюс стартовые
- * мантия (по дому) и метла, даже если слот ещё не был создан в БД.
- * Палочка без надетого предмета берётся из starterWand (см. MeResponse).
+ * Полный образ игрока для отрисовки и множителя: только открытые предметы,
+ * надетые в свои слоты. Пустой слот даёт 0 бонуса, база множителя — 1.00.
  */
 export function resolveEquipped(
   content: AppContent,
   db: Db,
   playerId: number,
-  houseSlug: string | null,
 ): Record<EquipmentSlot, Item | null> {
   const equipment = readEquipment(db, playerId);
+  const unlocked = unlockedItemIds(db, playerId);
   const valid = (slot: EquipmentSlot): Item | null => {
     const item = equipment[slot] ? content.itemById.get(equipment[slot]!) : undefined;
-    return item && item.type === slot ? item : null;
+    if (!item || item.type !== slot || !unlocked.has(item.id)) return null;
+    return item;
   };
   return {
-    hat: valid('hat'),
-    mantle: valid('mantle') ?? starterMantle(content, houseSlug),
-    wand: valid('wand'),
-    broom: valid('broom') ?? starterBroom(content),
+    broom: valid('broom'),
+    artifact: valid('artifact'),
     pet: valid('pet'),
   };
 }
 
-/** Суммарный коэффициент надетых вещей в сотых (1.9 → 190). */
+/** Суммарный множитель надетых вещей в сотых (1.05 → 105). */
 export function equippedCoefficientHundredths(
   content: AppContent,
   db: Db,
   playerId: number,
-  houseSlug: string | null,
 ): number {
-  return equipmentCoefficientHundredths(resolveEquipped(content, db, playerId, houseSlug));
+  return equipmentCoefficientHundredths(resolveEquipped(content, db, playerId));
 }
 
-/** Личные очки в сотых от базовых очков дома с учётом коэффициента образа. */
+/** Личные очки в сотых от базовых очков дома с учётом множителя. */
 export function personalAwardHundredths(basePoints: number, coefficientHundredths: number): number {
   return personalPointsHundredths(basePoints, coefficientHundredths);
+}
+
+/**
+ * Награда за одно ежедневное задание: 100 × множитель очков факультету
+ * и фиксированное количество пыли. Возвращает значения в целых очках/пыли.
+ */
+export function dailyTaskReward(
+  content: AppContent,
+  db: Db,
+  playerId: number,
+  basePoints = content.config.studyRewardPoints,
+  dustReward = content.config.dailyTaskDustReward,
+): { coefficientHundredths: number; pointsAwarded: number; personalHundredths: number; dustAwarded: number } {
+  const coefficientHundredths = equippedCoefficientHundredths(content, db, playerId);
+  const pointsAwarded = Math.round((basePoints * coefficientHundredths) / 100);
+  return {
+    coefficientHundredths,
+    pointsAwarded,
+    personalHundredths: pointsAwarded * 100,
+    dustAwarded: dustReward,
+  };
 }

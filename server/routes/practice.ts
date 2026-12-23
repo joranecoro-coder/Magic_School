@@ -12,7 +12,7 @@ import {
 } from '../context';
 import { transaction, type Db } from '../db';
 import { conflict } from '../errors';
-import { equippedCoefficientHundredths, personalAwardHundredths } from '../game/equipment';
+import { dailyTaskReward, equippedCoefficientHundredths, personalAwardHundredths } from '../game/equipment';
 import { maybeRewardReferrer } from '../game/referrals';
 import {
   dailyQuizKey,
@@ -47,6 +47,12 @@ export function getAttempt(db: Db, playerId: number, kind: 'daily' | 'weekly', q
   return db
     .prepare('SELECT * FROM quiz_attempts WHERE player_id = ? AND kind = ? AND quiz_key = ?')
     .get(playerId, kind, quizKey) as AttemptRow | undefined;
+}
+
+function latestDailyAttempt(db: Db, playerId: number): AttemptRow | undefined {
+  return db
+    .prepare("SELECT * FROM quiz_attempts WHERE player_id = ? AND kind = 'daily' AND quiz_key LIKE 'daily:%' ORDER BY created_at DESC, id DESC LIMIT 1")
+    .get(playerId) as AttemptRow | undefined;
 }
 
 export function countPracticesInWeek(db: Db, playerId: number, weekKey: string): number {
@@ -99,17 +105,33 @@ export function weeklySummary(ctx: AppContext, player: PlayerRow) {
 export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): void {
   app.get('/practice/daily', async (req) => {
     requireReady(req);
-    const info = weekInfo(ctx.clock(), ctx.content.config.timezone);
+    const now = ctx.clock();
+    const info = weekInfo(now, ctx.content.config.timezone);
     const key = dailyQuizKey(info.gameDay);
+    const cooldownMs = ctx.content.config.studyCooldownHours * 60 * 60 * 1000;
     const quiz = preparePracticeQuiz(pickDailyQuiz(ctx.content.daily, info.gameDay), key);
     const attempt = getAttempt(ctx.db, req.player.id, 'daily', key);
     if (attempt) {
       const response: DailyPracticeResponse = {
         status: 'completed',
         gameDay: info.gameDay,
+        nextAvailableAt: new Date(new Date(attempt.created_at).getTime() + cooldownMs).toISOString(),
         result: JSON.parse(attempt.result_json) as PracticeResult,
       };
       return response;
+    }
+    const latest = latestDailyAttempt(ctx.db, req.player.id);
+    if (latest) {
+      const availableAtMs = new Date(latest.created_at).getTime() + cooldownMs;
+      if (now.getTime() < availableAtMs) {
+        const response: DailyPracticeResponse = {
+          status: 'completed',
+          gameDay: info.gameDay,
+          nextAvailableAt: new Date(availableAtMs).toISOString(),
+          result: JSON.parse(latest.result_json) as PracticeResult,
+        };
+        return response;
+      }
     }
     const response: DailyPracticeResponse = {
       status: 'available',
@@ -124,13 +146,24 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
     const player = req.player;
     if (!player.house_slug) throw conflict('NO_HOUSE', 'Сначала пройдите распределение');
     const body = parseBody(submitAnswersSchema, req.body);
-    const info = weekInfo(ctx.clock(), ctx.content.config.timezone);
+    const nowClock = ctx.clock();
+    const cooldownMs = ctx.content.config.studyCooldownHours * 60 * 60 * 1000;
+    const info = weekInfo(nowClock, ctx.content.config.timezone);
     const key = dailyQuizKey(info.gameDay);
     if (body.quizKey !== key) {
       throw conflict('DAY_CHANGED', 'День в академии сменился. Откройте новую практику.');
     }
     if (getAttempt(ctx.db, player.id, 'daily', key)) {
       throw conflict('ALREADY_DONE', 'Практика за сегодня уже выполнена');
+    }
+    const latestBefore = latestDailyAttempt(ctx.db, player.id);
+    if (latestBefore) {
+      const availableAtMs = new Date(latestBefore.created_at).getTime() + cooldownMs;
+      if (nowClock.getTime() < availableAtMs) {
+        throw conflict('DAILY_COOLDOWN', 'Практика ещё восстанавливается. Загляни позже.', {
+          nextAvailableAt: new Date(availableAtMs).toISOString(),
+        });
+      }
     }
     const quiz = preparePracticeQuiz(pickDailyQuiz(ctx.content.daily, info.gameDay), key);
     assertCompleteAnswers(quiz.questions, body.answers);
@@ -152,6 +185,15 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
       if (getAttempt(ctx.db, fresh.id, 'daily', key)) {
         throw conflict('ALREADY_DONE', 'Практика за сегодня уже выполнена');
       }
+      const latestInside = latestDailyAttempt(ctx.db, fresh.id);
+      if (latestInside) {
+        const availableAtMs = new Date(latestInside.created_at).getTime() + cooldownMs;
+        if (ctx.clock().getTime() < availableAtMs) {
+          throw conflict('DAILY_COOLDOWN', 'Практика ещё восстанавливается. Загляни позже.', {
+            nextAvailableAt: new Date(availableAtMs).toISOString(),
+          });
+        }
+      }
       const lastDay = fresh.last_practice_day;
       const streak = lastDay && isNextDay(lastDay, info.gameDay) ? fresh.streak_current + 1 : 1;
       const bestStreak = Math.max(fresh.streak_best, streak);
@@ -165,12 +207,13 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
           sourceLabel: `Серия из ${reward.day} дней`,
         }));
       const granted = grantChests(ctx.db, ctx.content, fresh.id, streakGrants, nowIso);
-      const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, fresh.id, fresh.house_slug);
-      const personalHundredths = personalAwardHundredths(result.pointsAwarded, coefficientHundredths);
+      const reward = dailyTaskReward(ctx.content, ctx.db, fresh.id);
       result.streakAfter = streak;
       result.chestsGranted = granted;
-      result.coefficient = coefficientHundredths / 100;
-      result.personalPointsAwarded = personalHundredths / 100;
+      result.coefficient = reward.coefficientHundredths / 100;
+      result.pointsAwarded = reward.pointsAwarded;
+      result.personalPointsAwarded = reward.pointsAwarded;
+      result.dustAwarded = reward.dustAwarded;
 
       ctx.db
         .prepare(
@@ -212,12 +255,15 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
             fresh.id,
             fresh.house_slug,
             result.pointsAwarded,
-            personalHundredths,
+            reward.personalHundredths,
             info.gameDay,
             info.gameDay,
             info.weekKey,
             nowIso,
           );
+        if (result.dustAwarded && result.dustAwarded > 0) {
+          ctx.db.prepare('UPDATE players SET dust = dust + ? WHERE id = ?').run(result.dustAwarded, fresh.id);
+        }
         maybeRewardReferrer(ctx, fresh.id, nowIso);
       }
       return result;
@@ -308,7 +354,7 @@ export function registerPracticeRoutes(app: FastifyInstance, ctx: AppContext): v
         [{ chestId: chest.id, sourceKey: `weekly:${info.weekKey}`, sourceLabel: 'Большой практикум' }],
         nowIso,
       );
-      const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, fresh.id, fresh.house_slug);
+      const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, fresh.id);
       const personalHundredths = personalAwardHundredths(result.pointsAwarded, coefficientHundredths);
       result.chestsGranted = granted;
       result.coefficient = coefficientHundredths / 100;

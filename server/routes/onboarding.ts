@@ -14,7 +14,6 @@ import { buildMe, getPlayerById, parseJson, type AppContext, type PlayerRow } fr
 import { badRequest, conflict } from '../errors';
 import { resolveHouse, resolveWand, toPercentages } from '../game/onboarding';
 import { shuffleWeightedQuestions } from '../game/quiz-order';
-import { grantStarterCollection, setEquipmentSlot, starterBroom } from '../game/equipment';
 import { transaction } from '../db';
 import { assertCompleteAnswers, parseBody, requireStage, sendMe } from './helpers';
 
@@ -90,7 +89,7 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
 
   // ---------- Палочка ----------
   app.get('/onboarding/wand', async (req) => {
-    requireStage(req, ['wand_test', 'wand_result']);
+    requireStage(req, ['wand_test']);
     const test = ctx.content.onboarding.wand;
     const questions = shuffleWeightedQuestions(test.questions, 'onboarding:wand');
     const quiz: PublicQuiz = {
@@ -109,7 +108,9 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
 
   app.post('/onboarding/wand/submit', async (req) => {
     const player = req.player;
-    if (player.wand_confirmed_at) throw conflict('WAND_LOCKED', 'Палочка уже подтверждена и не может быть изменена');
+    if (player.wand_confirmed_at || player.starter_wand_id) {
+      throw conflict('WAND_LOCKED', 'Палочка уже выбрана и не может быть изменена');
+    }
     if (!player.letter_read_at) throw conflict('STAGE_CONFLICT', 'Сначала откройте письмо');
     const { answers } = parseBody(answersSchema, req.body);
     const test = ctx.content.onboarding.wand;
@@ -117,10 +118,15 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
     assertCompleteAnswers(shuffledTest.questions, answers);
     const wandIds = ctx.content.wands.map((w) => w.id);
     const resolution = resolveWand(shuffledTest, wandIds, answers);
-    const nowIso = ctx.clock().toISOString();
-    ctx.db
-      .prepare('UPDATE players SET starter_wand_id = ?, wand_scores_json = ?, wand_confirmed_at = NULL WHERE id = ?')
+    // Палочка выбирается один раз: повторная отправка ответов запрещена.
+    const update = ctx.db
+      .prepare(
+        'UPDATE players SET starter_wand_id = ?, wand_scores_json = ?, wand_confirmed_at = NULL WHERE id = ? AND starter_wand_id IS NULL',
+      )
       .run(resolution.resultId, JSON.stringify(resolution.scores), player.id);
+    if (Number(update.changes) !== 1) {
+      throw conflict('WAND_LOCKED', 'Палочка уже выбрана и не может быть изменена');
+    }
     return wandResult(ctx, getPlayerById(ctx.db, player.id)!);
   });
 
@@ -137,7 +143,7 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
 
   // ---------- Распределение ----------
   app.get('/onboarding/sorting', async (req) => {
-    requireStage(req, ['sorting_test', 'sorting_result']);
+    requireStage(req, ['sorting_test']);
     const test = ctx.content.onboarding.sorting;
     const questions = shuffleWeightedQuestions(test.questions, 'onboarding:sorting');
     const quiz: PublicQuiz = {
@@ -156,7 +162,9 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
 
   app.post('/onboarding/sorting/submit', async (req) => {
     const player = req.player;
-    if (player.house_confirmed_at) throw conflict('HOUSE_LOCKED', 'Дом уже подтверждён и не может быть изменён');
+    if (player.house_confirmed_at || player.house_slug) {
+      throw conflict('HOUSE_LOCKED', 'Факультет уже выбран и не может быть изменён');
+    }
     if (!player.wand_confirmed_at) throw conflict('STAGE_CONFLICT', 'Сначала подтвердите палочку');
     const { answers } = parseBody(answersSchema, req.body);
     const test = ctx.content.onboarding.sorting;
@@ -164,9 +172,15 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
     assertCompleteAnswers(shuffledTest.questions, answers);
     const houseOrder = ctx.content.houses.map((h) => h.slug);
     const resolution = resolveHouse(shuffledTest, houseOrder, answers);
-    ctx.db
-      .prepare('UPDATE players SET house_slug = ?, sorting_scores_json = ?, house_confirmed_at = NULL WHERE id = ?')
+    // Факультет выбирается один раз: повторная отправка ответов запрещена.
+    const update = ctx.db
+      .prepare(
+        'UPDATE players SET house_slug = ?, sorting_scores_json = ?, house_confirmed_at = NULL WHERE id = ? AND house_slug IS NULL',
+      )
       .run(resolution.resultId, JSON.stringify(resolution.scores), player.id);
+    if (Number(update.changes) !== 1) {
+      throw conflict('HOUSE_LOCKED', 'Факультет уже выбран и не может быть изменён');
+    }
     return sortingResult(ctx, getPlayerById(ctx.db, player.id)!);
   });
 
@@ -179,12 +193,6 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
     if (!house) throw conflict('NO_HOUSE_RESULT', 'Сначала пройдите распределение');
     if (!player.house_confirmed_at) {
       const nowIso = ctx.clock().toISOString();
-      const starterMantle = ctx.content.items.find(
-        (item) => item.rarity === 'common' && item.type === 'mantle' && item.houseSlug === house.slug,
-      );
-      if (!starterMantle) throw badRequest('CONTENT_ERROR', 'Не найдена стартовая мантия дома');
-      const broom = starterBroom(ctx.content);
-      if (!broom) throw badRequest('CONTENT_ERROR', 'Не найдена стартовая метла');
       const chest = ctx.content.chestById.get(ctx.content.config.welcomeChestId);
       if (!chest) throw badRequest('CONTENT_ERROR', 'Не найден приветственный сундук');
 
@@ -192,9 +200,6 @@ export function registerOnboardingRoutes(app: FastifyInstance, ctx: AppContext):
         ctx.db
           .prepare('UPDATE players SET house_confirmed_at = ?, onboarding_completed_at = ? WHERE id = ?')
           .run(nowIso, nowIso, player.id);
-        grantStarterCollection(ctx.db, ctx.content, player.id, house.slug, nowIso);
-        setEquipmentSlot(ctx.db, player.id, 'mantle', starterMantle.id, nowIso);
-        setEquipmentSlot(ctx.db, player.id, 'broom', broom.id, nowIso);
         ctx.db
           .prepare(
             `INSERT OR IGNORE INTO player_chests (player_id, chest_id, source_key, source_label, acquired_at)

@@ -92,8 +92,8 @@ const wandSchema = z.object({
 const itemSchema = z.object({
   id: z.string().min(2),
   name: z.string().min(2),
-  type: z.enum(['hat', 'mantle', 'wand', 'broom', 'pet']),
-  rarity: z.enum(['common', 'rare', 'epic', 'mythic']),
+  type: z.enum(['broom', 'pet', 'artifact']),
+  rarity: z.enum(['common', 'elite', 'mythic']),
   lootable: z.boolean(),
   houseSlug: z.enum(HOUSE_SLUGS).optional(),
   color: z.string().min(4).optional(),
@@ -112,7 +112,7 @@ const chestSchema = z.object({
   accent: z.string().min(4),
   sources: z.array(z.string().min(2)).min(1),
   entries: z.array(z.object({ itemId: z.string().min(2), weight: z.number().positive() })).min(1),
-  pity: z.object({ every: z.number().int().positive(), itemId: z.string().min(2) }).nullable(),
+  pity: z.object({ every: z.number().int().positive(), rarity: z.enum(['common', 'elite', 'mythic']) }).nullable(),
 });
 
 const configSchema = z.object({
@@ -125,13 +125,27 @@ const configSchema = z.object({
   weeklyPointsPerQuestion: z.number().int().positive(),
   weeklyRequiredPractices: z.number().int().positive(),
   studyCooldownHours: z.number().int().positive(),
+  studyRewardPoints: z.number().int().positive(),
+  dailyTaskDustReward: z.number().int().positive(),
+  studyEntryPoints: z.number().int().positive(),
+  studyEntryChestId: z.string().min(2),
   weeklyChestId: z.string().min(2),
   welcomeChestId: z.string().min(2),
   dustChests: z
-    .array(z.object({ chestId: z.string().min(2), price: z.number().int().positive(), weeklyLimit: z.number().int().positive().optional() }))
+    .array(
+      z.object({
+        chestId: z.string().min(2),
+        price: z.number().int().positive(),
+        cooldownHours: z.number().int().positive().optional(),
+      }),
+    )
     .min(1),
   starsChests: z.array(z.object({ chestId: z.string().min(2), price: z.number().int().positive() })).min(1),
-  referral: z.object({ rewardChestId: z.string().min(2), thresholdPoints: z.number().int().positive() }),
+  referral: z.object({
+    rewardChestId: z.string().min(2),
+    thresholdPoints: z.number().int().positive(),
+    activePerChest: z.number().int().positive(),
+  }),
   chapterRewardDust: z.number().int().nonnegative(),
   leaderboardSize: z.number().int().positive(),
   streakRewards: z.array(z.object({ day: z.number().int().positive(), chestId: z.string().min(2) })),
@@ -191,43 +205,13 @@ const quizSchema = z.object({
   questions: z.array(quizQuestionSchema).min(1),
 });
 
-const RUNE_GLYPHS = ['flame', 'wave', 'wind', 'stone', 'star', 'moon', 'ice', 'bolt', 'leaf', 'eye', 'bell', 'key'] as const;
 const STUDY_GLYPHS = ['leaf', 'drop', 'ember', 'root', 'flower', 'berry', 'mushroom', 'thorn', 'moss', 'crystal', 'feather', 'amber'] as const;
 
-const studyProgressSchema = z.object({
-  startLength: z.number().int().min(3).max(20),
-  maxLength: z.number().int().min(3).max(20),
-  basePoints: z.number().int().positive(),
-  pointsPerLevel: z.number().int().nonnegative(),
-});
-
 const studySchema = z.object({
-  spells: z.object({
-    title: z.string().min(2),
-    subtitle: z.string().min(2),
-    ...studyProgressSchema.shape,
-    startLength: z.number().int().min(3).max(12),
-    maxLength: z.number().int().min(3).max(12),
-    showMs: z.number().int().min(1000).max(30000),
-    timeLimitSec: z.number().int().min(5).max(60),
-    runes: z
-      .array(
-        z.object({
-          id: z.string().min(1),
-          name: z.string().min(2),
-          color: z.string().min(4),
-          glyph: z.enum(RUNE_GLYPHS),
-        }),
-      )
-      .min(4)
-      .max(12),
-  }),
   potion: z.object({
     title: z.string().min(2),
     subtitle: z.string().min(2),
-    ...studyProgressSchema.shape,
-    startLength: z.number().int().min(3).max(12),
-    maxLength: z.number().int().min(3).max(12),
+    recipeLength: z.number().int().min(3).max(12),
     boardSize: z.number().int().min(3).max(12),
     showMs: z.number().int().min(1000).max(30000),
     collectSec: z.number().int().min(5).max(120),
@@ -250,10 +234,8 @@ const studySchema = z.object({
   astrology: z.object({
     title: z.string().min(2),
     subtitle: z.string().min(2),
-    ...studyProgressSchema.shape,
-    startLength: z.number().int().min(3).max(20),
-    maxLength: z.number().int().min(3).max(20),
     starCount: z.number().int().min(5).max(30),
+    sequenceLength: z.number().int().min(3).max(20),
     showMsPerStar: z.number().int().min(100).max(2000),
     baseTimeSec: z.number().int().min(5).max(90),
     secondsPerStar: z.number().int().min(1).max(5),
@@ -388,40 +370,30 @@ export function loadContent(explicitDir?: string): AppContent {
   const itemById = new Map<string, Item>();
   for (const item of items) {
     if (itemById.has(item.id)) issues.push(`items.json: повторяется id «${item.id}»`);
-    if (item.type === 'mantle' && item.houseSlug && !houseSlugs.has(item.houseSlug)) {
+    if (item.houseSlug && !houseSlugs.has(item.houseSlug)) {
       issues.push(`items.json: у «${item.id}» неизвестный дом «${item.houseSlug}»`);
     }
     itemById.set(item.id, item);
   }
   const lootableItems = items.filter((i) => i.lootable);
-  if (lootableItems.length === 0) issues.push('items.json: нет предметов для сундуков (lootable: true)');
+  if (lootableItems.length !== items.length) issues.push('items.json: все предметы должны открываться из сундуков (lootable: true)');
   for (const item of items) {
-    if (item.rarity !== 'common' && !item.lootable) issues.push(`items.json: редкий и выше предмет «${item.id}» должен участвовать в сундуках`);
     if (!item.color) issues.push(`items.json: у «${item.id}» не указан color`);
   }
-  const itemTypes = ['hat', 'mantle', 'wand', 'broom', 'pet'] as const;
-  const rarities = ['common', 'rare', 'epic', 'mythic'] as const;
+  const itemTypes = ['broom', 'pet', 'artifact'] as const;
+  const rarities = ['common', 'elite', 'mythic'] as const;
   for (const type of itemTypes) {
     for (const rarity of rarities) {
-      if (rarity === 'common') {
-        // Обычные вещи: 4 стартовых (lootable: false) и 4 выпадающих из сундуков (lootable: true).
-        const starterCount = items.filter((item) => item.type === type && item.rarity === 'common' && !item.lootable).length;
-        const dropCount = items.filter((item) => item.type === type && item.rarity === 'common' && item.lootable).length;
-        if (starterCount !== 4) issues.push(`items.json: для ${type}/common стартовых должно быть 4 варианта, сейчас ${starterCount}`);
-        if (dropCount !== 4) issues.push(`items.json: для ${type}/common выпадающих должно быть 4 варианта, сейчас ${dropCount}`);
-        continue;
-      }
       const count = items.filter((item) => item.type === type && item.rarity === rarity).length;
       if (count !== 4) issues.push(`items.json: для ${type}/${rarity} должно быть 4 варианта, сейчас ${count}`);
     }
   }
-  for (const house of houses) {
-    const starter = items.find((i) => i.rarity === 'common' && i.type === 'mantle' && i.houseSlug === house.slug);
-    if (!starter) issues.push(`items.json: нет стартовой мантии для дома «${house.slug}»`);
-  }
-  const starterBroomItem = items.find((i) => i.id === 'broom-starter');
-  if (!starterBroomItem || starterBroomItem.type !== 'broom' || starterBroomItem.rarity !== 'common' || starterBroomItem.lootable) {
-    issues.push('items.json: нужна стартовая обычная метла broom-starter (lootable: false)');
+  if (items.length !== 36) issues.push(`items.json: должно быть 36 предметов (3 слота × 3 редкости × 4), сейчас ${items.length}`);
+  for (const chest of chests) {
+    if (chest.pity) {
+      const hasRarity = chest.entries.some((entry) => itemById.get(entry.itemId)?.rarity === chest.pity!.rarity);
+      if (!hasRarity) issues.push(`chests.json: гарантийная редкость «${chest.pity.rarity}» не входит в сундук «${chest.id}»`);
+    }
   }
 
   const chestById = new Map<string, Chest>();
@@ -433,14 +405,12 @@ export function loadContent(explicitDir?: string): AppContent {
       if (!item) issues.push(`chests.json: сундук «${chest.id}» ссылается на несуществующий предмет «${entry.itemId}»`);
       else if (!item.lootable) issues.push(`chests.json: сундук «${chest.id}» содержит стартовый предмет «${entry.itemId}»`);
     }
-    if (chest.pity) {
-      if (!chest.entries.some((e) => e.itemId === chest.pity!.itemId)) {
-        issues.push(`chests.json: гарантированный предмет «${chest.pity.itemId}» не входит в сундук «${chest.id}»`);
-      }
-      if (!chestById.has(chest.id)) continue;
-    }
+    if (chest.pity && !chestById.has(chest.id)) continue;
   }
   if (!chestById.has(config.welcomeChestId)) issues.push(`config.json: welcomeChestId «${config.welcomeChestId}» не найден в chests.json`);
+  if (!chestById.has(config.studyEntryChestId)) {
+    issues.push(`config.json: studyEntryChestId «${config.studyEntryChestId}» не найден в chests.json`);
+  }
   if (!chestById.has(config.weeklyChestId)) issues.push(`config.json: weeklyChestId «${config.weeklyChestId}» не найден в chests.json`);
   for (const offer of config.dustChests) {
     if (!chestById.has(offer.chestId)) issues.push(`config.json: dustChests → «${offer.chestId}» не найден в chests.json`);
@@ -470,38 +440,21 @@ export function loadContent(explicitDir?: string): AppContent {
     issues.push('config.json: дни наград за серию не должны повторяться');
   }
   // Занятия.
-  const runeIds = new Set<string>();
-  for (const rune of study.spells.runes) {
-    if (runeIds.has(rune.id)) issues.push(`study.json: повторяется id руны «${rune.id}»`);
-    runeIds.add(rune.id);
-  }
-  if (study.spells.startLength > study.spells.maxLength) {
-    issues.push('study.json: стартовая длина заклинаний больше максимальной');
-  }
-  if (study.spells.maxLength > study.spells.runes.length) {
-    issues.push('study.json: рун меньше, чем максимальная длина связки');
-  }
   const ingredientIds = new Set<string>();
   for (const ingredient of study.potion.ingredients) {
     if (ingredientIds.has(ingredient.id)) issues.push(`study.json: повторяется id ингредиента «${ingredient.id}»`);
     ingredientIds.add(ingredient.id);
   }
-  if (study.potion.startLength > study.potion.maxLength) {
-    issues.push('study.json: стартовая длина рецепта больше максимальной');
-  }
   if (study.potion.boardSize > study.potion.ingredients.length) {
     issues.push('study.json: boardSize не может быть больше числа ингредиентов');
   }
-  if (study.potion.maxLength > study.potion.boardSize * 2) {
+  if (study.potion.recipeLength > study.potion.boardSize * 2) {
     issues.push('study.json: рецепт не может быть длиннее двух копий каждого ингредиента на доске');
   }
   if (new Set(study.potion.recipes.map((recipe) => recipe.id)).size !== study.potion.recipes.length) {
     issues.push('study.json: id рецептов должны быть уникальны');
   }
-  if (study.astrology.startLength > study.astrology.maxLength) {
-    issues.push('study.json: стартовая звёздная последовательность больше максимальной');
-  }
-  if (study.astrology.maxLength > study.astrology.starCount) {
+  if (study.astrology.sequenceLength > study.astrology.starCount) {
     issues.push('study.json: длина последовательности астрологии не может быть больше числа звёзд');
   }
 

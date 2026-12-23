@@ -1,84 +1,84 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Check, FlaskConical, GraduationCap, Sparkles, Star } from 'lucide-react';
-import type { StudySubject } from '@shared/types';
+import { Check, FlaskConical, GraduationCap, Star } from 'lucide-react';
+import type { DailyTaskView } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
+import { formatPoints } from '../lib/format';
 import { queryKeys } from '../lib/queries';
 import { ResetCountdown } from '../components/Countdown';
-import { Button, Card, ErrorState, ScreenLoader, cx } from '../components/Ui';
+import { Card, ErrorState, ScreenLoader, cx } from '../components/Ui';
 
-const STUDY_ICONS: Record<StudySubject, typeof Sparkles> = {
-  spells: Sparkles,
+const TASK_LINKS: Record<DailyTaskView['id'], string> = {
+  potion: '/study/potion',
+  astrology: '/study/astrology',
+};
+
+const TASK_ICONS: Record<DailyTaskView['id'], typeof Star> = {
   potion: FlaskConical,
   astrology: Star,
 };
 
-/** Вкладка «Занятия»: три ежедневных занятия с личным прогрессом и восстановлением. */
+/** Вкладка «Задания»: два ежедневных задания с кулдауном 12 часов. */
 export function StoryPage() {
-  const studyQuery = useQuery({ queryKey: queryKeys.study, queryFn: api.getStudy, refetchInterval: 60_000 });
+  const tasksQuery = useQuery({ queryKey: queryKeys.dailyTasks, queryFn: api.getDailyTasks, refetchInterval: 60_000 });
 
-  if (studyQuery.isPending) return <ScreenLoader label="Готовим задания…" />;
-  if (studyQuery.error || !studyQuery.data) {
+  if (tasksQuery.isPending) return <ScreenLoader label="Готовим задания…" />;
+  if (tasksQuery.error || !tasksQuery.data) {
     return (
       <ErrorState
-        message={studyQuery.error ? errorMessage(studyQuery.error) : 'Не удалось загрузить задания'}
-        onRetry={() => void studyQuery.refetch()}
+        message={tasksQuery.error ? errorMessage(tasksQuery.error) : 'Не удалось загрузить задания'}
+        onRetry={() => void tasksQuery.refetch()}
       />
     );
   }
 
-  const study = studyQuery.data;
+  const data = tasksQuery.data;
+  const rewardHint = `${data.basePoints} × множитель очков факультету и +${data.dustReward} Магической пыли`;
 
   return (
     <div className="study-page">
       <div className="page-head">
         <span className="eyebrow">
-          <GraduationCap size={14} /> Занятия
+          <GraduationCap size={14} /> Задания
         </span>
-        <h1 className="display">Занятия</h1>
+        <h1 className="display">Ежедневные задания</h1>
         <p className="lead">
-          Три занятия: заклинания, зельеварение и астрология. За успех — 5 очков и +1 за каждый новый уровень; занятие
-          снова откроется через {study.cooldownHours} часов.
+          Два задания, каждое снова открывается через {data.cooldownHours} часов. За выполнение — {rewardHint}.
         </p>
       </div>
 
-      <section className="study-board" aria-label="Занятия">
-        <div className="task-board__head">
-          <h2 className="cup-section-title">Выбери занятие</h2>
-        </div>
-
+      <section className="study-board" aria-label="Ежедневные задания">
         <div className="study-list">
-          {study.subjects.map((entry) => {
-            const Icon = STUDY_ICONS[entry.subject];
-            const cooldown = entry.status === 'cooldown';
-            const taskTitle = cooldown ? entry.result?.title : entry.task?.title;
+          {data.tasks.map((task) => {
+            const Icon = TASK_ICONS[task.id];
+            const done = task.status === 'cooldown';
             return (
               <Link
-                key={entry.subject}
-                to={`/study/${entry.subject}`}
-                className={cx('study-card', `study-card--${entry.subject}`, cooldown && 'is-done')}
+                key={task.id}
+                to={TASK_LINKS[task.id]}
+                className={cx('study-card', `study-card--${task.id}`, done && 'is-done')}
               >
                 <span className="study-card__icon">
                   <Icon size={22} />
                 </span>
                 <span className="study-card__body">
-                  <span className="study-card__meta">
-                    {entry.title} · уровень {entry.level} / {entry.maxLevel}
-                  </span>
-                  <strong className="study-card__title">{taskTitle ?? entry.title}</strong>
-                  {cooldown && entry.nextAvailableAt ? (
-                    <ResetCountdown resetAt={entry.nextAvailableAt} className="study-card__timer" prefix="Снова через" />
+                  <span className="study-card__meta">{task.title}</span>
+                  <strong className="study-card__title">{task.subtitle}</strong>
+                  {done && task.nextAvailableAt ? (
+                    <ResetCountdown resetAt={task.nextAvailableAt} className="study-card__timer" prefix="Снова через" />
                   ) : (
-                    <span className="study-card__hint">{entry.subtitle}</span>
+                    <span className="study-card__hint">
+                      Награда: {data.basePoints} × множитель и +{task.dustReward} пыли
+                    </span>
                   )}
                 </span>
-                <span className={cx('study-card__state', cooldown && 'is-done')}>
-                  {cooldown ? (
+                <span className={cx('study-card__state', done && 'is-done')}>
+                  {done ? (
                     <>
-                      <Check size={15} /> {entry.result?.pointsAwarded ? `+${entry.result.pointsAwarded}` : '0'}
+                      <Check size={15} /> {task.result?.pointsAwarded ? `+${task.result.pointsAwarded}` : '0'}
                     </>
                   ) : (
-                    `до ${entry.maxPoints}`
+                    `+${task.dustReward} пыли`
                   )}
                 </span>
               </Link>
@@ -89,8 +89,8 @@ export function StoryPage() {
 
       <Card className="study-board__note">
         <p className="card-text">
-          Занятие восстанавливается через {study.cooldownHours} часов. Успех: +1 предмет и +1 очко к награде (до 12/12/20).
-          На максимуме задания идут по максимуму. Очки — в Кубок школы.
+          Выполнение задания приносит {data.basePoints} × твой множитель очков в рейтинг факультета и фиксированно +{data.dustReward} Магической пыли.
+          Множитель растёт от надетых метлы, артефакта и питомца (сейчас ×{formatPoints(data.multiplier)}). После прохождения задание откроется через {data.cooldownHours} часов.
         </p>
       </Card>
     </div>

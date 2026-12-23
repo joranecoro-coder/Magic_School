@@ -349,8 +349,7 @@ svg {
 }
 
 .rarity-chip--common { color: #c6cde2; background: rgba(150, 160, 190, 0.15); border-color: rgba(150, 160, 190, 0.32); }
-.rarity-chip--rare { color: #9fc7ff; background: rgba(79, 143, 232, 0.17); border-color: rgba(79, 143, 232, 0.42); }
-.rarity-chip--epic { color: #d8b8ff; background: rgba(176, 108, 240, 0.17); border-color: rgba(176, 108, 240, 0.42); }
+.rarity-chip--elite { color: #d8b8ff; background: rgba(176, 108, 240, 0.17); border-color: rgba(176, 108, 240, 0.42); }
 .rarity-chip--mythic { color: #ffe0a0; background: rgba(232, 180, 90, 0.18); border-color: rgba(232, 180, 90, 0.5); }
 
 /* ===== Плитки предметов ===== */
@@ -391,8 +390,7 @@ svg {
 .item-tile--xl { width: 116px; height: 116px; border-radius: 30px; border-width: 1.5px; }
 
 .item-tile--common { --tile-deep: #161b30; color: #e7eaf3; background: linear-gradient(150deg, #5d6682, #262c47); }
-.item-tile--rare { --tile-deep: #0e1c42; color: #dbe9ff; background: linear-gradient(150deg, #3f7bd8, #172a5e); box-shadow: 0 0 24px -10px rgba(79, 143, 232, 0.8); }
-.item-tile--epic { --tile-deep: #2a1252; color: #f1e2ff; background: linear-gradient(150deg, #a55cf0, #3c1c6e); box-shadow: 0 0 26px -10px rgba(165, 92, 240, 0.75); }
+.item-tile--elite { --tile-deep: #2a1252; color: #f1e2ff; background: linear-gradient(150deg, #a55cf0, #3c1c6e); box-shadow: 0 0 26px -10px rgba(165, 92, 240, 0.75); }
 .item-tile--mythic { --tile-deep: #5a320c; color: #fff3d6; background: linear-gradient(150deg, #f0b95a, #7a4512); box-shadow: 0 0 28px -10px rgba(240, 185, 90, 0.9); }
 
 /* ===== Прогресс и точки ===== */

@@ -3,333 +3,158 @@
     "id": "travel",
     "name": "Дорожный сундук",
     "subtitle": "Первый шаг в коллекцию",
-    "description": "Дорожный сундук: чаще всего попадаются обычные вещи, иногда — редкие (синие), эпические (фиолетовые) и совсем редко мифические (золотые).",
+    "description": "Дорожный сундук: 85% обычных, 14% элитных и 1% мифических находок.",
     "accent": "#8FD3C0",
     "sources": [
       "Приветственный подарок",
       "Серия из 3 дней",
+      "Награда за вход в занятия",
       "Обмен пыли"
     ],
     "entries": [
       {
-        "itemId": "mantle-travel",
-        "weight": 70
+        "itemId": "broom-starter",
+        "weight": 85
       },
       {
-        "itemId": "mantle-midnight",
-        "weight": 70
+        "itemId": "broom-herald",
+        "weight": 85
       },
       {
-        "itemId": "mantle-mist",
-        "weight": 70
+        "itemId": "broom-common-ash",
+        "weight": 85
       },
       {
-        "itemId": "mantle-ember",
-        "weight": 70
+        "itemId": "broom-common-reed",
+        "weight": 85
       },
       {
-        "itemId": "hat-rare-sky",
-        "weight": 70
+        "itemId": "artifact-compass",
+        "weight": 85
       },
       {
-        "itemId": "frame-frost",
-        "weight": 70
+        "itemId": "artifact-lantern",
+        "weight": 85
       },
       {
-        "itemId": "hat-rare-amber",
-        "weight": 70
+        "itemId": "artifact-inkwell",
+        "weight": 85
       },
       {
-        "itemId": "hat-rare-emerald",
-        "weight": 70
+        "itemId": "artifact-bell",
+        "weight": 85
       },
       {
-        "itemId": "wand-emerald",
-        "weight": 70
+        "itemId": "pet-paper-crane",
+        "weight": 85
       },
       {
-        "itemId": "wand-rare-rowan",
-        "weight": 70
+        "itemId": "pet-common-sparrow",
+        "weight": 85
       },
       {
-        "itemId": "wand-rare-alder",
-        "weight": 70
+        "itemId": "pet-common-moth",
+        "weight": 85
       },
       {
-        "itemId": "wand-rare-maple",
-        "weight": 70
+        "itemId": "pet-common-turtle",
+        "weight": 85
       },
       {
         "itemId": "broom-azure",
-        "weight": 70
+        "weight": 14
       },
       {
         "itemId": "broom-jade",
-        "weight": 70
+        "weight": 14
       },
       {
         "itemId": "broom-copper",
-        "weight": 70
+        "weight": 14
       },
       {
         "itemId": "broom-silver",
-        "weight": 70
+        "weight": 14
+      },
+      {
+        "itemId": "artifact-sextant",
+        "weight": 14
+      },
+      {
+        "itemId": "artifact-key",
+        "weight": 14
+      },
+      {
+        "itemId": "artifact-mirror",
+        "weight": 14
+      },
+      {
+        "itemId": "artifact-feather",
+        "weight": 14
       },
       {
         "itemId": "pet-glass-swallow",
-        "weight": 70
+        "weight": 14
       },
       {
         "itemId": "pet-frost-fox",
-        "weight": 70
+        "weight": 14
       },
       {
         "itemId": "pet-amber-owl",
-        "weight": 70
+        "weight": 14
       },
       {
         "itemId": "pet-mint-frog",
-        "weight": 70
-      },
-      {
-        "itemId": "hat-epic-rose",
-        "weight": 8
-      },
-      {
-        "itemId": "hat-epic-moon",
-        "weight": 8
-      },
-      {
-        "itemId": "hat-epic-storm",
-        "weight": 8
-      },
-      {
-        "itemId": "hat-epic-aurora",
-        "weight": 8
-      },
-      {
-        "itemId": "mantle-sunset",
-        "weight": 8
-      },
-      {
-        "itemId": "mantle-aurora",
-        "weight": 8
-      },
-      {
-        "itemId": "mantle-violet",
-        "weight": 8
-      },
-      {
-        "itemId": "mantle-thistle",
-        "weight": 8
-      },
-      {
-        "itemId": "wand-sunfeather",
-        "weight": 8
-      },
-      {
-        "itemId": "wand-epic-ash",
-        "weight": 8
-      },
-      {
-        "itemId": "wand-epic-mist",
-        "weight": 8
-      },
-      {
-        "itemId": "wand-epic-coral",
-        "weight": 8
-      },
-      {
-        "itemId": "broom-ember",
-        "weight": 8
-      },
-      {
-        "itemId": "broom-moon",
-        "weight": 8
-      },
-      {
-        "itemId": "broom-storm",
-        "weight": 8
-      },
-      {
-        "itemId": "broom-orchid",
-        "weight": 8
-      },
-      {
-        "itemId": "pet-fire-salamander",
-        "weight": 8
-      },
-      {
-        "itemId": "pet-lunar-crane",
-        "weight": 8
-      },
-      {
-        "itemId": "pet-violet-owl",
-        "weight": 8
-      },
-      {
-        "itemId": "pet-coral-seahorse",
-        "weight": 8
-      },
-      {
-        "itemId": "frame-seven-winds",
-        "weight": 2
-      },
-      {
-        "itemId": "hat-mythic-star",
-        "weight": 2
-      },
-      {
-        "itemId": "hat-mythic-sun",
-        "weight": 2
-      },
-      {
-        "itemId": "hat-mythic-void",
-        "weight": 2
-      },
-      {
-        "itemId": "mantle-starfall",
-        "weight": 2
-      },
-      {
-        "itemId": "mantle-solar",
-        "weight": 2
-      },
-      {
-        "itemId": "mantle-abyss",
-        "weight": 2
-      },
-      {
-        "itemId": "mantle-crimson",
-        "weight": 2
-      },
-      {
-        "itemId": "wand-dawn",
-        "weight": 2
-      },
-      {
-        "itemId": "wand-mythic-rowan",
-        "weight": 2
-      },
-      {
-        "itemId": "wand-mythic-ash",
-        "weight": 2
-      },
-      {
-        "itemId": "wand-mythic-sun",
-        "weight": 2
+        "weight": 14
       },
       {
         "itemId": "broom-starfall",
-        "weight": 2
+        "weight": 1
       },
       {
         "itemId": "broom-sun",
-        "weight": 2
+        "weight": 1
       },
       {
         "itemId": "broom-void",
-        "weight": 2
+        "weight": 1
       },
       {
         "itemId": "broom-crown",
-        "weight": 2
+        "weight": 1
+      },
+      {
+        "itemId": "artifact-mythic-crown",
+        "weight": 1
+      },
+      {
+        "itemId": "artifact-mythic-heart",
+        "weight": 1
+      },
+      {
+        "itemId": "artifact-mythic-eye",
+        "weight": 1
+      },
+      {
+        "itemId": "artifact-mythic-comet",
+        "weight": 1
       },
       {
         "itemId": "pet-phoenix",
-        "weight": 2
+        "weight": 1
       },
       {
         "itemId": "pet-gold-griffin",
-        "weight": 2
+        "weight": 1
       },
       {
         "itemId": "pet-celestial-dragon",
-        "weight": 2
+        "weight": 1
       },
       {
         "itemId": "pet-emerald-serpent",
-        "weight": 2
-      },
-      {
-        "itemId": "hat-common-rain",
-        "weight": 320
-      },
-      {
-        "itemId": "hat-common-berry",
-        "weight": 320
-      },
-      {
-        "itemId": "hat-common-linen",
-        "weight": 320
-      },
-      {
-        "itemId": "hat-common-reed",
-        "weight": 320
-      },
-      {
-        "itemId": "mantle-common-heather",
-        "weight": 320
-      },
-      {
-        "itemId": "mantle-common-rain",
-        "weight": 320
-      },
-      {
-        "itemId": "mantle-common-clay",
-        "weight": 320
-      },
-      {
-        "itemId": "mantle-common-meadow",
-        "weight": 320
-      },
-      {
-        "itemId": "wand-common-hazel",
-        "weight": 320
-      },
-      {
-        "itemId": "wand-common-elm",
-        "weight": 320
-      },
-      {
-        "itemId": "wand-common-larch",
-        "weight": 320
-      },
-      {
-        "itemId": "wand-common-pear",
-        "weight": 320
-      },
-      {
-        "itemId": "broom-common-birch",
-        "weight": 320
-      },
-      {
-        "itemId": "broom-common-willow",
-        "weight": 320
-      },
-      {
-        "itemId": "broom-common-elder",
-        "weight": 320
-      },
-      {
-        "itemId": "broom-common-oat",
-        "weight": 320
-      },
-      {
-        "itemId": "pet-common-finch",
-        "weight": 320
-      },
-      {
-        "itemId": "pet-common-bluebell",
-        "weight": 320
-      },
-      {
-        "itemId": "pet-common-pond-frog",
-        "weight": 320
-      },
-      {
-        "itemId": "pet-common-marsh-turtle",
-        "weight": 320
+        "weight": 1
       }
     ],
     "pity": null
@@ -338,7 +163,7 @@
     "id": "forged",
     "name": "Кованый сундук",
     "subtitle": "Награда за упорство",
-    "description": "Плотный сундук с серебряной окантовкой. Внутри — редкие (синие), эпические (фиолетовые) и мифические (золотые) находки.",
+    "description": "Кованый сундук: 50% обычных, 40% элитных и 10% мифических находок.",
     "accent": "#E8B45A",
     "sources": [
       "Серия из 7 дней",
@@ -349,256 +174,157 @@
     ],
     "entries": [
       {
-        "itemId": "frame-frost",
-        "weight": 80
+        "itemId": "broom-starter",
+        "weight": 50
       },
       {
-        "itemId": "mantle-midnight",
-        "weight": 80
+        "itemId": "broom-herald",
+        "weight": 50
       },
       {
-        "itemId": "hat-rare-sky",
-        "weight": 80
+        "itemId": "broom-common-ash",
+        "weight": 50
       },
       {
-        "itemId": "hat-rare-amber",
-        "weight": 80
+        "itemId": "broom-common-reed",
+        "weight": 50
       },
       {
-        "itemId": "hat-rare-emerald",
-        "weight": 80
+        "itemId": "artifact-compass",
+        "weight": 50
       },
       {
-        "itemId": "mantle-travel",
-        "weight": 80
+        "itemId": "artifact-lantern",
+        "weight": 50
       },
       {
-        "itemId": "mantle-mist",
-        "weight": 80
+        "itemId": "artifact-inkwell",
+        "weight": 50
       },
       {
-        "itemId": "mantle-ember",
-        "weight": 80
+        "itemId": "artifact-bell",
+        "weight": 50
       },
       {
-        "itemId": "wand-emerald",
-        "weight": 80
+        "itemId": "pet-paper-crane",
+        "weight": 50
       },
       {
-        "itemId": "wand-rare-rowan",
-        "weight": 80
+        "itemId": "pet-common-sparrow",
+        "weight": 50
       },
       {
-        "itemId": "wand-rare-alder",
-        "weight": 80
+        "itemId": "pet-common-moth",
+        "weight": 50
       },
       {
-        "itemId": "wand-rare-maple",
-        "weight": 80
+        "itemId": "pet-common-turtle",
+        "weight": 50
       },
       {
         "itemId": "broom-azure",
-        "weight": 80
+        "weight": 40
       },
       {
         "itemId": "broom-jade",
-        "weight": 80
+        "weight": 40
       },
       {
         "itemId": "broom-copper",
-        "weight": 80
+        "weight": 40
       },
       {
         "itemId": "broom-silver",
-        "weight": 80
+        "weight": 40
+      },
+      {
+        "itemId": "artifact-sextant",
+        "weight": 40
+      },
+      {
+        "itemId": "artifact-key",
+        "weight": 40
+      },
+      {
+        "itemId": "artifact-mirror",
+        "weight": 40
+      },
+      {
+        "itemId": "artifact-feather",
+        "weight": 40
       },
       {
         "itemId": "pet-glass-swallow",
-        "weight": 80
+        "weight": 40
       },
       {
         "itemId": "pet-frost-fox",
-        "weight": 80
+        "weight": 40
       },
       {
         "itemId": "pet-amber-owl",
-        "weight": 80
+        "weight": 40
       },
       {
         "itemId": "pet-mint-frog",
-        "weight": 80
-      },
-      {
-        "itemId": "hat-epic-rose",
-        "weight": 15
-      },
-      {
-        "itemId": "hat-epic-moon",
-        "weight": 15
-      },
-      {
-        "itemId": "hat-epic-storm",
-        "weight": 15
-      },
-      {
-        "itemId": "hat-epic-aurora",
-        "weight": 15
-      },
-      {
-        "itemId": "mantle-sunset",
-        "weight": 15
-      },
-      {
-        "itemId": "mantle-aurora",
-        "weight": 15
-      },
-      {
-        "itemId": "mantle-violet",
-        "weight": 15
-      },
-      {
-        "itemId": "mantle-thistle",
-        "weight": 15
-      },
-      {
-        "itemId": "wand-sunfeather",
-        "weight": 15
-      },
-      {
-        "itemId": "wand-epic-ash",
-        "weight": 15
-      },
-      {
-        "itemId": "wand-epic-mist",
-        "weight": 15
-      },
-      {
-        "itemId": "wand-epic-coral",
-        "weight": 15
-      },
-      {
-        "itemId": "broom-ember",
-        "weight": 15
-      },
-      {
-        "itemId": "broom-moon",
-        "weight": 15
-      },
-      {
-        "itemId": "broom-storm",
-        "weight": 15
-      },
-      {
-        "itemId": "broom-orchid",
-        "weight": 15
-      },
-      {
-        "itemId": "pet-fire-salamander",
-        "weight": 15
-      },
-      {
-        "itemId": "pet-lunar-crane",
-        "weight": 15
-      },
-      {
-        "itemId": "pet-violet-owl",
-        "weight": 15
-      },
-      {
-        "itemId": "pet-coral-seahorse",
-        "weight": 15
-      },
-      {
-        "itemId": "frame-seven-winds",
-        "weight": 5
-      },
-      {
-        "itemId": "hat-mythic-star",
-        "weight": 5
-      },
-      {
-        "itemId": "hat-mythic-sun",
-        "weight": 5
-      },
-      {
-        "itemId": "hat-mythic-void",
-        "weight": 5
-      },
-      {
-        "itemId": "mantle-starfall",
-        "weight": 5
-      },
-      {
-        "itemId": "mantle-solar",
-        "weight": 5
-      },
-      {
-        "itemId": "mantle-abyss",
-        "weight": 5
-      },
-      {
-        "itemId": "mantle-crimson",
-        "weight": 5
-      },
-      {
-        "itemId": "wand-dawn",
-        "weight": 5
-      },
-      {
-        "itemId": "wand-mythic-rowan",
-        "weight": 5
-      },
-      {
-        "itemId": "wand-mythic-ash",
-        "weight": 5
-      },
-      {
-        "itemId": "wand-mythic-sun",
-        "weight": 5
+        "weight": 40
       },
       {
         "itemId": "broom-starfall",
-        "weight": 5
+        "weight": 10
       },
       {
         "itemId": "broom-sun",
-        "weight": 5
+        "weight": 10
       },
       {
         "itemId": "broom-void",
-        "weight": 5
+        "weight": 10
       },
       {
         "itemId": "broom-crown",
-        "weight": 5
+        "weight": 10
+      },
+      {
+        "itemId": "artifact-mythic-crown",
+        "weight": 10
+      },
+      {
+        "itemId": "artifact-mythic-heart",
+        "weight": 10
+      },
+      {
+        "itemId": "artifact-mythic-eye",
+        "weight": 10
+      },
+      {
+        "itemId": "artifact-mythic-comet",
+        "weight": 10
       },
       {
         "itemId": "pet-phoenix",
-        "weight": 5
+        "weight": 10
       },
       {
         "itemId": "pet-gold-griffin",
-        "weight": 5
+        "weight": 10
       },
       {
         "itemId": "pet-celestial-dragon",
-        "weight": 5
+        "weight": 10
       },
       {
         "itemId": "pet-emerald-serpent",
-        "weight": 5
+        "weight": 10
       }
     ],
-    "pity": {
-      "every": 40,
-      "itemId": "pet-phoenix"
-    }
+    "pity": null
   },
   {
-    "id": "stellar",
+    "id": "star",
     "name": "Звёздный сундук",
     "subtitle": "Когда небо особенно щедро",
-    "description": "Сундук из тёмного стекла с золотыми звёздами внутри. Внутри — эпические (фиолетовые) и мифические (золотые) находки.",
+    "description": "Звёздный сундук: 0% обычных, 70% элитных и 30% мифических находок. Каждый 5-й сундук гарантирует мифический предмет.",
     "accent": "#8EA4F2",
     "sources": [
       "Серия из 14 дней",
@@ -608,169 +334,105 @@
     ],
     "entries": [
       {
-        "itemId": "mantle-sunset",
-        "weight": 80
+        "itemId": "broom-azure",
+        "weight": 70
       },
       {
-        "itemId": "mantle-aurora",
-        "weight": 80
+        "itemId": "broom-jade",
+        "weight": 70
       },
       {
-        "itemId": "hat-epic-rose",
-        "weight": 80
+        "itemId": "broom-copper",
+        "weight": 70
       },
       {
-        "itemId": "hat-epic-moon",
-        "weight": 80
+        "itemId": "broom-silver",
+        "weight": 70
       },
       {
-        "itemId": "hat-epic-storm",
-        "weight": 80
+        "itemId": "artifact-sextant",
+        "weight": 70
       },
       {
-        "itemId": "hat-epic-aurora",
-        "weight": 80
+        "itemId": "artifact-key",
+        "weight": 70
       },
       {
-        "itemId": "mantle-violet",
-        "weight": 80
+        "itemId": "artifact-mirror",
+        "weight": 70
       },
       {
-        "itemId": "mantle-thistle",
-        "weight": 80
+        "itemId": "artifact-feather",
+        "weight": 70
       },
       {
-        "itemId": "wand-sunfeather",
-        "weight": 80
+        "itemId": "pet-glass-swallow",
+        "weight": 70
       },
       {
-        "itemId": "wand-epic-ash",
-        "weight": 80
+        "itemId": "pet-frost-fox",
+        "weight": 70
       },
       {
-        "itemId": "wand-epic-mist",
-        "weight": 80
+        "itemId": "pet-amber-owl",
+        "weight": 70
       },
       {
-        "itemId": "wand-epic-coral",
-        "weight": 80
-      },
-      {
-        "itemId": "broom-ember",
-        "weight": 80
-      },
-      {
-        "itemId": "broom-moon",
-        "weight": 80
-      },
-      {
-        "itemId": "broom-storm",
-        "weight": 80
-      },
-      {
-        "itemId": "broom-orchid",
-        "weight": 80
-      },
-      {
-        "itemId": "pet-fire-salamander",
-        "weight": 80
-      },
-      {
-        "itemId": "pet-lunar-crane",
-        "weight": 80
-      },
-      {
-        "itemId": "pet-violet-owl",
-        "weight": 80
-      },
-      {
-        "itemId": "pet-coral-seahorse",
-        "weight": 80
-      },
-      {
-        "itemId": "frame-seven-winds",
-        "weight": 20
-      },
-      {
-        "itemId": "hat-mythic-star",
-        "weight": 20
-      },
-      {
-        "itemId": "hat-mythic-sun",
-        "weight": 20
-      },
-      {
-        "itemId": "hat-mythic-void",
-        "weight": 20
-      },
-      {
-        "itemId": "mantle-starfall",
-        "weight": 20
-      },
-      {
-        "itemId": "mantle-solar",
-        "weight": 20
-      },
-      {
-        "itemId": "mantle-abyss",
-        "weight": 20
-      },
-      {
-        "itemId": "mantle-crimson",
-        "weight": 20
-      },
-      {
-        "itemId": "wand-dawn",
-        "weight": 20
-      },
-      {
-        "itemId": "wand-mythic-rowan",
-        "weight": 20
-      },
-      {
-        "itemId": "wand-mythic-ash",
-        "weight": 20
-      },
-      {
-        "itemId": "wand-mythic-sun",
-        "weight": 20
+        "itemId": "pet-mint-frog",
+        "weight": 70
       },
       {
         "itemId": "broom-starfall",
-        "weight": 20
+        "weight": 30
       },
       {
         "itemId": "broom-sun",
-        "weight": 20
+        "weight": 30
       },
       {
         "itemId": "broom-void",
-        "weight": 20
+        "weight": 30
       },
       {
         "itemId": "broom-crown",
-        "weight": 20
+        "weight": 30
+      },
+      {
+        "itemId": "artifact-mythic-crown",
+        "weight": 30
+      },
+      {
+        "itemId": "artifact-mythic-heart",
+        "weight": 30
+      },
+      {
+        "itemId": "artifact-mythic-eye",
+        "weight": 30
+      },
+      {
+        "itemId": "artifact-mythic-comet",
+        "weight": 30
       },
       {
         "itemId": "pet-phoenix",
-        "weight": 20
+        "weight": 30
       },
       {
         "itemId": "pet-gold-griffin",
-        "weight": 20
+        "weight": 30
       },
       {
         "itemId": "pet-celestial-dragon",
-        "weight": 20
+        "weight": 30
       },
       {
         "itemId": "pet-emerald-serpent",
-        "weight": 20
+        "weight": 30
       }
     ],
     "pity": {
-      "every": 10,
-      "itemId": "pet-phoenix"
+      "every": 5,
+      "rarity": "mythic"
     }
   }
 ]

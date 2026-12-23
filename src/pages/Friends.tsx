@@ -31,7 +31,7 @@ export function FriendsPage() {
   const house = me.house;
   const accent = house?.colors.primary ?? '#e8b86a';
   const link = data.link || `${window.location.origin}/?ref=${data.code}`;
-  const shareText = `Присоединяйся в «${me.config.academyName}»! Когда ты наберёшь ${data.thresholdPoints} очков своему факультету, я получу сундук в подарок.`;
+  const shareText = `Присоединяйся в «${me.config.academyName}»! Когда ты наберёшь ${data.thresholdPoints} очков факультету, ты станешь активным другом, а я получу бесплатный сундук за каждых ${data.activePerChest} друзей.`;
   const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
 
   const copyLink = async () => {
@@ -65,8 +65,7 @@ export function FriendsPage() {
         </span>
         <h1 className="display">Пригласи друга</h1>
         <p className="lead">
-          Друг наберёт {data.thresholdPoints} очков своему факультету — ты один раз получишь «{data.rewardChestName}».
-          Факультет друга не важен.
+          Каждые {data.activePerChest} активных друга (набрали {data.thresholdPoints} очков факультету) дают тебе бесплатный «{data.rewardChestName}».
         </p>
       </div>
 
@@ -106,12 +105,12 @@ export function FriendsPage() {
         </div>
         <div className="stat-card">
           <Gift size={17} />
-          <strong>{data.rewardedCount}</strong>
-          <span>наград получено</span>
+          <strong>{data.activeInvitedCount} / {data.activePerChest}</strong>
+          <span>активных друзей · доступно сундуков: {data.freeChestsAvailable}</span>
         </div>
       </div>
 
-      <SectionTitle title="Приглашённые" hint="Очки друга идут его факультету и приближают твой сундук" />
+      <SectionTitle title="Приглашённые" hint={`Активный друг — ${data.thresholdPoints}+ очков факультету`} />
       {data.invited.length === 0 ? (
         <EmptyState
           icon={<Users size={24} />}
@@ -123,6 +122,7 @@ export function FriendsPage() {
           {data.invited.map((entry) => {
             const color = houseColor(entry);
             const remaining = Math.max(0, data.thresholdPoints - entry.points);
+            const active = entry.rewardGranted || entry.points >= data.thresholdPoints;
             return (
               <Card key={entry.id} className="referral-row" style={vars({ '--entry-color': color })}>
                 <div className="referral-row__top">
@@ -139,13 +139,13 @@ export function FriendsPage() {
                   color={color}
                   label={`Очки ${entry.displayName}: ${entry.points} из ${data.thresholdPoints}`}
                 />
-                <div className={entry.rewardGranted ? 'referral-row__status is-done' : 'referral-row__status'}>
-                  {entry.rewardGranted ? (
+                <div className={active ? 'referral-row__status is-done' : 'referral-row__status'}>
+                  {active ? (
                     <>
-                      <CheckCircle2 size={14} /> Награда получена
+                      <CheckCircle2 size={14} /> Активный друг
                     </>
                   ) : (
-                    <>Осталось {withCount(remaining, 'очко', 'очка', 'очков')} до награды</>
+                    <>Осталось {withCount(remaining, 'очко', 'очка', 'очков')} до активности</>
                   )}
                 </div>
               </Card>

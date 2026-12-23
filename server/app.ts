@@ -15,6 +15,7 @@ import { registerReferralsRoutes } from './routes/referrals';
 import { registerStoryRoutes } from './routes/story';
 import { registerStudyRoutes } from './routes/study';
 import { registerWardrobeRoutes } from './routes/wardrobe';
+import { registerDailyTasksRoutes } from './routes/daily-tasks';
 import { ensureDemoSeed } from './seed';
 
 export interface CreateAppOptions extends AppOptions {
@@ -96,6 +97,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Created
       registerStoryRoutes(api, ctx);
       registerHouseRoutes(api, ctx);
       registerStudyRoutes(api, ctx);
+      registerDailyTasksRoutes(api, ctx);
       registerWardrobeRoutes(api, ctx);
       registerReferralsRoutes(api, ctx);
       registerPaymentsRoutes(api, ctx);

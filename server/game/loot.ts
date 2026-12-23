@@ -1,48 +1,80 @@
 import type { Chest, ChestRarityOdds, ChestView, Item, Rarity } from '../../shared/types';
-import { RARITY_META } from '../../shared/constants';
+import { RARITY_META, RARITY_ORDER } from '../../shared/constants';
+import type { AppContent } from '../content';
 
 export interface ChestRollResult {
   itemId: string;
+  rarity: Rarity;
   forcedByPity: boolean;
   counterBefore: number;
   counterAfter: number;
-  random: number;
 }
 
-const RARITY_ORDER: Rarity[] = ['common', 'rare', 'epic', 'mythic'];
-
 /** Выбор взвешенного элемента. random — число в [0, 1). */
-export function pickWeighted(entries: { itemId: string; weight: number }[], random: number): string {
+export function pickWeighted<T extends { weight: number }>(entries: T[], random: number): T {
   const total = entries.reduce((sum, entry) => sum + entry.weight, 0);
-  if (total <= 0) throw new Error('Пустая таблица выпадения сундука');
+  if (total <= 0 || entries.length === 0) throw new Error('Пустая таблица выпадения сундука');
   const clamped = Math.min(Math.max(random, 0), 0.999999999999);
   let threshold = clamped * total;
   for (const entry of entries) {
     threshold -= entry.weight;
-    if (threshold < 0) return entry.itemId;
+    if (threshold < 0) return entry;
   }
-  return entries[entries.length - 1]!.itemId;
+  return entries[entries.length - 1]!;
+}
+
+/** Шансы редкостей сундука по весам его таблицы. */
+function rarityWeights(chest: Chest, itemById: Map<string, Item>): { rarity: Rarity; weight: number }[] {
+  const byRarity = new Map<Rarity, number>();
+  for (const entry of chest.entries) {
+    const rarity = itemById.get(entry.itemId)?.rarity;
+    if (!rarity) continue;
+    byRarity.set(rarity, (byRarity.get(rarity) ?? 0) + entry.weight);
+  }
+  return RARITY_ORDER.filter((rarity) => (byRarity.get(rarity) ?? 0) > 0).map((rarity) => ({
+    rarity,
+    weight: byRarity.get(rarity) ?? 0,
+  }));
 }
 
 /**
- * Бросок сундука с системой гарантии (pity).
- * Если следующий бросок должен стать гарантированным — предмет из pity выдаётся принудительно.
- * Счётчик растёт при каждом открытии и сбрасывается, когда выпадает гарантированный предмет.
+ * Открытие сундука:
+ * 1) по шансам определяется редкость (или гарантия pity);
+ * 2) из всех предметов этой редкости равномерно выбирается один.
+ * Счётчик pity растёт при открытии и сбрасывается, когда выпала гарантийная редкость.
  */
-export function rollChest(chest: Chest, counter: number, random: number): ChestRollResult {
+export function rollChest(
+  chest: Chest,
+  counter: number,
+  content: Pick<AppContent, 'items' | 'itemById'>,
+  randomRarity: number,
+  randomItem: number = randomRarity,
+): ChestRollResult {
   const safeCounter = Math.max(0, counter);
-  if (chest.pity && safeCounter + 1 >= chest.pity.every) {
-    return {
-      itemId: chest.pity.itemId,
-      forcedByPity: true,
-      counterBefore: safeCounter,
-      counterAfter: 0,
-      random,
-    };
+  const forcedByPity = Boolean(chest.pity && safeCounter + 1 >= chest.pity.every);
+  let rarity: Rarity;
+  if (forcedByPity && chest.pity) {
+    rarity = chest.pity.rarity;
+  } else {
+    const weights = rarityWeights(chest, content.itemById);
+    rarity = pickWeighted(weights, randomRarity).rarity;
   }
-  const itemId = pickWeighted(chest.entries, random);
-  const counterAfter = chest.pity ? (itemId === chest.pity.itemId ? 0 : safeCounter + 1) : 0;
-  return { itemId, forcedByPity: false, counterBefore: safeCounter, counterAfter, random };
+  const pool = content.items.filter((item) => item.rarity === rarity);
+  if (pool.length === 0) throw new Error(`Нет предметов редкости ${rarity}`);
+  const clampedItem = Math.min(Math.max(randomItem, 0), 0.999999999999);
+  const item = pool[Math.floor(clampedItem * pool.length)]!;
+  const counterAfter = chest.pity ? (rarity === chest.pity.rarity ? 0 : safeCounter + 1) : 0;
+  return {
+    itemId: item.id,
+    rarity,
+    forcedByPity,
+    counterBefore: safeCounter,
+    counterAfter,
+  };
+}
+
+function cleanPercent(value: number): number {
+  return Math.round(value * 1_000_000) / 1_000_000;
 }
 
 export function chestOdds(chest: Chest): { itemId: string; weight: number; percent: number }[] {
@@ -50,7 +82,7 @@ export function chestOdds(chest: Chest): { itemId: string; weight: number; perce
   return chest.entries.map((entry) => ({
     itemId: entry.itemId,
     weight: entry.weight,
-    percent: total > 0 ? (entry.weight / total) * 100 : 0,
+    percent: total > 0 ? cleanPercent((entry.weight / total) * 100) : 0,
   }));
 }
 
@@ -65,7 +97,7 @@ export function chestRarityOdds(chest: Chest, itemById: Map<string, Item>): Ches
   }
   return RARITY_ORDER.filter((rarity) => byRarity.has(rarity)).map((rarity) => ({
     rarity,
-    percent: total > 0 ? ((byRarity.get(rarity) ?? 0) / total) * 100 : 0,
+    percent: total > 0 ? cleanPercent(((byRarity.get(rarity) ?? 0) / total) * 100) : 0,
   }));
 }
 

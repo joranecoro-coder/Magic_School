@@ -11,7 +11,7 @@ import { cx, vars } from './Ui';
 
 const TABS = [
   { to: '/', label: 'Школа', icon: Compass, end: true },
-  { to: '/story', label: 'Занятия', icon: GraduationCap, end: false },
+  { to: '/story', label: 'Задания', icon: GraduationCap, end: false },
   { to: '/house', label: 'Кубок школы', icon: Trophy, end: false },
   { to: '/wardrobe', label: 'Гардероб', icon: Sparkles, end: false },
   { to: '/friends', label: 'Друзья', icon: Users, end: false },

@@ -37,13 +37,26 @@
 .student-portrait__broom,
 .student-portrait__mantle,
 .student-portrait__hat,
-.student-portrait__pet {
+.student-portrait__pet,
+.student-portrait__artifact {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
+}
+
+.student-portrait__artifact {
+  z-index: 5;
+  filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.4));
+}
+
+.wardrobe-slot__icon .wand-art {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
 }
 
 .student-portrait__aura,

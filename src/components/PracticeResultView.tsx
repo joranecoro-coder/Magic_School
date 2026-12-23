@@ -30,7 +30,7 @@ export function PracticeResultView({ result, accent, houseName, onHome }: Practi
               character={me.character}
               house={house}
               equipped={me.equipped}
-              wandColor={me.equipped.wand?.color ?? me.starterWand?.color}
+              wandColor={me.starterWand?.color}
               size={196}
               ariaLabel={`${me.character.name} после практики`}
             />
@@ -68,11 +68,11 @@ export function PracticeResultView({ result, accent, houseName, onHome }: Practi
             ) : (
               <span className="pill">Без очков сегодня — разбор поможет завтра</span>
             )}
-            {result.personalPointsAwarded !== undefined && result.personalPointsAwarded > 0 && (
-              <span className="pill pill--gold">
-                +{formatPoints(result.personalPointsAwarded)} тебе
-                {result.coefficient ? ` · ×${formatPoints(result.coefficient)}` : ''}
-              </span>
+            {result.coefficient && (
+              <span className="pill pill--gold">×{formatPoints(result.coefficient)} множитель</span>
+            )}
+            {result.dustAwarded !== undefined && result.dustAwarded > 0 && (
+              <span className="pill pill--gold">+{result.dustAwarded} Магической пыли</span>
             )}
             <span className="pill">
               {result.correctCount} из {result.totalCount} верно
@@ -101,7 +101,7 @@ export function PracticeResultView({ result, accent, houseName, onHome }: Practi
             character: me.character,
             house,
             equipped: me.equipped,
-            wandColor: me.equipped.wand?.color ?? me.starterWand?.color,
+            wandColor: me.starterWand?.color,
           }}
         />
       )}

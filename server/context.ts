@@ -18,6 +18,7 @@ export interface AppOptions {
   clock?: () => Date;
   rng?: () => number;
   maxInitDataAgeSeconds?: number;
+  allowedTelegramIds?: string[];
 }
 
 export interface AppContext {
@@ -77,6 +78,10 @@ export function buildContext(options: AppOptions = {}): AppContext {
   const content = loadContent(options.contentDir);
   const db = openDatabase(options.dbPath ?? process.env.DATABASE_PATH ?? './data/academy.sqlite');
   const maxAge = options.maxInitDataAgeSeconds ?? 86400;
+  const allowedTelegramIds = options.allowedTelegramIds ?? (process.env.ALLOWED_TELEGRAM_IDS ?? '')
+    .split(/[,\s]+/)
+    .map((id) => id.trim())
+    .filter(Boolean);
   return {
     content,
     db,
@@ -88,7 +93,7 @@ export function buildContext(options: AppOptions = {}): AppContext {
     botUsername,
     webhookSecret,
     appUrl,
-    authConfig: { botToken, demoMode, maxAgeSeconds: maxAge },
+    authConfig: { botToken, demoMode, maxAgeSeconds: maxAge, allowedTelegramIds },
   };
 }
 
@@ -184,7 +189,7 @@ export function buildMe(ctx: AppContext, player: PlayerRow): MeResponse {
     starterWand: starterWandForPlayer(ctx, player),
     character: player.character_id ? (ctx.content.characterById.get(player.character_id) ?? null) : null,
     characters: ctx.content.characters,
-    equipped: resolveEquipped(ctx.content, ctx.db, player.id, player.house_slug),
+    equipped: resolveEquipped(ctx.content, ctx.db, player.id),
     houses: ctx.content.houses,
     config: publicConfig(ctx.content),
     gameDay: info.gameDay,

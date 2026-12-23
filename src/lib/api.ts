@@ -2,9 +2,9 @@ import type {
   ApiErrorShape,
   BindReferralResponse,
   BuyChestResponse,
-  BuyDustChestResponse,
-  DestroyItemResponse,
+  CollectionResponse,
   DailyPracticeResponse,
+  DailyTasksResponse,
   EquipResponse,
   EquipmentSlot,
   HomeResponse,
@@ -129,7 +129,8 @@ export const api = {
   chooseStory: (chapterId: string, choiceId: string) =>
     request<StoryChooseResponse>(`/story/${encodeURIComponent(chapterId)}/choose`, { method: 'POST', body: { choiceId } }),
 
-  // Занятия
+  // Ежедневные задания и занятия
+  getDailyTasks: () => request<DailyTasksResponse>('/daily-tasks'),
   getStudy: () => request<StudyResponse>('/study'),
   submitStudy: (subject: StudySubject, payload: StudySubmission) =>
     request<StudyResult>(`/study/${subject}/submit`, { method: 'POST', body: payload }),
@@ -137,14 +138,13 @@ export const api = {
   // Кубок
   getHouseCup: () => request<HouseCupResponse>('/house-cup'),
 
-  // Гардероб
+  // Гардероб и вечная коллекция
   getWardrobe: () => request<WardrobeResponse>('/wardrobe'),
-  openChest: (chestRowId: number) => request<OpenChestResponse>(`/chests/${chestRowId}/open`, { method: 'POST' }),
-  buyDustChest: (chestId: string) =>
-    request<BuyDustChestResponse>('/wardrobe/dust-chest', { method: 'POST', body: { chestId } }),
+  getCollection: () => request<CollectionResponse>('/wardrobe/collection'),
+  openChest: (payload: { chestId?: string; chestRowId?: number; method?: 'dust' | 'stars' | 'free' }) =>
+    request<OpenChestResponse>('/chest/open', { method: 'POST', body: payload }),
   equip: (slot: EquipmentSlot, itemId: string | null) =>
     request<EquipResponse>('/wardrobe/equip', { method: 'POST', body: { slot, itemId } }),
-  destroyItem: (itemId: string) => request<DestroyItemResponse>('/wardrobe/destroy', { method: 'POST', body: { itemId } }),
 
   // Покупка сундуков за Telegram Stars
   buyStarsChest: (chestId: string) => request<BuyChestResponse>('/payments/chest', { method: 'POST', body: { chestId } }),

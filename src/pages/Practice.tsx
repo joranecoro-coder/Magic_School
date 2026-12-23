@@ -88,15 +88,16 @@ export function PracticePage() {
           <span className="pill pill--gold">до {quiz.maxScore} очков</span>
         </div>
         <div className="practice-info__points">
-          {quiz.questionPoints.map((points, index) => (
-            <span key={index} className="point-chip">
-              Вопрос {index + 1}: <b>+{points}</b>
-            </span>
-          ))}
+          <span className="point-chip">
+            Награда за выполнение: <b>100 × множитель</b> очков факультету
+          </span>
+          <span className="point-chip">
+            И фиксированно: <b>+100 пыли</b>
+          </span>
         </div>
         <p className="card-note">
           <Flame size={14} />
-          <span>Занимайся каждый день — серия приносит сундуки на 3-й, 7-й, 14-й и 28-й день.</span>
+          <span>Одна попытка в день. Множитель растёт от надетых предметов в гардеробе.</span>
         </p>
       </Card>
 

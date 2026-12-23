@@ -378,6 +378,157 @@ export function WandArt({
 
 export type ItemGlyphItem = Pick<Item, 'id' | 'type' | 'rarity' | 'color' | 'trim' | 'glyph' | 'variant'>;
 
+/** Символ артефакта в системе координат 48×48 (используется в плитке и на персонаже). */
+export function ArtifactGlyphPaths({ item }: { item: ItemGlyphItem }) {
+  const accent = item.color ?? '#e8b86a';
+  const trim = item.trim ?? '#fff3dc';
+  const glyph = item.glyph ?? 'orb';
+  if (glyph === 'compass') {
+    return (
+      <>
+        <circle cx="24" cy="24" r="18" fill="none" stroke={accent} strokeWidth="5" />
+        <circle cx="24" cy="24" r="12" fill={accent} opacity="0.25" />
+        <path d="M24 11 L28 24 L24 37 L20 24 Z" fill={trim} />
+        <path d="M24 11 L28 24 L24 24 Z" fill={accent} />
+        <circle cx="24" cy="24" r="2.4" fill={trim} />
+      </>
+    );
+  }
+  if (glyph === 'lantern') {
+    return (
+      <>
+        <path d="M24 6 Q15 6 15 14" fill="none" stroke={trim} strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="16" y="13" width="16" height="5" rx="2.5" fill={trim} />
+        <path d="M14 18 H34 L37 34 Q36 42 24 43 Q12 42 11 34 Z" fill={accent} />
+        <path d="M18 20 H30 L32 33 Q31 38 24 39 Q17 38 16 33 Z" fill={trim} opacity="0.35" />
+        <path d={fourPointStar(24, 29, 7)} fill={trim} />
+      </>
+    );
+  }
+  if (glyph === 'inkwell') {
+    return (
+      <>
+        <rect x="14" y="22" width="20" height="18" rx="5" fill={accent} />
+        <rect x="18" y="16" width="12" height="7" rx="2.5" fill={trim} />
+        <path d="M24 5 Q36 12 32 24 Q28 18 24 17 Q20 18 16 24 Q12 12 24 5 Z" fill={trim} opacity="0.85" />
+        <path d="M24 12 V23" stroke={accent} strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="24" cy="31" r="4" fill={trim} opacity="0.5" />
+      </>
+    );
+  }
+  if (glyph === 'bell') {
+    return (
+      <>
+        <path d="M24 8 Q14 8 14 22 Q14 31 9 36 H39 Q34 31 34 22 Q34 8 24 8 Z" fill={accent} />
+        <rect x="20" y="5" width="8" height="5" rx="2.5" fill={trim} />
+        <path d="M9 36 Q24 42 39 36" fill="none" stroke={trim} strokeWidth="3" strokeLinecap="round" />
+        <circle cx="24" cy="41" r="3.5" fill={trim} />
+        <path d={fourPointStar(24, 24, 5)} fill={trim} opacity="0.8" />
+      </>
+    );
+  }
+  if (glyph === 'key') {
+    return (
+      <>
+        <circle cx="16" cy="17" r="9" fill="none" stroke={accent} strokeWidth="5" />
+        <circle cx="16" cy="17" r="3" fill={trim} />
+        <path d="M22 24 L40 42 M32 34 L37 29 M37 39 L42 34" stroke={accent} strokeWidth="5" strokeLinecap="round" />
+        <path d="M29 31 L33 27" stroke={trim} strokeWidth="2.4" strokeLinecap="round" />
+      </>
+    );
+  }
+  if (glyph === 'mirror') {
+    return (
+      <>
+        <ellipse cx="24" cy="19" rx="13" ry="15" fill={accent} />
+        <ellipse cx="24" cy="19" rx="8.5" ry="10.5" fill={trim} opacity="0.55" />
+        <path d="M19 22 Q24 14 30 17" fill="none" stroke={trim} strokeWidth="2" strokeLinecap="round" />
+        <path d="M22 35 L20 43 M26 35 L28 43" stroke={trim} strokeWidth="3.5" strokeLinecap="round" />
+      </>
+    );
+  }
+  if (glyph === 'feather') {
+    return (
+      <>
+        <path d="M13 40 Q14 18 36 6 Q40 26 22 36 Q17 39 13 40 Z" fill={accent} />
+        <path d="M13 40 L33 12" stroke={trim} strokeWidth="2" strokeLinecap="round" />
+        <path d="M22 27 L19 21 M27 21 L25 15 M28 31 L34 29" stroke={trim} strokeWidth="1.5" strokeLinecap="round" opacity="0.75" />
+      </>
+    );
+  }
+  if (glyph === 'hourglass') {
+    return (
+      <>
+        <rect x="12" y="6" width="24" height="5" rx="2.5" fill={trim} />
+        <rect x="12" y="37" width="24" height="5" rx="2.5" fill={trim} />
+        <path d="M16 11 H32 L25 24 L32 37 H16 L23 24 Z" fill={accent} />
+        <path d="M24 13 L21 21 H27 Z" fill={trim} opacity="0.8" />
+        <path d="M20 34 Q24 28 28 34 Z" fill={trim} opacity="0.8" />
+      </>
+    );
+  }
+  if (glyph === 'mask') {
+    return (
+      <>
+        <path d="M7 16 Q24 8 41 16 Q39 33 24 40 Q9 33 7 16 Z" fill={accent} />
+        <path d="M13 20 Q19 17 22 22 Q17 26 13 23 Z M35 20 Q29 17 26 22 Q31 26 35 23 Z" fill={trim} />
+        <path d={fourPointStar(24, 11, 4)} fill={trim} />
+      </>
+    );
+  }
+  if (glyph === 'starmap') {
+    return (
+      <>
+        <path d="M9 12 Q24 8 39 12 V36 Q24 32 9 36 Z" fill={accent} />
+        <path d="M9 12 Q17 10 24 12 Q31 10 39 12" fill="none" stroke={trim} strokeWidth="3" strokeLinecap="round" />
+        <path d={fourPointStar(18, 22, 4)} fill={trim} />
+        <path d={fourPointStar(30, 25, 5)} fill={trim} />
+        <circle cx="24" cy="18" r="1.6" fill={trim} />
+        <path d="M18 22 L24 18 L30 25" fill="none" stroke={trim} strokeWidth="1" opacity="0.6" strokeDasharray="2 2" />
+      </>
+    );
+  }
+  if (glyph === 'crown') {
+    return (
+      <>
+        <path d="M8 34 L11 14 L19 23 L24 8 L29 23 L37 14 L40 34 Z" fill={accent} />
+        <rect x="8" y="33" width="32" height="6" rx="3" fill={trim} />
+        <circle cx="24" cy="8" r="3" fill={trim} />
+        <path d={fourPointStar(24, 25, 5)} fill={trim} />
+      </>
+    );
+  }
+  if (glyph === 'eye') {
+    return (
+      <>
+        <path d="M5 24 Q24 7 43 24 Q24 41 5 24 Z" fill={accent} />
+        <circle cx="24" cy="24" r="8" fill={trim} />
+        <circle cx="24" cy="24" r="4" fill={accent} />
+        <circle cx="26" cy="22" r="1.6" fill={trim} />
+        <path d={fourPointStar(38, 11, 4)} fill={trim} />
+      </>
+    );
+  }
+  if (glyph === 'comet') {
+    return (
+      <>
+        <path d="M10 38 Q20 18 40 8 Q36 26 22 36 Q16 40 10 38 Z" fill={accent} opacity="0.7" />
+        <circle cx="15" cy="33" r="9" fill={accent} />
+        <circle cx="13" cy="31" r="3.5" fill={trim} opacity="0.8" />
+        <path d={fourPointStar(35, 13, 6)} fill={trim} />
+      </>
+    );
+  }
+  return (
+    <>
+      <circle cx="24" cy="27" r="14" fill={accent} />
+      <circle cx="24" cy="27" r="9" fill={trim} opacity="0.35" />
+      <path d={fourPointStar(24, 27, 7)} fill={trim} />
+      <path d="M11 15 Q24 5 37 15" fill="none" stroke={trim} strokeWidth="3" strokeLinecap="round" />
+    </>
+  );
+}
+
 export function ItemGlyph({ item, className }: { item: ItemGlyphItem; className?: string }) {
   const accent = item.color ?? 'currentColor';
   const trim = item.trim ?? 'var(--tile-deep, #0b1026)';
@@ -394,29 +545,10 @@ export function ItemGlyph({ item, className }: { item: ItemGlyphItem; className?
       </svg>
     );
   }
-  if (item.type === 'hat') {
+  if (item.type === 'artifact') {
     return (
       <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
-        <ellipse cx="24" cy="36" rx="19" ry="5" fill="currentColor" />
-        {variant === 0 && <path d="M15 35 L19 10 Q24 5 29 10 L33 35 Z" fill="currentColor" />}
-        {variant === 1 && <path d="M16 35 Q24 22 30 8 Q35 21 34 35 Z" fill="currentColor" />}
-        {variant === 2 && <path d="M17 35 L20 6 Q24 3 28 6 L31 35 Z" fill="currentColor" />}
-        {variant === 3 && <path d="M13 34 Q14 18 24 16 Q34 18 35 34 Z" fill="currentColor" />}
-        <path d="M16 32 Q24 35 32 32" fill="none" stroke={trim} strokeWidth="3" />
-        <path d="M27 16 Q34 11 35 17 Q31 18 29 22 Z" fill={accent} />
-      </svg>
-    );
-  }
-  if (item.type === 'mantle') {
-    return (
-      <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
-        {variant === 0 && <path d="M24 5 L39 12 L45 42 L3 42 L9 12 Z" fill="currentColor" />}
-        {variant === 1 && <path d="M24 6 Q39 11 41 22 L44 42 L4 42 L7 22 Q9 11 24 6 Z" fill="currentColor" />}
-        {variant === 2 && <path d="M14 8 L34 8 L45 42 L3 42 Z" fill="currentColor" />}
-        {variant === 3 && <path d="M24 4 Q37 9 39 22 L43 42 Q24 36 5 42 L9 22 Q11 9 24 4 Z" fill="currentColor" />}
-        <path d="M17 9 L24 21 L31 9" fill="none" stroke={trim} strokeWidth="2.6" strokeLinejoin="round" />
-        <path d="M24 21 V42" stroke={trim} strokeWidth="1.6" opacity="0.5" />
-        <circle cx="24" cy="27" r="2" fill={accent} />
+        <ArtifactGlyphPaths item={item} />
       </svg>
     );
   }
@@ -595,7 +727,7 @@ export function ChestArt({ chest, size = 92, className }: { chest: Pick<Chest, '
       <circle cx="60" cy="54" r="8" fill="#fff3dc" />
       <circle cx="60" cy="53" r="2.6" fill="#1a2148" />
       <rect x="59" y="54" width="2" height="5" rx="1" fill="#1a2148" />
-      {chest.id === 'stellar' && <path d={fourPointStar(60, 34, 7)} fill="#fff3dc" />}
+      {chest.id === 'star' && <path d={fourPointStar(60, 34, 7)} fill="#fff3dc" />}
     </svg>
   );
 }

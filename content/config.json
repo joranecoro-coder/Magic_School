@@ -12,22 +12,20 @@
   "weeklyPointsPerQuestion": 2,
   "weeklyRequiredPractices": 3,
   "studyCooldownHours": 12,
+  "studyRewardPoints": 100,
+  "studyEntryPoints": 25,
+  "studyEntryChestId": "travel",
   "weeklyChestId": "forged",
   "welcomeChestId": "travel",
   "dustChests": [
     {
       "chestId": "travel",
-      "price": 60
+      "price": 300
     },
     {
       "chestId": "forged",
-      "price": 150,
-      "weeklyLimit": 3
-    },
-    {
-      "chestId": "stellar",
-      "price": 500,
-      "weeklyLimit": 1
+      "price": 1000,
+      "cooldownHours": 24
     }
   ],
   "chapterRewardDust": 15,
@@ -43,25 +41,27 @@
     },
     {
       "day": 14,
-      "chestId": "stellar"
+      "chestId": "star"
     },
     {
       "day": 28,
-      "chestId": "stellar"
+      "chestId": "star"
     }
   ],
   "starsChests": [
     {
       "chestId": "forged",
-      "price": 49
+      "price": 75
     },
     {
-      "chestId": "stellar",
-      "price": 299
+      "chestId": "star",
+      "price": 250
     }
   ],
   "referral": {
     "rewardChestId": "forged",
-    "thresholdPoints": 25
-  }
+    "thresholdPoints": 25,
+    "activePerChest": 3
+  },
+  "dailyTaskDustReward": 100
 }

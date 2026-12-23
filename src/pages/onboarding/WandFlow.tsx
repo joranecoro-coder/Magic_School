@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Check, RotateCcw } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { api, errorMessage } from '../../lib/api';
 import { queryKeys, useInvalidate, useMe } from '../../lib/queries';
 import { haptic } from '../../lib/telegram';
@@ -14,13 +13,12 @@ import { Fact, OnboardingHeader, ScoreRows } from './Steps';
 
 /**
  * Испытание палочки: тест (9 вопросов) → результат.
- * Пока палочка не подтверждена, испытание можно проходить повторно.
+ * Палочка выбирается один раз: после прохождения теста результат изменить нельзя.
  */
 export function WandFlow() {
   const { data: me } = useMe();
   const stage = me?.player.stage;
-  const [retaking, setRetaking] = useState(false);
-  const showTest = stage === 'wand_test' || retaking;
+  const showTest = stage === 'wand_test';
 
   const testQuery = useQuery({
     queryKey: queryKeys.wandTest,
@@ -31,7 +29,7 @@ export function WandFlow() {
   const resultQuery = useQuery({
     queryKey: queryKeys.wandResult,
     queryFn: api.getWandResult,
-    enabled: stage === 'wand_result' && !retaking,
+    enabled: stage === 'wand_result',
     staleTime: 0,
   });
 
@@ -42,7 +40,6 @@ export function WandFlow() {
         error={testQuery.error ? errorMessage(testQuery.error) : null}
         retry={() => void testQuery.refetch()}
         quiz={testQuery.data?.quiz}
-        onRetakeCancel={stage === 'wand_result' ? () => setRetaking(false) : undefined}
       />
     );
   }
@@ -59,7 +56,7 @@ export function WandFlow() {
     );
   }
 
-  return <WandResultView data={resultQuery.data} onRetake={() => setRetaking(true)} />;
+  return <WandResultView data={resultQuery.data} />;
 }
 
 function WandTestView({
@@ -67,13 +64,11 @@ function WandTestView({
   error,
   retry,
   quiz,
-  onRetakeCancel,
 }: {
   loading: boolean;
   error: string | null;
   retry: () => void;
   quiz?: Awaited<ReturnType<typeof api.getWandTest>>['quiz'];
-  onRetakeCancel?: () => void;
 }) {
   const toast = useToast();
   const invalidate = useInvalidate();
@@ -110,16 +105,11 @@ function WandTestView({
           onSubmit={(answers) => submit.mutate(answers)}
         />
       )}
-      {onRetakeCancel && !submit.isPending && (
-        <Button variant="ghost" full onClick={onRetakeCancel} icon={<RotateCcw size={16} />}>
-          Вернуться к результату
-        </Button>
-      )}
     </div>
   );
 }
 
-function WandResultView({ data, onRetake }: { data: Awaited<ReturnType<typeof api.getWandResult>>; onRetake: () => void }) {
+function WandResultView({ data }: { data: Awaited<ReturnType<typeof api.getWandResult>> }) {
   const toast = useToast();
   const invalidate = useInvalidate();
   const { data: me } = useMe();
@@ -207,11 +197,8 @@ function WandResultView({ data, onRetake }: { data: Awaited<ReturnType<typeof ap
         <Button size="lg" full loading={confirm.isPending} onClick={() => confirm.mutate()} icon={<Check size={18} />}>
           Подтвердить палочку
         </Button>
-        <Button variant="ghost" full disabled={confirm.isPending} onClick={onRetake} icon={<RotateCcw size={16} />}>
-          Пройти испытание заново
-        </Button>
       </div>
-      <p className="onboarding__foot">Палочка остаётся с тобой до конца сезона — после подтверждения изменить её будет нельзя.</p>
+      <p className="onboarding__foot">Палочка выбирается один раз и остаётся с тобой до конца сезона — изменить её будет нельзя.</p>
     </div>
   );
 }

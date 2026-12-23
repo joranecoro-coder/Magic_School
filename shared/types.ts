@@ -2,9 +2,10 @@
 // клиент не хранит правильные ответы и шансы сундуков.
 
 export type HouseSlug = 'vspolokh' | 'tumana' | 'zerkala' | 'korney';
-export type Rarity = 'common' | 'rare' | 'epic' | 'mythic';
-export type ItemType = 'hat' | 'mantle' | 'wand' | 'broom' | 'pet';
-export type EquipmentSlot = ItemType;
+export type Rarity = 'common' | 'elite' | 'mythic';
+export type ItemType = 'wand' | 'broom' | 'pet' | 'artifact';
+/** Надеваемые слоты гардероба. Палочка одна на игрока и в слоты не входит. */
+export type EquipmentSlot = 'broom' | 'pet' | 'artifact';
 export type Stage = 'letter' | 'wand_test' | 'wand_result' | 'character' | 'sorting_test' | 'sorting_result' | 'ready';
 
 export type HairStyle = 'short' | 'braid' | 'long' | 'curly';
@@ -72,7 +73,7 @@ export interface Item {
   houseSlug?: HouseSlug;
   /** Цвет предмета для отрисовки на персонаже и в плитке. */
   color?: string;
-  /** Дополнительный цвет отделки (мантия, метла). */
+  /** Дополнительный цвет отделки (метла, питомец, артефакт). */
   trim?: string;
   /** Ключ варианта отрисовки внутри слота. */
   glyph?: string;
@@ -95,7 +96,8 @@ export interface Chest {
   accent: string;
   sources: string[];
   entries: ChestEntry[];
-  pity: { every: number; itemId: string } | null;
+  /** Гарантия редкости: например, каждый 5-й «Звёздный» сундук даёт mythic. */
+  pity: { every: number; rarity: Rarity } | null;
 }
 
 /** Шанс конкретного предмета в сундуке (в процентах, сумма по сундуку — 100). */
@@ -130,21 +132,28 @@ export interface StarsChestOffer {
 export interface ReferralConfig {
   rewardChestId: string;
   thresholdPoints: number;
+  /** Сколько активных рефералов дают один бесплатный сундук. */
+  activePerChest: number;
 }
 
 export interface DustChestOffer {
   chestId: string;
   price: number;
-  /** Сколько раз в неделю можно обменять пыль на этот сундук; без поля — без лимита. */
-  weeklyLimit?: number;
+  /** Кулдаун покупки за пыль в часах; без поля — без ограничения. */
+  cooldownHours?: number;
 }
 
-export interface DustChestUsage {
-  used: number;
-  weeklyLimit: number | null;
-  remaining: number | null;
-  /** Момент сброса недельного лимита (ISO); null, если лимита нет. */
-  resetAt: string | null;
+export interface ChestCooldownState {
+  nextAvailableAt: string | null;
+  retryAfterSeconds: number;
+}
+
+export interface ReferralFreeState {
+  activeReferrals: number;
+  activePerChest: number;
+  freeEarned: number;
+  freeUsed: number;
+  freeAvailable: number;
 }
 
 export interface Config {
@@ -156,8 +165,16 @@ export interface Config {
   dailyPoints: number[];
   weeklyPointsPerQuestion: number;
   weeklyRequiredPractices: number;
-  /** Через сколько часов после выполнения занятие снова доступно. */
+  /** Через сколько часов после выполнения ежедневное задание снова доступно. */
   studyCooldownHours: number;
+  /** Базовые очки дому за выполнение ежедневного задания (умножаются на коэффициент). */
+  studyRewardPoints: number;
+  /** Фиксированная награда Магической пылью за одно ежедневное задание. */
+  dailyTaskDustReward: number;
+  /** Сколько очков дому даёт ежедневный вход на вкладку «Занятия». */
+  studyEntryPoints: number;
+  /** Сундук за ежедневный вход на вкладку «Занятия». */
+  studyEntryChestId: string;
   weeklyChestId: string;
   welcomeChestId: string;
   /** Сундуки, которые можно купить за пыль, их цены и недельные лимиты. */
@@ -171,7 +188,7 @@ export interface Config {
   streakRewards: StreakReward[];
 }
 
-export type PublicConfig = Omit<Config, 'welcomeChestId' | 'weeklyChestId' | 'streakRewards'>;
+export type PublicConfig = Omit<Config, 'welcomeChestId' | 'weeklyChestId' | 'streakRewards' | 'studyEntryChestId'>;
 
 export interface OnboardingOptionContent {
   id: string;
@@ -300,6 +317,8 @@ export interface PracticeResult {
   coefficient?: number;
   /** Очки личного рейтинга с учётом коэффициента (может быть дробным). */
   personalPointsAwarded?: number;
+  /** Начислено Магической пыли за задание. */
+  dustAwarded?: number;
   gameDay: string;
   weekKey: string;
 }
@@ -330,7 +349,7 @@ export interface MeResponse {
   /** Выбранный персонаж и каталог для выбора/смены образа. */
   character: Character | null;
   characters: Character[];
-  /** Надетые предметы (с учётом стартовых мантии, метлы и палочки). */
+  /** Надетые предметы из вечной коллекции (по одному на слот). */
   equipped: Record<EquipmentSlot, Item | null>;
   houses: House[];
   config: PublicConfig;
@@ -376,6 +395,7 @@ export interface SubmitAnswerPayload {
 export interface DailyPracticeResponse {
   status: 'available' | 'completed';
   gameDay: string;
+  nextAvailableAt?: string;
   quiz?: PublicQuiz & { maxScore: number; questionPoints: number[] };
   result?: PracticeResult;
 }
@@ -390,28 +410,6 @@ export interface WeeklyPracticeResponse {
 }
 
 export interface HomeResponse {
-  daily: {
-    status: 'available' | 'completed';
-    title: string;
-    score?: number;
-    maxScore: number;
-    pointsAwarded?: number;
-  };
-  weekly: {
-    status: 'locked' | 'available' | 'completed';
-    title: string;
-    practicesDone: number;
-    practicesRequired: number;
-    score?: number;
-    maxScore: number;
-    pointsAwarded?: number;
-  };
-  story: {
-    unlocked: number;
-    completed: number;
-    total: number;
-    next: StoryChapterSummary | null;
-  };
   cup: {
     leaderName: string | null;
     leaderColor: string | null;
@@ -549,30 +547,57 @@ export interface WardrobeResponse {
   dust: number;
   starterWand: Wand;
   equipment: Record<EquipmentSlot, string | null>;
-  /** Суммарный коэффициент надетых вещей (обычные дают 1.0). */
+  /** Итоговый множитель: 1.00 + бонусы надетых вещей (максимум 1.45). */
   coefficient: number;
+  multiplier: number;
+  equipped: Record<EquipmentSlot, Item | null>;
   inventory: WardrobeItem[];
   unopened: UnopenedChest[];
   recentOpened: OpenedChestRecord[];
   chests: ChestView[];
-  /** Каталог всех предметов — нужен, чтобы показывать названия в шансах сундуков. */
+  /** Каталог всех 36 предметов — нужен, чтобы показывать названия в шансах сундуков. */
   catalog: Item[];
-  /** Сколько обменов пыли на каждый сундук уже потрачено за текущую неделю. */
-  dustChestUsage: Record<string, DustChestUsage>;
+  chestCooldowns: Record<string, ChestCooldownState>;
+  referralFree: ReferralFreeState;
+}
+
+export interface CollectionItemView extends Item {
+  is_unlocked: boolean;
+}
+
+export interface CollectionProgress {
+  unlocked: number;
+  total: number;
+}
+
+export interface CollectionResponse {
+  items: CollectionItemView[];
+  equipped: Record<EquipmentSlot, Item | null>;
+  equipment: Record<EquipmentSlot, string | null>;
+  multiplier: number;
+  coefficient: number;
+  progress: Record<Rarity, CollectionProgress>;
+  dust: number;
 }
 
 export interface OpenChestResponse {
   chest: { id: number; chestId: string; name: string };
   item: Item;
+  rarity: Rarity;
+  is_duplicate: boolean;
   isDuplicate: boolean;
+  dust_gained: number;
   dustGained: number;
   dust: number;
-  inventoryItem: WardrobeItem;
-  openedAt: string;
+  is_upgrade: boolean;
+  opened_at: string;
 }
 
 export interface EquipResponse {
   equipment: Record<EquipmentSlot, string | null>;
+  equipped: Record<EquipmentSlot, Item | null>;
+  multiplier: number;
+  coefficient: number;
 }
 
 export interface BuyDustChestResponse {
@@ -590,14 +615,7 @@ export interface DestroyItemResponse {
 
 // ---------- Занятия ----------
 
-export type StudySubject = 'spells' | 'potion' | 'astrology';
-
-export interface StudyRune {
-  id: string;
-  name: string;
-  color: string;
-  glyph: string;
-}
+export type StudySubject = 'potion' | 'astrology';
 
 export interface StudyIngredient {
   id: string;
@@ -613,24 +631,10 @@ export interface StudyRecipe {
 }
 
 export interface StudyContent {
-  spells: {
-    title: string;
-    subtitle: string;
-    startLength: number;
-    maxLength: number;
-    basePoints: number;
-    pointsPerLevel: number;
-    showMs: number;
-    timeLimitSec: number;
-    runes: StudyRune[];
-  };
   potion: {
     title: string;
     subtitle: string;
-    startLength: number;
-    maxLength: number;
-    basePoints: number;
-    pointsPerLevel: number;
+    recipeLength: number;
     boardSize: number;
     showMs: number;
     collectSec: number;
@@ -642,10 +646,7 @@ export interface StudyContent {
     title: string;
     subtitle: string;
     starCount: number;
-    startLength: number;
-    maxLength: number;
-    basePoints: number;
-    pointsPerLevel: number;
+    sequenceLength: number;
     showMsPerStar: number;
     baseTimeSec: number;
     secondsPerStar: number;
@@ -655,17 +656,8 @@ export interface StudyContent {
 export interface TimedStudyTask {
   taskKey: string;
   title: string;
-  level: number;
-  maxLevel: number;
   maxPoints: number;
   timeLimitSec: number;
-}
-
-export interface SpellTask extends TimedStudyTask {
-  subject: 'spells';
-  showMs: number;
-  runes: StudyRune[];
-  sequence: StudyRune[];
 }
 
 export interface PotionTask extends TimedStudyTask {
@@ -688,14 +680,12 @@ export interface StudyStar {
 
 export interface AstrologyTask extends TimedStudyTask {
   subject: 'astrology';
-  sequenceLength: number;
-  maxSequenceLength: number;
   showMsPerStar: number;
   stars: StudyStar[];
   sequence: string[];
 }
 
-export type StudyTask = SpellTask | PotionTask | AstrologyTask;
+export type StudyTask = PotionTask | AstrologyTask;
 
 export interface StudyResult {
   subject: StudySubject;
@@ -707,26 +697,41 @@ export interface StudyResult {
   correctCount: number;
   totalCount: number;
   elapsedMs: number;
-  level?: number;
-  nextLevel?: number;
   nextAvailableAt?: string;
-  sequenceLength?: number;
-  nextSequenceLength?: number;
   /** Суммарный коэффициент надетых вещей на момент награды. */
   coefficient?: number;
   /** Очки личного рейтинга с учётом коэффициента (может быть дробным). */
   personalPointsAwarded?: number;
+  /** Начислено Магической пыли за задание. */
+  dustAwarded?: number;
   note: string;
   gameDay: string;
   weekKey: string;
+}
+
+export interface DailyTaskView {
+  id: 'potion' | 'astrology';
+  title: string;
+  subtitle: string;
+  status: 'available' | 'cooldown';
+  nextAvailableAt?: string;
+  maxPoints: number;
+  dustReward: number;
+  result?: { score: number; maxScore: number; pointsAwarded: number; dustAwarded?: number };
+}
+
+export interface DailyTasksResponse {
+  cooldownHours: number;
+  basePoints: number;
+  dustReward: number;
+  multiplier: number;
+  tasks: DailyTaskView[];
 }
 
 export interface StudySubjectState {
   subject: StudySubject;
   title: string;
   subtitle: string;
-  level: number;
-  maxLevel: number;
   maxPoints: number;
   status: 'available' | 'cooldown';
   nextAvailableAt?: string;
@@ -734,9 +739,25 @@ export interface StudySubjectState {
   result?: StudyResult;
 }
 
+export interface StudyEntryRewardState {
+  points: number;
+  claimedToday: boolean;
+}
+
 export interface StudyResponse {
   cooldownHours: number;
+  rewardPoints: number;
+  dustReward: number;
   subjects: StudySubjectState[];
+}
+
+export interface StudyEntryResponse {
+  gameDay: string;
+  granted: boolean;
+  /** Начислено сейчас; 0, если награда за этот игровой день уже получена. */
+  pointsAwarded: number;
+  personalPointsAwarded: number;
+  chestsGranted: GrantedChest[];
 }
 
 export type StudySubmission =
@@ -787,6 +808,11 @@ export interface ReferralsResponse {
   invited: ReferralInvited[];
   totalInvited: number;
   rewardedCount: number;
+  activePerChest: number;
+  activeInvitedCount: number;
+  freeChestsEarned: number;
+  freeChestsUsed: number;
+  freeChestsAvailable: number;
 }
 
 export interface BindReferralResponse {

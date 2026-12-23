@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Character as CharacterModel, EquipmentSlot, House, Item } from '@shared/types';
-import { wandAssetPath } from './Art';
+import { ArtifactGlyphPaths, wandAssetPath } from './Art';
 import { cx } from './Ui';
 
 /**
@@ -45,9 +45,8 @@ export function CharacterVisual(props: CharacterProps) {
   const portraitMatchesHouse = !character.houseSlug || character.houseSlug === house?.slug;
   if (character.portrait && portraitMatchesHouse) {
     const height = Math.round((size * 1152) / 896);
-    const wandPath = wandAssetPath(props.wandId ?? props.equipped?.wand?.id);
-    const hat = equipped?.hat ?? null;
-    const mantle = equipped?.mantle ?? null;
+    const wandPath = wandAssetPath(props.wandId);
+    const artifact = equipped?.artifact ?? null;
     const broom = equipped?.broom ?? null;
     const pet = equipped?.pet ?? null;
     return (
@@ -65,11 +64,6 @@ export function CharacterVisual(props: CharacterProps) {
             <PortraitBroom broom={broom} />
           </svg>
         )}
-        {mantle && (
-          <svg className="student-portrait__mantle student-portrait__mantle--back" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
-            <PortraitMantleBack mantle={mantle} uid={uid} />
-          </svg>
-        )}
         <img
           src={`/students/${character.portrait}.webp`}
           width={size}
@@ -79,16 +73,6 @@ export function CharacterVisual(props: CharacterProps) {
           loading="lazy"
           decoding="async"
         />
-        {mantle && (
-          <svg className="student-portrait__mantle student-portrait__mantle--front" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
-            <PortraitMantleFront mantle={mantle} />
-          </svg>
-        )}
-        {hat && (
-          <svg className="student-portrait__hat" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
-            <HatArt hat={hat} />
-          </svg>
-        )}
         {wandPath && (
           <img
             className={cx('student-portrait__wand', showWand && 'is-visible')}
@@ -108,117 +92,18 @@ export function CharacterVisual(props: CharacterProps) {
             <PetArt pet={pet} uid={uid} animated={false} />
           </svg>
         )}
+        {artifact && (
+          <svg className="student-portrait__artifact" viewBox="0 0 320 380" aria-hidden="true">
+            <g transform="translate(232 224) scale(1.45)">
+              <ArtifactGlyphPaths item={artifact} />
+            </g>
+          </svg>
+        )}
         <span className="student-portrait__spark" aria-hidden="true" />
       </span>
     );
   }
   return <Character {...props} />;
-}
-
-function PortraitMantleBack({ mantle, uid }: { mantle: Item; uid: string }) {
-  const color = mantle.color ?? '#5C6B8A';
-  const trim = mantle.trim ?? '#C9D3E8';
-  return (
-    <>
-      <defs>
-        <linearGradient id={`portrait-mantle-${uid}`} x1="0" y1="0" x2="0.8" y2="1">
-          <stop offset="0%" stopColor={color} />
-          <stop offset="58%" stopColor={color} stopOpacity="0.96" />
-          <stop offset="100%" stopColor="#050814" stopOpacity="0.86" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M106 107 C82 130 78 202 78 282 L76 325 C104 344 133 351 160 351 C187 351 216 344 244 325 L242 282 C242 202 238 130 214 107 C196 100 178 99 160 101 C142 99 124 100 106 107 Z"
-        fill={`url(#portrait-mantle-${uid})`}
-      />
-      <path
-        d="M106 107 C82 130 78 202 78 282 L76 325 C104 344 133 351 160 351 C187 351 216 344 244 325 L242 282 C242 202 238 130 214 107"
-        fill="none"
-        stroke={trim}
-        strokeWidth="3.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity="0.92"
-      />
-      <path
-        d="M88 317 C114 333 139 339 160 339 C181 339 206 333 232 317"
-        fill="none"
-        stroke={trim}
-        strokeWidth="2"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-    </>
-  );
-}
-
-function PortraitMantleFront({ mantle }: { mantle: Item }) {
-  const color = mantle.color ?? '#5C6B8A';
-  const trim = mantle.trim ?? '#C9D3E8';
-  return (
-    <>
-      <path
-        d="M105 108 Q126 100 145 117 L160 137 L175 117 Q194 100 215 108 L211 121 Q192 115 176 132 L160 152 L144 132 Q128 115 109 121 Z"
-        fill={color}
-        opacity="0.96"
-      />
-      <path
-        d="M109 120 Q129 114 145 131 L160 150 L175 131 Q191 114 211 120"
-        fill="none"
-        stroke={trim}
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M160 151 V 212" stroke={trim} strokeWidth="2" strokeLinecap="round" opacity="0.45" />
-    </>
-  );
-}
-
-function HatArt({ hat }: { hat: Item }) {
-  const color = hat.color ?? '#2F3A5F';
-  const trim = hat.trim ?? '#D6B77A';
-  const variant = ((hat.variant ?? 1) - 1) % 4;
-  return (
-    <g transform="translate(160 52)">
-      <ellipse cx="0" cy="4" rx="58" ry="13" fill="#000" opacity="0.2" />
-      {variant === 0 && (
-        <>
-          <path d="M-54 2 Q-18 -8 -22 -24 L-7 -70 Q0 -80 7 -70 L22 -24 Q18 -8 54 2 Q0 15 -54 2 Z" fill={color} />
-          <path d="M-23 -25 Q0 -17 23 -25 L18 -8 Q0 -1 -18 -8 Z" fill={trim} opacity="0.9" />
-          <path d="M-7 -70 Q0 -60 1 -32" fill="none" stroke="#fff" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />
-          <path d="M24 -42 Q36 -36 30 -27 Q23 -33 24 -42 Z" fill={trim} />
-        </>
-      )}
-      {variant === 1 && (
-        <>
-          <ellipse cx="0" cy="2" rx="62" ry="12" fill={color} />
-          <path d="M-32 1 Q-12 -10 -21 -28 Q-6 -54 18 -68 Q14 -45 26 -25 Q24 -10 34 1 Z" fill={color} />
-          <path d="M-24 -26 Q0 -18 24 -27 L21 -13 Q0 -5 -21 -13 Z" fill={trim} opacity="0.9" />
-          <path d="M8 -65 Q20 -50 14 -34" fill="none" stroke="#fff" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />
-          <path d="M26 -32 Q38 -28 34 -18 Q26 -22 26 -32 Z" fill={trim} />
-        </>
-      )}
-      {variant === 2 && (
-        <>
-          <path d="M-52 2 Q-20 -7 -18 -26 L-13 -62 Q0 -76 13 -62 L18 -26 Q20 -7 52 2 Q0 14 -52 2 Z" fill={color} />
-          <path d="M-19 -28 Q0 -21 19 -28 L16 -14 Q0 -8 -16 -14 Z" fill={trim} opacity="0.9" />
-          <path d={star(0, -48, 8)} fill={trim} />
-          <path d={star(-16, -35, 3)} fill="#fff6e2" opacity="0.8" />
-          <path d={star(17, -37, 3)} fill="#fff6e2" opacity="0.7" />
-        </>
-      )}
-      {variant === 3 && (
-        <>
-          <ellipse cx="0" cy="2" rx="56" ry="11" fill={color} />
-          <path d="M-38 0 Q-45 -22 -28 -40 Q0 -62 30 -39 Q44 -21 38 0 Q0 8 -38 0 Z" fill={color} />
-          <path d="M-32 -7 Q0 2 33 -7" fill="none" stroke={trim} strokeWidth="5" strokeLinecap="round" />
-          <path d="M24 -44 Q42 -56 48 -42 Q36 -34 34 -25 Q28 -34 24 -44 Z" fill={trim} />
-          <path d="M-32 -26 Q0 -44 28 -27" fill="none" stroke="#fff" strokeOpacity="0.16" strokeWidth="3" strokeLinecap="round" />
-        </>
-      )}
-    </g>
-  );
 }
 
 function PortraitBroom({ broom }: { broom: Item }) {
@@ -262,17 +147,15 @@ export function Character({
   const uid = useMemo(() => `ch${++nextUid}`, []);
   const anim = (name: string) => (animated ? `char__${name}` : undefined);
 
-  const hat = equipped?.hat ?? null;
-  const mantle = equipped?.mantle ?? null;
   const broom = equipped?.broom ?? null;
   const pet = equipped?.pet ?? null;
-  const wand = equipped?.wand ?? null;
+  const artifact = equipped?.artifact ?? null;
 
   const houseAccent = house?.colors.primary ?? character.accent;
   const houseSoft = house?.colors.soft ?? '#f6d9a4';
-  const robeColor = mantle?.color ?? (house ? house.colors.deep : '#232a4a');
-  const robeTrim = mantle?.trim ?? (house ? houseSoft : '#e8b86a');
-  const wandTint = wand?.color ?? wandColor ?? '#e8c98a';
+  const robeColor = house ? house.colors.deep : '#232a4a';
+  const robeTrim = house ? houseSoft : '#e8b86a';
+  const wandTint = wandColor ?? '#e8c98a';
   const broomColor = broom?.color ?? '#8a5a35';
   const broomTrim = broom?.trim ?? '#d9c7a3';
 
@@ -446,11 +329,15 @@ export function Character({
         )}
 
         <HairFront style={style} hair={hair} animated={animated} />
-        {hat && <HatArt hat={hat} />}
       </g>
 
-      {/* Питомец */}
+      {/* Питомец и артефакт */}
       {pet && <PetArt pet={pet} uid={uid} animated={animated} />}
+      {artifact && (
+        <g transform="translate(238 236) scale(1.35)">
+          <ArtifactGlyphPaths item={artifact} />
+        </g>
+      )}
     </svg>
   );
 }

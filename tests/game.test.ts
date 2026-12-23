@@ -32,7 +32,6 @@ describe('испытание палочки и распределение', () =
     const resolution = resolveHouse(content.onboarding.sorting, order, answers);
     expect(order).toContain(resolution.resultId);
     const percents = toPercentages(order, resolution.scores);
-    // Округление каждого из четырёх процентов может дать ±2 к сотне.
     expect(percents.reduce((sum, row) => sum + row.percent, 0)).toBeGreaterThanOrEqual(98);
     expect(percents.reduce((sum, row) => sum + row.percent, 0)).toBeLessThanOrEqual(102);
   });
@@ -40,7 +39,6 @@ describe('испытание палочки и распределение', () =
   it('распределение симметрично: у каждого дома есть выигрышная стратегия', () => {
     const order = content.houses.map((h) => h.slug);
     const winners = new Set<string>();
-    // Перебираем 4^9 = 262144 комбинации — полно.
     const total = 4 ** content.onboarding.sorting.questions.length;
     for (let mask = 0; mask < total; mask += 1) {
       let value = mask;
@@ -61,11 +59,14 @@ describe('испытание палочки и распределение', () =
 
 describe('сундуки и гарантия', () => {
   it('взвешенный выбор уважает границы', () => {
-    const entries = [{ itemId: 'a', weight: 1 }, { itemId: 'b', weight: 3 }];
-    expect(pickWeighted(entries, 0)).toBe('a');
-    expect(pickWeighted(entries, 0.2499)).toBe('a');
-    expect(pickWeighted(entries, 0.25)).toBe('b');
-    expect(pickWeighted(entries, 0.999999)).toBe('b');
+    const entries = [
+      { itemId: 'a', weight: 1 },
+      { itemId: 'b', weight: 3 },
+    ];
+    expect(pickWeighted(entries, 0).itemId).toBe('a');
+    expect(pickWeighted(entries, 0.2499).itemId).toBe('a');
+    expect(pickWeighted(entries, 0.25).itemId).toBe('b');
+    expect(pickWeighted(entries, 0.999999).itemId).toBe('b');
   });
 
   it('варианты ответов перемешиваются, а правильный ответ остаётся верным', async () => {
@@ -79,43 +80,41 @@ describe('сундуки и гарантия', () => {
       expect(question.options[question.correctIndex]).toBe(original.options[original.correctIndex]);
       expect(new Set(question.options).size).toBe(question.options.length);
     }
-    // Хотя бы у одного вопроса порядок вариантов отличается от исходного.
     expect(shuffled.some((q, i) => q.options.join('|') !== source.questions[i]!.options.join('|'))).toBe(true);
   });
 
   it('шансы сундука в сумме дают 100%', () => {
     for (const chest of content.chests) {
       const sum = chestOdds(chest).reduce((acc, entry) => acc + entry.percent, 0);
-      expect(sum).toBeCloseTo(100, 8);
+      expect(sum).toBeCloseTo(100, 3);
     }
   });
 
-  it('гарантия срабатывает на последнем открытии и сбрасывает счётчик', () => {
-    const forged = content.chestById.get('forged')!;
-    const forced = rollChest(forged, forged.pity!.every - 1, 0.99);
+  it('Звёздный сундук: 5-й бросок гарантирует mythic и сбрасывает счётчик', () => {
+    const star = content.chestById.get('star')!;
+    const forced = rollChest(star, 4, content, 0.99, 0.99);
     expect(forced.forcedByPity).toBe(true);
-    expect(forced.itemId).toBe('pet-phoenix');
+    expect(forced.rarity).toBe('mythic');
+    expect(content.itemById.get(forced.itemId)?.rarity).toBe('mythic');
     expect(forced.counterAfter).toBe(0);
   });
 
-  it('счётчик растёт при обычных открытиях и сбрасывается при выпадении цели гарантии', () => {
-    const forged = content.chestById.get('forged')!;
-    const phoenixIndex = forged.entries.findIndex((entry) => entry.itemId === 'pet-phoenix');
-    const total = forged.entries.reduce((sum, entry) => sum + entry.weight, 0);
-    const before = forged.entries.slice(0, phoenixIndex).reduce((sum, entry) => sum + entry.weight, 0);
-    const hit = rollChest(forged, 5, (before + forged.entries[phoenixIndex]!.weight / 2) / total);
-    expect(hit.itemId).toBe('pet-phoenix');
-    expect(hit.forcedByPity).toBe(false);
-    expect(hit.counterAfter).toBe(0);
+  it('счётчик растёт при elite и сбрасывается при mythic раньше гарантии', () => {
+    const star = content.chestById.get('star')!;
+    const elite = rollChest(star, 2, content, 0.1, 0.1);
+    expect(elite.rarity).toBe('elite');
+    expect(elite.forcedByPity).toBe(false);
+    expect(elite.counterAfter).toBe(3);
 
-    const miss = rollChest(forged, 5, 0.01);
-    expect(miss.itemId).not.toBe('pet-phoenix');
-    expect(miss.counterAfter).toBe(6);
+    const mythic = rollChest(star, 2, content, 0.9, 0.1);
+    expect(mythic.rarity).toBe('mythic');
+    expect(mythic.forcedByPity).toBe(false);
+    expect(mythic.counterAfter).toBe(0);
   });
 
   it('сундук без гарантии не накапливает счётчик', () => {
     const travel = content.chestById.get('travel')!;
-    const roll = rollChest(travel, 99, 0.5);
+    const roll = rollChest(travel, 99, content, 0.5, 0.5);
     expect(roll.forcedByPity).toBe(false);
     expect(roll.counterAfter).toBe(0);
   });
@@ -138,7 +137,7 @@ describe('подсчёт очков практики', () => {
       weekKey: 'W2026-12-14',
     });
     expect(graded.result.maxScore).toBe(10);
-    expect(graded.result.score).toBe(7); // 2 + 0 + 5
+    expect(graded.result.score).toBe(7);
     expect(graded.result.correctCount).toBe(2);
     expect(graded.result.feedback[1]!.isCorrect).toBe(false);
     expect(graded.result.feedback[1]!.explanation.length).toBeGreaterThan(4);

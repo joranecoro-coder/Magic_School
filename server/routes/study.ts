@@ -4,16 +4,9 @@ import type { StudyResponse, StudyResult, StudySubject, StudySubjectState } from
 import { getPlayerById, type AppContext, type PlayerRow } from '../context';
 import { transaction } from '../db';
 import { conflict, notFound } from '../errors';
-import { equippedCoefficientHundredths, personalAwardHundredths } from '../game/equipment';
+import { dailyTaskReward } from '../game/equipment';
 import { maybeRewardReferrer } from '../game/referrals';
-import {
-  buildStudyTask,
-  gradeStudyTask,
-  STUDY_SUBJECTS,
-  studyPointsForLevel,
-  studySessionKey,
-  studyTaskKey,
-} from '../game/study';
+import { buildStudyTask, gradeStudyTask, STUDY_SUBJECTS, studySessionKey, studyTaskKey } from '../game/study';
 import { weekInfo } from '../time';
 import { parseBody, requireReady } from './helpers';
 
@@ -25,11 +18,7 @@ interface StudyAttemptHistoryRow {
   created_at: string;
 }
 
-interface StudyProgressRow {
-  level: number;
-}
-
-const spellsSubmitSchema = z.object({
+const inputSubmitSchema = z.object({
   taskKey: z.string().min(1),
   input: z.array(z.string().min(1)).max(20),
   elapsedMs: z.number().min(0).max(120_000),
@@ -50,12 +39,6 @@ type StudySubmitBody = {
   elapsedMs: number;
 };
 
-function clampLevel(ctx: AppContext, subject: StudySubject, value: number): number {
-  const config = ctx.content.study[subject];
-  const integer = Math.trunc(value);
-  return Math.min(config.maxLength, Math.max(config.startLength, Number.isFinite(integer) ? integer : config.startLength));
-}
-
 function latestAttempt(ctx: AppContext, playerId: number, subject: StudySubject): StudyAttemptHistoryRow | undefined {
   return ctx.db
     .prepare(
@@ -66,46 +49,23 @@ function latestAttempt(ctx: AppContext, playerId: number, subject: StudySubject)
     .get(playerId, subject) as StudyAttemptHistoryRow | undefined;
 }
 
-function currentLevel(
-  ctx: AppContext,
-  playerId: number,
-  subject: StudySubject,
-  latest: StudyAttemptHistoryRow | undefined,
-): number {
-  const progress = ctx.db
-    .prepare('SELECT level FROM study_progress WHERE player_id = ? AND subject = ?')
-    .get(playerId, subject) as StudyProgressRow | undefined;
-  if (progress) return clampLevel(ctx, subject, Number(progress.level));
-  // Совместимость со старой астрологией: серия хранилась в последнем результате.
-  if (subject === 'astrology' && latest) {
-    try {
-      const previous = JSON.parse(latest.result_json) as StudyResult;
-      if (typeof previous.nextSequenceLength === 'number') {
-        return clampLevel(ctx, subject, previous.nextSequenceLength);
-      }
-    } catch {
-      // Повреждённый старый результат игнорируем и начинаем с базового уровня.
-    }
-  }
-  return ctx.content.study[subject].startLength;
-}
-
 function cooldownEndsAt(latest: StudyAttemptHistoryRow | undefined, cooldownHours: number): number {
   if (!latest) return 0;
   const createdAt = new Date(latest.created_at).getTime();
   return Number.isFinite(createdAt) ? createdAt + cooldownHours * 60 * 60 * 1000 : 0;
 }
 
-/** Сводка занятий: у каждого предмета свой уровень и 12-часовое восстановление. */
+/** Сводка ежедневных занятий: 100 × множитель очков дому, +100 пыли, кулдаун 12 часов. */
 export function buildStudy(ctx: AppContext, player: PlayerRow): StudyResponse {
   const now = ctx.clock();
-  const cooldownHours = ctx.content.config.studyCooldownHours;
+  const config = ctx.content.config;
+  const cooldownHours = config.studyCooldownHours;
+  const rewardPoints = config.studyRewardPoints;
+  const info = weekInfo(now, config.timezone);
 
   const subjects: StudySubjectState[] = STUDY_SUBJECTS.map((subject) => {
     const meta = ctx.content.study[subject];
     const latest = latestAttempt(ctx, player.id, subject);
-    const level = currentLevel(ctx, player.id, subject, latest);
-    const maxPoints = studyPointsForLevel(ctx.content, subject, level);
     const availableAtMs = cooldownEndsAt(latest, cooldownHours);
     if (latest && now.getTime() < availableAtMs) {
       let result: StudyResult | undefined;
@@ -118,28 +78,29 @@ export function buildStudy(ctx: AppContext, player: PlayerRow): StudyResponse {
         subject,
         title: meta.title,
         subtitle: meta.subtitle,
-        level,
-        maxLevel: meta.maxLength,
-        maxPoints,
+        maxPoints: rewardPoints,
         status: 'cooldown',
         nextAvailableAt: new Date(availableAtMs).toISOString(),
         result,
       };
     }
-    const sessionKey = studySessionKey(subject, latest?.id ?? 0, level);
+    const sessionKey = studySessionKey(subject, latest?.id ?? 0);
     return {
       subject,
       title: meta.title,
       subtitle: meta.subtitle,
-      level,
-      maxLevel: meta.maxLength,
-      maxPoints,
+      maxPoints: rewardPoints,
       status: 'available',
-      task: buildStudyTask(ctx.content, subject, player.id, sessionKey, level, maxPoints),
+      task: buildStudyTask(ctx.content, subject, player.id, sessionKey),
     };
   });
 
-  return { cooldownHours, subjects };
+  return {
+    cooldownHours,
+    rewardPoints,
+    dustReward: config.dailyTaskDustReward,
+    subjects,
+  };
 }
 
 export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void {
@@ -153,10 +114,8 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
     const subject = req.params.subject as StudySubject;
     if (!STUDY_SUBJECTS.includes(subject)) throw notFound('Такого занятия нет');
 
-    let body: StudySubmitBody;
-    if (subject === 'spells') body = parseBody(spellsSubmitSchema, req.body);
-    else if (subject === 'potion') body = parseBody(potionSubmitSchema, req.body);
-    else body = parseBody(spellsSubmitSchema, req.body);
+    const body: StudySubmitBody =
+      subject === 'potion' ? parseBody(potionSubmitSchema, req.body) : parseBody(inputSubmitSchema, req.body);
 
     const now = ctx.clock();
     const config = ctx.content.config;
@@ -174,8 +133,7 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
       if (!fresh.house_slug) throw conflict('NO_HOUSE', 'Сначала пройдите распределение');
 
       const latest = latestAttempt(ctx, fresh.id, subject);
-      const level = currentLevel(ctx, fresh.id, subject, latest);
-      const sessionKey = studySessionKey(subject, latest?.id ?? 0, level);
+      const sessionKey = studySessionKey(subject, latest?.id ?? 0);
       const expectedKey = studyTaskKey(sessionKey, subject);
       if (body.taskKey !== expectedKey) {
         throw conflict('STUDY_CHANGED', 'Занятие уже обновилось. Открой новое.');
@@ -187,23 +145,22 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
         });
       }
 
-      const maxPoints = studyPointsForLevel(ctx.content, subject, level);
       const result = gradeStudyTask({
         content: ctx.content,
         subject,
         playerId: fresh.id,
         sessionKey,
-        level,
-        maxPoints,
         elapsedMs: body.elapsedMs,
         gameDay: info.gameDay,
         weekKey: info.weekKey,
         submission: body as unknown as Record<string, unknown>,
       });
-      const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, fresh.id, fresh.house_slug);
-      const personalHundredths = personalAwardHundredths(result.pointsAwarded, coefficientHundredths);
-      result.coefficient = coefficientHundredths / 100;
-      result.personalPointsAwarded = personalHundredths / 100;
+      const success = result.pointsAwarded > 0;
+      const reward = dailyTaskReward(ctx.content, ctx.db, fresh.id);
+      result.coefficient = reward.coefficientHundredths / 100;
+      result.pointsAwarded = success ? reward.pointsAwarded : 0;
+      result.personalPointsAwarded = result.pointsAwarded;
+      result.dustAwarded = success ? reward.dustAwarded : 0;
       result.nextAvailableAt = new Date(now.getTime() + cooldownMs).toISOString();
 
       ctx.db
@@ -226,15 +183,6 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
           nowIso,
         );
 
-      const nextLevel = result.nextLevel ?? level;
-      ctx.db
-        .prepare(
-          `INSERT INTO study_progress (player_id, subject, level, updated_at)
-           VALUES (?, ?, ?, ?)
-           ON CONFLICT(player_id, subject) DO UPDATE SET level = excluded.level, updated_at = excluded.updated_at`,
-        )
-        .run(fresh.id, subject, nextLevel, nowIso);
-
       if (result.pointsAwarded > 0) {
         ctx.db
           .prepare(
@@ -246,12 +194,15 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
             fresh.id,
             fresh.house_slug,
             result.pointsAwarded,
-            personalHundredths,
+            reward.personalHundredths,
             expectedKey,
             info.gameDay,
             info.weekKey,
             nowIso,
           );
+        if (result.dustAwarded && result.dustAwarded > 0) {
+          ctx.db.prepare('UPDATE players SET dust = dust + ? WHERE id = ?').run(result.dustAwarded, fresh.id);
+        }
         maybeRewardReferrer(ctx, fresh.id, nowIso);
       }
 

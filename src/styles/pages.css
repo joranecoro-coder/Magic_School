@@ -710,7 +710,7 @@
 
 .wardrobe-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
   padding: 4px;
   border: 1px solid var(--line);
@@ -1014,6 +1014,133 @@
   width: 100%;
 }
 
+.collection-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.collection-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.collection-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.collection-section__head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #fff8ea;
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.collection-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  text-align: center;
+}
+
+.collection-item .item-tile {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.collection-item > span {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 9.5px;
+  font-weight: 650;
+  line-height: 1.18;
+  color: var(--ink-soft);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.collection-item.is-locked {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.collection-item.is-locked .item-tile {
+  filter: grayscale(1) brightness(0.5) contrast(1.15);
+  box-shadow: none;
+}
+
+.collection-item.is-locked > span {
+  color: var(--faint);
+}
+
+.collection-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.collection-summary .pill {
+  font-size: 11px;
+}
+
+.collection-filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.collection-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.collection-filters .filter-chip {
+  flex: none;
+  white-space: nowrap;
+}
+
+.collection-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.collection-card__actions .btn {
+  flex: 1;
+  width: auto;
+}
+
+.collection-card__actions .slot-picker-row__destroy {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.collection-card__actions .wardrobe-card__equipped {
+  flex: 1;
+  justify-content: center;
+}
+
 .wardrobe-card__equipped {
   display: inline-flex;
   align-items: center;
@@ -1253,8 +1380,7 @@
 }
 
 .history-row__dot--common { background: #9aa5c6; }
-.history-row__dot--rare { background: #6ea8ff; }
-.history-row__dot--epic { background: #b982ff; }
+.history-row__dot--elite { background: #b982ff; }
 .history-row__dot--mythic { background: #f0b95a; }
 
 .history-row__info {
@@ -1485,12 +1611,109 @@
   font-size: 13px;
 }
 
+.reveal-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.reveal-stage--item {
+  align-items: center;
+  min-height: 230px;
+  padding: 18px;
+}
+
+.reveal-stage--item::after {
+  display: none;
+}
+
+.reveal-stage__tile--solo {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: 1;
+  padding: 14px;
+  border-radius: 30px;
+}
+
 .reveal-card .btn {
   margin-top: 4px;
 }
 
 .reveal-card--mythic .reveal-card__pulse {
   box-shadow: 0 0 52px -4px rgba(240, 185, 90, 0.9);
+}
+
+/* Попап палочки в гардеробе */
+.wand-modal {
+  max-width: 420px;
+}
+
+.wand-popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.wand-popup__art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(60% 60% at 50% 50%, var(--stage-glow, rgba(232, 184, 106, 0.22)), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(4, 8, 22, 0.4));
+}
+
+.wand-popup .display {
+  font-size: clamp(26px, 7.4vw, 34px);
+  line-height: 1.04;
+}
+
+.wand-popup__props {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.wand-popup__props span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  text-align: left;
+}
+
+.wand-popup__props em {
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+
+.wand-popup__props b {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+.wand-popup__desc {
+  max-width: 36ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
 }
 
 /* --- Профиль --- */
@@ -2308,141 +2531,76 @@
   white-space: nowrap;
 }
 
-/* Нижний ряд: практика дня и большой практикум */
+/* Вход в занятия */
 
-.home-actions {
-  display: grid;
+.home-study {
+  display: flex;
   flex: none;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
-}
-
-.home-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-  padding: 9px 10px 10px;
-  border: 1px solid color-mix(in srgb, var(--house, #e8b86a) 38%, transparent);
-  border-radius: var(--radius);
-  background: linear-gradient(155deg, color-mix(in srgb, var(--house, #e8b86a) 17%, rgba(255, 255, 255, 0.035)), rgba(255, 255, 255, 0.025) 62%);
-}
-
-.home-tile--weekly {
-  border-color: rgba(142, 164, 242, 0.34);
-  background: linear-gradient(155deg, rgba(142, 164, 242, 0.17), rgba(255, 255, 255, 0.025) 62%);
-}
-
-.home-tile.is-locked {
-  border-color: var(--line);
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02) 62%);
-}
-
-.home-tile__top {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 21px;
+  gap: 12px;
+  padding: 12px 13px;
+  border: 1px solid color-mix(in srgb, var(--house, #e8b86a) 42%, transparent);
+  border-radius: var(--radius);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--house, #e8b86a) 22%, rgba(255, 255, 255, 0.04)), rgba(255, 255, 255, 0.025) 62%);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.home-tile__top .eyebrow {
+.home-study:active {
+  transform: scale(0.985);
+}
+
+.home-study__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 1px solid color-mix(in srgb, var(--house, #e8b86a) 52%, transparent);
+  border-radius: 15px;
+  background: rgba(8, 12, 30, 0.48);
+  color: var(--house-soft, #f6d9a4);
+}
+
+.home-study__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
+}
+
+.home-study__body .eyebrow {
   overflow: hidden;
   font-size: 9px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.home-tile__top .pill {
-  flex: none;
-  padding: 3px 7px;
-  font-size: 10px;
-}
-
-.home-tile__title {
-  display: -webkit-box;
-  min-height: 2.1em;
+.home-study__title {
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: clamp(16px, 3.6dvh, 20px);
+  font-size: clamp(20px, 4.4dvh, 25px);
   font-weight: 600;
   line-height: 1.05;
   color: #fff8ea;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.home-tile__meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 15px;
+.home-study__meta {
   overflow: hidden;
-  font-size: 10.5px;
-  line-height: 1.25;
+  font-size: 11px;
+  line-height: 1.3;
   color: var(--muted);
-}
-
-.home-tile__meta > span:first-child {
-  min-width: 0;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.home-tile__meta .countdown {
-  flex: none;
-  font-size: 10px;
-}
-
-.home-tile .btn {
-  min-height: 40px;
-  margin-top: auto;
-  padding: 8px 8px;
-  border-radius: 13px;
-  font-size: clamp(11.5px, 3.3vw, 13.5px);
-  white-space: nowrap;
-}
-
-.home-tile__top .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.home-story-link {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.home-story-link span {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-story-link svg:first-child {
-  flex: none;
-  color: var(--gold);
-}
-
-.home-story-link svg:last-child {
+.home-study__arrow {
   flex: none;
   color: var(--muted);
 }
@@ -2482,17 +2640,18 @@
     height: 28px;
   }
 
-  .home-tile {
-    gap: 4px;
-    padding: 7px 8px 8px;
+  .home-study {
+    padding: 10px 11px;
   }
 
-  .home-tile__title {
-    font-size: clamp(15px, 3.4dvh, 18px);
+  .home-study__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
   }
 
-  .home-tile .btn {
-    min-height: 36px;
+  .home-study__title {
+    font-size: clamp(18px, 4dvh, 22px);
   }
 }
 
@@ -3106,10 +3265,6 @@ a.task-card:active {
   -webkit-tap-highlight-color: transparent;
 }
 
-.study-card--spells {
-  --subject: #b9a8f5;
-}
-
 .study-card--potion {
   --subject: #7ad6c8;
 }
@@ -3247,101 +3402,6 @@ a.task-card:active {
 
 .study-stage__hint--center {
   text-align: center;
-}
-
-/* --- Заклинания --- */
-
-.spell-stage {
-  border-color: rgba(185, 168, 245, 0.34);
-  background: linear-gradient(160deg, rgba(185, 168, 245, 0.12), rgba(255, 255, 255, 0.025) 62%);
-}
-
-.rune-sequence {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  padding: 14px 4px;
-}
-
-.rune-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 64px;
-  padding: 10px 4px 8px;
-  border: 1px solid color-mix(in srgb, var(--rune, #e8b86a) 55%, transparent);
-  border-radius: 18px;
-  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--rune, #e8b86a) 26%, transparent), rgba(8, 12, 30, 0.66));
-  box-shadow: 0 10px 24px -18px var(--rune, #e8b86a);
-}
-
-.rune-tile span {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--rune, #f6d9a4);
-}
-
-.rune-slots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.rune-slot {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px dashed rgba(255, 255, 255, 0.22);
-  border-radius: 14px;
-  background: rgba(8, 12, 30, 0.45);
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--faint);
-}
-
-.rune-slot.is-filled {
-  border-style: solid;
-  border-color: color-mix(in srgb, var(--rune, #e8b86a) 60%, transparent);
-  background: color-mix(in srgb, var(--rune, #e8b86a) 14%, rgba(8, 12, 30, 0.45));
-}
-
-.rune-pad {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.rune-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 4px 8px;
-  border: 1px solid color-mix(in srgb, var(--rune, #e8b86a) 42%, transparent);
-  border-radius: 16px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--rune, #e8b86a) 14%, rgba(255, 255, 255, 0.04)), rgba(255, 255, 255, 0.02));
-  color: #fff8ea;
-  font-family: var(--font-body);
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.rune-btn:active {
-  transform: scale(0.96);
-}
-
-.rune-btn:disabled {
-  opacity: 0.55;
 }
 
 /* --- Зельеварение --- */

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyRequest } from 'fastify';
-import { unauthorized } from './errors';
+import { forbidden, unauthorized } from './errors';
 
 export interface TelegramIdentity {
   telegramId: string;
@@ -102,22 +102,32 @@ export interface AuthConfig {
   botToken: string;
   demoMode: boolean;
   maxAgeSeconds?: number;
+  /** Если задан список, пускаем только этих Telegram ID (закрытый тест для друзей). */
+  allowedTelegramIds?: string[];
 }
 
 /** Возвращает пользователя Telegram либо демо-пользователя (только если включён DEMO_MODE). */
 export function resolveIdentity(req: FastifyRequest, config: AuthConfig, now = new Date()): TelegramIdentity {
   const header = req.headers['x-telegram-init-data'];
   const initData = Array.isArray(header) ? header[0] : header;
-  if (initData && config.botToken) {
+  const allowed = (config.allowedTelegramIds ?? []).map((id) => id.trim()).filter(Boolean);
+  const assertAllowed = (identity: TelegramIdentity): TelegramIdentity => {
+    if (allowed.length > 0 && !allowed.includes(identity.telegramId)) {
+      throw forbidden('Доступ к тестированию ограничен — попросите приглашение у организатора');
+    }
+    return identity;
+  };
+  // Если клиент прислал Telegram initData, подпись проверяется всегда — без обходов.
+  if (initData) {
+    if (!config.botToken) throw unauthorized('Не настроена проверка подписи Telegram initData');
     try {
       const user = validateInitData(initData, config.botToken, { maxAgeSeconds: config.maxAgeSeconds, now });
-      return identityFromTelegramUser(user);
+      return assertAllowed(identityFromTelegramUser(user));
     } catch (error) {
-      if (!config.demoMode) {
-        throw unauthorized(`Не удалось проверить данные Telegram: ${(error as Error).message}`);
-      }
+      if (error instanceof Error && 'statusCode' in error) throw error;
+      throw unauthorized(`Не удалось проверить данные Telegram: ${(error as Error).message}`);
     }
   }
-  if (config.demoMode) return demoIdentity(req);
+  if (config.demoMode) return assertAllowed(demoIdentity(req));
   throw unauthorized();
 }
