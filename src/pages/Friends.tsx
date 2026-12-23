@@ -31,7 +31,7 @@ export function FriendsPage() {
   const house = me.house;
   const accent = house?.colors.primary ?? '#e8b86a';
   const link = data.link || `${window.location.origin}/?ref=${data.code}`;
-  const shareText = `Присоединяйся в «${me.config.academyName}»! Когда ты наберёшь ${data.thresholdPoints} очков факультету, ты станешь активным другом, а я получу бесплатный сундук за каждых ${data.activePerChest} друзей.`;
+  const shareText = `Присоединяйся в «${me.config.academyName}»! Когда ты наберёшь ${data.thresholdPoints} очков факультету, ты станешь активным другом, а я получу +${data.activeFriendPoints} очков факультету и +${data.activeFriendPoints} личных очков, а за каждых ${data.activePerChest} друзей — бесплатный сундук.`;
   const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
 
   const copyLink = async () => {
@@ -65,7 +65,7 @@ export function FriendsPage() {
         </span>
         <h1 className="display">Пригласи друга</h1>
         <p className="lead">
-          Каждые {data.activePerChest} активных друга (набрали {data.thresholdPoints} очков факультету) дают тебе бесплатный «{data.rewardChestName}».
+          За каждого активного друга (набрал {data.thresholdPoints} очков факультету) ты получаешь +{data.activeFriendPoints} очков факультету и +{data.activeFriendPoints} личных очков. Каждые {data.activePerChest} активных друга дают бесплатный «{data.rewardChestName}».
         </p>
       </div>
 
@@ -105,8 +105,8 @@ export function FriendsPage() {
         </div>
         <div className="stat-card">
           <Gift size={17} />
-          <strong>{data.activeInvitedCount} / {data.activePerChest}</strong>
-          <span>активных друзей · доступно сундуков: {data.freeChestsAvailable}</span>
+          <strong>{data.activeInvitedCount}</strong>
+          <span>активных друзей · награда +{data.activeFriendPoints} очков · доступно сундуков: {data.freeChestsAvailable}</span>
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export function FriendsPage() {
         <EmptyState
           icon={<Users size={24} />}
           title="Пока никого нет"
-          text="Поделись ссылкой с другом. Как только он наберёт нужное число очков, здесь появится отметка о награде."
+          text={`Поделись ссылкой с другом. Как только он наберёт ${data.thresholdPoints} очков факультету, ты получишь +${data.activeFriendPoints} очков факультету и +${data.activeFriendPoints} личных очков.`}
         />
       ) : (
         <div className="referral-list">

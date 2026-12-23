@@ -33,7 +33,7 @@ export function StoryPage() {
   }
 
   const data = tasksQuery.data;
-  const rewardHint = `${data.basePoints} × множитель очков факультету и +${data.dustReward} Магической пыли`;
+  const rewardHint = `${data.basePoints} × множитель очков факультету и ${data.dustReward} × множитель Магической пыли`;
 
   return (
     <div className="study-page">
@@ -68,7 +68,7 @@ export function StoryPage() {
                     <ResetCountdown resetAt={task.nextAvailableAt} className="study-card__timer" prefix="Снова через" />
                   ) : (
                     <span className="study-card__hint">
-                      Награда: {data.basePoints} × множитель и +{task.dustReward} пыли
+                      Награда: {data.basePoints} × множитель и {task.dustReward} × множитель пыли
                     </span>
                   )}
                 </span>
@@ -78,7 +78,7 @@ export function StoryPage() {
                       <Check size={15} /> {task.result?.pointsAwarded ? `+${task.result.pointsAwarded}` : '0'}
                     </>
                   ) : (
-                    `+${task.dustReward} пыли`
+                    `×${formatPoints(data.multiplier)}`
                   )}
                 </span>
               </Link>
@@ -89,8 +89,8 @@ export function StoryPage() {
 
       <Card className="study-board__note">
         <p className="card-text">
-          Выполнение задания приносит {data.basePoints} × твой множитель очков в рейтинг факультета и фиксированно +{data.dustReward} Магической пыли.
-          Множитель растёт от надетых метлы, артефакта и питомца (сейчас ×{formatPoints(data.multiplier)}). После прохождения задание откроется через {data.cooldownHours} часов.
+          Выполнение задания приносит {data.basePoints} × твой множитель очков в рейтинг факультета и {data.dustReward} × твой множитель Магической пыли.
+          Если верно выполнено больше половины задания, но не всё, начисляется 50% награды. Множитель растёт от надетых метлы, артефакта и питомца (сейчас ×{formatPoints(data.multiplier)}). После прохождения задание откроется через {data.cooldownHours} часов.
         </p>
       </Card>
     </div>

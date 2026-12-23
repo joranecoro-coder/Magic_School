@@ -100,7 +100,7 @@ async function completeOnboarding(t: Awaited<ReturnType<typeof makeApp>>, user =
 }
 
 describe('ежедневные задания и занятия', () => {
-  it('GET /api/daily-tasks отдаёт 2 задания с кулдауном 12 часов, наградой 100 × множитель и +100 пыли', async () => {
+  it('GET /api/daily-tasks отдаёт 2 задания с кулдауном 12 часов, наградой 100 × множитель и таймингами', async () => {
     const t = await makeApp();
     await completeOnboarding(t);
     const tasks = await t.get<DailyTasksResponse>('/api/daily-tasks');
@@ -121,12 +121,16 @@ describe('ежедневные задания и занятия', () => {
     const potion = study.body.subjects[0]!.task as PotionTask;
     expect(potion.recipe).toHaveLength(4);
     expect(potion.board).toHaveLength(12);
+    expect(potion.showMs).toBe(10_000);
+    expect(potion.collectSec).toBe(10);
+    expect(potion.stirSec).toBe(12);
     const astrology = study.body.subjects[1]!.task as AstrologyTask;
     expect(astrology.sequence).toHaveLength(5);
     expect(astrology.stars).toHaveLength(20);
+    expect(astrology.showMsPerStar).toBe(675);
   });
 
-  it('успешное занятие даёт 100 очков дому, +100 пыли и кулдаун 12 часов', async () => {
+  it('успешное занятие даёт 100 очков дому, 100 пыли и кулдаун 12 часов', async () => {
     const t = await makeApp();
     await completeOnboarding(t);
     const study = (await t.get<StudyResponse>('/api/study')).body;
@@ -192,8 +196,9 @@ describe('ежедневные задания и занятия', () => {
     await completeOnboarding(t);
     const study = (await t.get<StudyResponse>('/api/study')).body;
     const potion = study.subjects[0]!.task as PotionTask;
-    const wrong = potion.recipe.map((ingredient) => ingredient.id);
-    wrong[0] = potion.board.find((ingredient) => ingredient.id !== wrong[0])!.id;
+    const wrong = potion.recipe.map(
+      (ingredient) => potion.board.find((entry) => entry.id !== ingredient.id)!.id,
+    );
     const result = await t.post<StudyResult>('/api/study/potion/submit', {
       taskKey: potion.taskKey,
       collected: wrong,
@@ -204,6 +209,57 @@ describe('ежедневные задания и занятия', () => {
     expect(result.body).toMatchObject({ score: 0, pointsAwarded: 0, dustAwarded: 0 });
     const me = await t.get<MeResponse>('/api/me');
     expect(me.body.player.dust).toBe(0);
+  });
+
+  it('частичный успех: больше 50% верно, но не всё — 50% очков и пыли', async () => {
+    const t = await makeApp();
+    await completeOnboarding(t);
+    const study = (await t.get<StudyResponse>('/api/study')).body;
+    const potion = study.subjects[0]!.task as PotionTask;
+    const astrology = study.subjects[1]!.task as AstrologyTask;
+
+    // 3 из 4 ингредиентов на своих местах + помешивание = 4 из 5 шагов (80%).
+    const partialPotion = potion.recipe.map((ingredient) => ingredient.id);
+    partialPotion[3] = potion.board.find((ingredient) => ingredient.id !== potion.recipe[3]!.id)!.id;
+    const potionResult = await t.post<StudyResult>('/api/study/potion/submit', {
+      taskKey: potion.taskKey,
+      collected: partialPotion,
+      stirred: true,
+      elapsedMs: 1000,
+    });
+    expect(potionResult.status).toBe(200);
+    expect(potionResult.body).toMatchObject({
+      score: 50,
+      pointsAwarded: 50,
+      dustAwarded: 50,
+      correctCount: 4,
+      totalCount: 5,
+    });
+    expect(potionResult.body.note).toContain('50%');
+
+    // 4 из 5 звёзд верно (80%), последняя — нет.
+    const wrongStar = astrology.stars.find((star) => star.id !== astrology.sequence[4])!.id;
+    const partialAstrology = [...astrology.sequence.slice(0, 4), wrongStar];
+    const astrologyResult = await t.post<StudyResult>('/api/study/astrology/submit', {
+      taskKey: astrology.taskKey,
+      input: partialAstrology,
+      elapsedMs: 1000,
+    });
+    expect(astrologyResult.status).toBe(200);
+    expect(astrologyResult.body).toMatchObject({
+      score: 50,
+      pointsAwarded: 50,
+      dustAwarded: 50,
+      correctCount: 4,
+      totalCount: 5,
+    });
+    expect(astrologyResult.body.note).toContain('50%');
+
+    const me = await t.get<MeResponse>('/api/me');
+    expect(me.body.player.dust).toBe(100);
+    const cup = await t.get<HouseCupResponse>('/api/house-cup');
+    const ownHouse = cup.body.houses.find((row) => row.isPlayerHouse)!;
+    expect(ownHouse.totalPoints).toBe(100);
   });
 
   it('практика дня не входит в ежедневные задания', async () => {
@@ -240,13 +296,13 @@ describe('ежедневные задания и занятия', () => {
       { taskKey: potion.taskKey, collected: potion.recipe.map((ingredient) => ingredient.id), stirred: true, elapsedMs: 0 },
       user,
     );
-    expect(potionResult.body).toMatchObject({ pointsAwarded: 130, coefficient: 1.3, dustAwarded: 100 });
+    expect(potionResult.body).toMatchObject({ pointsAwarded: 130, coefficient: 1.3, dustAwarded: 130 });
 
     const cup = await t.get<HouseCupResponse>('/api/house-cup', user);
     expect(cup.body.player.weeklyPoints).toBe(130);
     expect(cup.body.player.personalWeeklyPoints).toBe(130);
     const me = await t.get<MeResponse>('/api/me', user);
-    expect(me.body.player.dust).toBe(100);
+    expect(me.body.player.dust).toBe(130);
   });
 
   it('фиксирует длину заданий при любом сиде и возвращает 404 для неизвестных занятий', async () => {

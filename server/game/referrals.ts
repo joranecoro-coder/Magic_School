@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { BindReferralResponse, HouseSlug, ReferralInvited, ReferralsResponse } from '../../shared/types';
 import type { AppContext, PlayerRow } from '../context';
 import type { Db } from '../db';
+import { weekInfo } from '../time';
 
 interface ReferralInvitedRow {
   invited_id: number;
@@ -65,14 +66,38 @@ export function bindReferral(ctx: AppContext, player: PlayerRow, rawCode: string
  */
 export function maybeRewardReferrer(ctx: AppContext, invitedId: number, nowIso: string): void {
   const referral = ctx.db
-    .prepare('SELECT id FROM referrals WHERE invited_id = ? AND reward_granted_at IS NULL')
-    .get(invitedId) as { id: number } | undefined;
+    .prepare(
+      `SELECT r.id, r.referrer_id, p.house_slug AS referrer_house
+         FROM referrals r
+         JOIN players p ON p.id = r.referrer_id
+        WHERE r.invited_id = ? AND r.reward_granted_at IS NULL`,
+    )
+    .get(invitedId) as { id: number; referrer_id: number; referrer_house: string | null } | undefined;
   if (!referral) return;
-  const { thresholdPoints } = ctx.content.config.referral;
+  const { thresholdPoints, activeFriendPoints } = ctx.content.config.referral;
   if (housePointsTotal(ctx.db, invitedId) < thresholdPoints) return;
-  ctx.db
+  const updated = ctx.db
     .prepare('UPDATE referrals SET reward_granted_at = ? WHERE id = ? AND reward_granted_at IS NULL')
     .run(nowIso, referral.id);
+  if (Number(updated.changes) !== 1) return;
+  if (!referral.referrer_house || activeFriendPoints <= 0) return;
+  const info = weekInfo(ctx.clock(), ctx.content.config.timezone);
+  ctx.db
+    .prepare(
+      `INSERT OR IGNORE INTO point_ledger
+         (player_id, house_slug, delta, personal_delta_hundredths, reason, source_key, game_day, week_key, created_at)
+       VALUES (?, ?, ?, ?, 'referral', ?, ?, ?, ?)`,
+    )
+    .run(
+      referral.referrer_id,
+      referral.referrer_house,
+      activeFriendPoints,
+      activeFriendPoints * 100,
+      `referral:${invitedId}`,
+      info.gameDay,
+      info.weekKey,
+      nowIso,
+    );
 }
 
 export function buildReferralsResponse(ctx: AppContext, player: PlayerRow): ReferralsResponse {
@@ -109,6 +134,7 @@ export function buildReferralsResponse(ctx: AppContext, player: PlayerRow): Refe
     };
   });
   const activePerChest = ctx.content.config.referral.activePerChest;
+  const activeFriendPoints = ctx.content.config.referral.activeFriendPoints;
   const activeInvitedCount = invited.filter((entry) => entry.points >= thresholdPoints).length;
   const freeChestsEarned = Math.floor(activeInvitedCount / activePerChest);
   const usedRow = ctx.db
@@ -126,6 +152,7 @@ export function buildReferralsResponse(ctx: AppContext, player: PlayerRow): Refe
     totalInvited: invited.length,
     rewardedCount: invited.filter((entry) => entry.rewardGranted).length,
     activePerChest,
+    activeFriendPoints,
     activeInvitedCount,
     freeChestsEarned,
     freeChestsUsed,

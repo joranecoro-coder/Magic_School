@@ -5,6 +5,7 @@ import { createApp, type CreateAppOptions } from '../server/app';
 import type { AppContext } from '../server/context';
 import { seededOptionOrder, shuffleChoiceQuestions } from '../server/game/quiz-order';
 import type {
+  BindReferralResponse,
   BuyChestResponse,
   CollectionResponse,
   DailyPracticeResponse,
@@ -470,6 +471,68 @@ describe('API: новая система сундуков, коллекции и
       freeUsed: 2,
       freeAvailable: 0,
     });
+  });
+
+  it('за каждого активного друга пригласивший получает +100 очков факультету и +100 личных очков', async () => {
+    const t = await makeApp();
+    const referrer = await completeOnboarding(t, 'referrer');
+    const refs = await t.get<ReferralsResponse>('/api/referrals', 'referrer');
+    expect(refs.status).toBe(200);
+    expect(refs.body.activeFriendPoints).toBe(100);
+
+    await t.get<MeResponse>('/api/me', 'invited');
+    const bind = await t.post<BindReferralResponse>('/api/referrals/bind', { code: refs.body.code }, 'invited');
+    expect(bind.status).toBe(200);
+    expect(bind.body.bound).toBe(true);
+    const invited = await completeOnboarding(t, 'invited');
+
+    const before = await t.get<ReferralsResponse>('/api/referrals', 'referrer');
+    expect(before.body.activeInvitedCount).toBe(0);
+    expect(before.body.rewardedCount).toBe(0);
+
+    // Друг получает 25 очков за первый вход — становится активным.
+    const visit = await t.post('/api/home/visit', undefined, 'invited');
+    expect(visit.status).toBe(200);
+    expect(visit.body).toMatchObject({ streakDay: 1, pointsAwarded: 25 });
+
+    const refsAfter = await t.get<ReferralsResponse>('/api/referrals', 'referrer');
+    expect(refsAfter.body.activeInvitedCount).toBe(1);
+    expect(refsAfter.body.rewardedCount).toBe(1);
+    expect(refsAfter.body.invited[0]?.rewardGranted).toBe(true);
+
+    const rewardRows = t.ctx.db
+      .prepare("SELECT delta, personal_delta_hundredths, reason, source_key FROM point_ledger WHERE player_id = ? AND reason = 'referral'")
+      .all(referrer.player.id) as unknown as {
+      delta: number;
+      personal_delta_hundredths: number;
+      reason: string;
+      source_key: string;
+    }[];
+    expect(rewardRows).toEqual([
+      {
+        delta: 100,
+        personal_delta_hundredths: 10000,
+        reason: 'referral',
+        source_key: `referral:${invited.player.id}`,
+      },
+    ]);
+
+    const cup = await t.get<HouseCupResponse>('/api/house-cup', 'referrer');
+    expect(cup.body.player.weeklyPoints).toBe(100);
+    expect(cup.body.player.personalWeeklyPoints).toBe(100);
+    const me = await t.get<MeResponse>('/api/me', 'referrer');
+    expect(me.body.player.personalPoints).toBe(100);
+
+    // Повторное начисление очков другу не дублирует награду пригласившему.
+    t.setNow(new Date('2026-12-15T09:00:00Z'));
+    expect((await t.post('/api/home/visit', undefined, 'invited')).status).toBe(200);
+    const rewardCount = t.ctx.db
+      .prepare("SELECT COUNT(*) AS count FROM point_ledger WHERE player_id = ? AND reason = 'referral'")
+      .get(referrer.player.id) as { count: number };
+    expect(Number(rewardCount.count)).toBe(1);
+    const cupAfter = await t.get<HouseCupResponse>('/api/house-cup', 'referrer');
+    expect(cupAfter.body.player.weeklyPoints).toBe(100);
+    expect(cupAfter.body.player.personalWeeklyPoints).toBe(100);
   });
 
   it('покупка сундука за Telegram Stars в демо-режиме и идемпотентный вебхук', async () => {

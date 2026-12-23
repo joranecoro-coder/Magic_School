@@ -11,7 +11,7 @@ import type {
   StudyTask,
 } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
-import { formatPoints } from '../lib/format';
+import { formatPoints, plural } from '../lib/format';
 import { queryKeys, useInvalidate } from '../lib/queries';
 import { haptic } from '../lib/telegram';
 import { ResetCountdown } from '../components/Countdown';
@@ -131,6 +131,8 @@ function StudyResultCard({
   nextAvailableAt?: string;
 }) {
   const success = result.pointsAwarded > 0;
+  const partial = success && result.score < result.maxScore;
+  const pointsWord = plural(result.pointsAwarded, 'очко', 'очка', 'очков');
   return (
     <Card className={cx('study-result', success && 'is-success')} style={vars({ '--subject': tint })}>
       <div className="study-result__head">
@@ -141,21 +143,27 @@ function StudyResultCard({
         </div>
       </div>
       <div className="study-result__score">
-        <span className="study-result__big">{result.score}</span>
-        <span className="study-result__max">из {result.maxScore}</span>
+        <span className="study-result__big">{success ? result.pointsAwarded : 0}</span>
+        <span className="study-result__max">{pointsWord} факультету</span>
       </div>
-      <div className={cx('pill', success ? 'pill--gold' : 'pill--accent')}>
-        <Sparkles size={14} /> {success ? `+${result.pointsAwarded} очков факультету` : 'Без очков в этот раз'}
-      </div>
-      {success && (
-        <p className="card-note">
-          +{result.dustAwarded ?? 0} Магической пыли
-          {result.coefficient ? ` · множитель ×${formatPoints(result.coefficient)}` : ''}.
+      {success ? (
+        <p className="study-result__reward">
+          Ты получил <b>{result.pointsAwarded} {pointsWord}</b> и <b>{result.dustAwarded ?? 0} пыли</b>.
         </p>
+      ) : (
+        <div className="pill pill--accent">
+          <GraduationCap size={14} /> Без очков в этот раз
+        </div>
+      )}
+      {partial && (
+        <div className="pill pill--gold">
+          <Sparkles size={14} /> Частичный успех · 50% награды
+        </div>
       )}
       <p className="card-text">{result.note}</p>
       <p className="card-note">
-        Верных шагов: {result.correctCount} из {result.totalCount}.
+        Верных шагов: {result.correctCount} из {result.totalCount}
+        {result.coefficient ? ` · множитель ×${formatPoints(result.coefficient)}` : ''}.
       </p>
       {nextAvailableAt && (
         <p className="card-note">
@@ -224,7 +232,10 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
     onComplete({ taskKey: task.taskKey, collected: collectedRef.current, stirred, elapsedMs });
   };
 
-  const showLeft = useCountdown(task.showMs / 1000, phase === 'show', () => setPhase('brew'));
+  const showLeft = useCountdown(task.showMs / 1000, phase === 'show', () => {
+    if (startedAtRef.current === null) startedAtRef.current = performance.now();
+    setPhase('brew');
+  });
   const brewLeft = useCountdown(task.collectSec, phase === 'brew' && !submitting, () => finish(false));
   const stirLeft = useCountdown(task.stirSec, phase === 'stir' && !submitting, () => finish(false));
 
@@ -444,6 +455,8 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
     let cancelled = false;
     let timer = 0;
     let sequenceIndex = 0;
+    // Звёзды вспыхивают на 50% дольше, а пауза между вспышками тоже чуть длиннее.
+    const gapMs = Math.round(task.showMsPerStar / 3);
     const revealNext = () => {
       if (cancelled) return;
       if (sequenceIndex >= task.sequence.length) {
@@ -460,7 +473,7 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
       timer = window.setTimeout(() => {
         setHighlighted(null);
         sequenceIndex += 1;
-        timer = window.setTimeout(revealNext, 150);
+        timer = window.setTimeout(revealNext, gapMs);
       }, task.showMsPerStar);
     };
     timer = window.setTimeout(revealNext, 450);
@@ -551,8 +564,8 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
         {phase === 'ready'
           ? `На небе ${task.stars.length} звёзд. Нажми «Начать», чтобы увидеть последовательность.`
           : phase === 'show'
-            ? 'Смотри, как звёзды вспыхивают по очереди. Запомни порядок.'
-            : 'Теперь нажимай звёзды в том же порядке. Ошибка завершит попытку.'}
+            ? 'Смотри, как звёзды вспыхивают голубым по очереди. Запомни порядок.'
+            : 'Теперь нажимай звёзды в том же порядке — они загорятся золотым. Ошибка завершит попытку.'}
       </p>
       {phase === 'ready' && (
         <Button size="lg" full onClick={() => setPhase('show')} icon={<Star size={17} />}>

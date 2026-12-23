@@ -5,7 +5,7 @@
     "recipeLength": 4,
     "boardSize": 12,
     "showMs": 10000,
-    "collectSec": 25,
+    "collectSec": 10,
     "stirSec": 12,
     "recipes": [
       {
@@ -109,7 +109,7 @@
     "subtitle": "Запомни звёздный узор и повтори его по порядку",
     "starCount": 20,
     "sequenceLength": 5,
-    "showMsPerStar": 450,
+    "showMsPerStar": 675,
     "baseTimeSec": 20,
     "secondsPerStar": 2
   }

@@ -148,30 +148,54 @@ export function gradeStudyTask(input: StudyGradeInput): StudyResult {
   const elapsed = Math.max(0, Math.floor(Number.isFinite(elapsedMs) ? elapsedMs : maxPoints * 1000));
   let correctCount = 0;
   let totalCount = 0;
-  let success = false;
-  let note = 'Не получилось завершить задание в срок.';
+  let fullSuccess = false;
+  let partialSuccess = false;
+  let successNote = '';
+  let partialNote = '';
+  let failNote = '';
 
   if (task.subject === 'potion') {
     const expected = task.recipe.map((ingredient) => ingredient.id);
     const raw = Array.isArray(submission.collected) ? submission.collected.slice(0, expected.length).map(String) : [];
-    correctCount = expected.reduce((count, id, index) => count + Number(raw[index] === id), 0);
+    const recipeMatches = expected.reduce((count, id, index) => count + Number(raw[index] === id), 0);
+    const stirred = submission.stirred === true;
+    correctCount = recipeMatches + Number(stirred);
     totalCount = expected.length + 1;
-    success = raw.length === expected.length && correctCount === expected.length && submission.stirred === true;
-    if (success) correctCount += 1;
-    note = success ? 'Рецепт собран по порядку, зелье готово!' : 'Нужно собрать ингредиенты строго по порядку и помешать зелье.';
+    fullSuccess = raw.length === expected.length && recipeMatches === expected.length && stirred;
+    const recipeRatio = expected.length > 0 ? recipeMatches / expected.length : 0;
+    // Частичный зачёт: больше половины рецепта верно, но задание не завершено полностью.
+    partialSuccess = !fullSuccess && recipeRatio > 0.5;
+    successNote = 'Рецепт собран по порядку, зелье готово!';
+    partialNote =
+      recipeMatches === expected.length
+        ? 'Рецепт верный, но зелье не помешано — начислено 50% награды.'
+        : 'Больше половины рецепта верно — начислено 50% награды.';
+    failNote = 'Нужно собрать ингредиенты строго по порядку и помешать зелье.';
   } else {
     const expected = task.sequence;
     const raw = Array.isArray(submission.input) ? submission.input.slice(0, expected.length).map(String) : [];
     correctCount = expected.reduce((count, id, index) => count + Number(raw[index] === id), 0);
     totalCount = expected.length;
-    success = raw.length === expected.length && correctCount === expected.length;
-    note = success ? 'Созвездие восстановлено!' : 'Узор сбился — в следующий раз попробуй ещё раз.';
+    fullSuccess = raw.length === expected.length && correctCount === expected.length;
+    const patternRatio = expected.length > 0 ? correctCount / expected.length : 0;
+    // Частичный зачёт: больше половины созвездия верно, но не все звёзды.
+    partialSuccess = !fullSuccess && patternRatio > 0.5;
+    successNote = 'Созвездие восстановлено!';
+    partialNote = 'Больше половины созвездия верно — начислено 50% награды.';
+    failNote = 'Узор сбился — в следующий раз попробуй ещё раз.';
   }
 
   const onTime = Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= task.timeLimitSec * 1000;
-  const passed = success && onTime;
-  const score = passed ? maxPoints : 0;
-  if (success && !onTime) note = 'Время вышло — попробуй ещё раз.';
+  const passed = fullSuccess && onTime;
+  const partial = !passed && partialSuccess && onTime;
+  const score = passed ? maxPoints : partial ? Math.round(maxPoints * 0.5) : 0;
+  const note = !onTime
+    ? 'Время вышло — попробуй ещё раз.'
+    : passed
+      ? successNote
+      : partial
+        ? partialNote
+        : failNote;
 
   return {
     subject,

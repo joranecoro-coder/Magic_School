@@ -205,7 +205,7 @@ export function HomePage() {
           <span className="eyebrow">Задания · 2 задания</span>
           <strong className="home-study__title">Приступить к заданиям</strong>
           <span className="home-study__meta">
-            {config.studyRewardPoints} × множитель очков факультету и +{config.dailyTaskDustReward} пыли · обновление через {config.studyCooldownHours} ч
+            {config.studyRewardPoints} × множитель очков и {config.dailyTaskDustReward} × множитель пыли · обновление через {config.studyCooldownHours} ч
           </span>
         </span>
         <ChevronRight size={20} className="home-study__arrow" />

@@ -55,7 +55,7 @@ function cooldownEndsAt(latest: StudyAttemptHistoryRow | undefined, cooldownHour
   return Number.isFinite(createdAt) ? createdAt + cooldownHours * 60 * 60 * 1000 : 0;
 }
 
-/** Сводка ежедневных занятий: 100 × множитель очков дому, +100 пыли, кулдаун 12 часов. */
+/** Сводка ежедневных занятий: 100 × множитель очков и пыли, частичный успех — 50%, кулдаун 12 часов. */
 export function buildStudy(ctx: AppContext, player: PlayerRow): StudyResponse {
   const now = ctx.clock();
   const config = ctx.content.config;
@@ -155,12 +155,16 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
         weekKey: info.weekKey,
         submission: body as unknown as Record<string, unknown>,
       });
-      const success = result.pointsAwarded > 0;
-      const reward = dailyTaskReward(ctx.content, ctx.db, fresh.id);
+      const success = result.score > 0;
+      const rewardFactor = result.maxScore > 0 ? result.score / result.maxScore : 0;
+      const reward = dailyTaskReward(ctx.content, ctx.db, fresh.id, result.score, ctx.content.config.dailyTaskDustReward);
+      const dustAwarded = success
+        ? Math.round((ctx.content.config.dailyTaskDustReward * rewardFactor * reward.coefficientHundredths) / 100)
+        : 0;
       result.coefficient = reward.coefficientHundredths / 100;
       result.pointsAwarded = success ? reward.pointsAwarded : 0;
       result.personalPointsAwarded = result.pointsAwarded;
-      result.dustAwarded = success ? reward.dustAwarded : 0;
+      result.dustAwarded = dustAwarded;
       result.nextAvailableAt = new Date(now.getTime() + cooldownMs).toISOString();
 
       ctx.db

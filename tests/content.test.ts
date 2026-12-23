@@ -42,15 +42,15 @@ describe('контент', () => {
       { chestId: 'forged', price: 75 },
       { chestId: 'star', price: 250 },
     ]);
-    expect(content.config.referral).toEqual({ rewardChestId: 'forged', thresholdPoints: 25, activePerChest: 3 });
+    expect(content.config.referral).toEqual({ rewardChestId: 'forged', thresholdPoints: 25, activePerChest: 3, activeFriendPoints: 100 });
     expect(content.study.potion.ingredients).toHaveLength(12);
     expect(Object.keys(content.study)).toEqual(['potion', 'astrology']);
     expect(content.config.studyCooldownHours).toBe(12);
     expect(content.config.studyRewardPoints).toBe(100);
     expect(content.config.dailyTaskDustReward).toBe(100);
-    expect(content.study.potion).toMatchObject({ recipeLength: 4, boardSize: 12, showMs: 10000 });
+    expect(content.study.potion).toMatchObject({ recipeLength: 4, boardSize: 12, showMs: 10000, collectSec: 10 });
     expect(content.study.astrology.starCount).toBe(20);
-    expect(content.study.astrology).toMatchObject({ sequenceLength: 5, baseTimeSec: 20, secondsPerStar: 2 });
+    expect(content.study.astrology).toMatchObject({ sequenceLength: 5, showMsPerStar: 675, baseTimeSec: 20, secondsPerStar: 2 });
     expect('spells' in content.study).toBe(false);
   });
 

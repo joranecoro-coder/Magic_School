@@ -134,6 +134,8 @@ export interface ReferralConfig {
   thresholdPoints: number;
   /** Сколько активных рефералов дают один бесплатный сундук. */
   activePerChest: number;
+  /** Сколько очков факультету и личных очков получает пригласивший за каждого активного друга. */
+  activeFriendPoints: number;
 }
 
 export interface DustChestOffer {
@@ -835,6 +837,8 @@ export interface ReferralsResponse {
   totalInvited: number;
   rewardedCount: number;
   activePerChest: number;
+  /** Награда пригласившему за каждого активного друга: очки факультету и личные очки. */
+  activeFriendPoints: number;
   activeInvitedCount: number;
   freeChestsEarned: number;
   freeChestsUsed: number;

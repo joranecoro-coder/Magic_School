@@ -61,7 +61,8 @@
   "referral": {
     "rewardChestId": "forged",
     "thresholdPoints": 25,
-    "activePerChest": 3
+    "activePerChest": 3,
+    "activeFriendPoints": 100
   },
   "dailyTaskDustReward": 100
 }

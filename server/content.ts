@@ -145,6 +145,7 @@ const configSchema = z.object({
     rewardChestId: z.string().min(2),
     thresholdPoints: z.number().int().positive(),
     activePerChest: z.number().int().positive(),
+    activeFriendPoints: z.number().int().nonnegative(),
   }),
   chapterRewardDust: z.number().int().nonnegative(),
   leaderboardSize: z.number().int().positive(),
