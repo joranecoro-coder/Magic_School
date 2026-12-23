@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../server/content';
 import { pickWeighted, rollChest, chestOdds } from '../server/game/loot';
 import { resolveHouse, resolveWand, toPercentages } from '../server/game/onboarding';
-import { gradePracticeQuiz } from '../server/game/practice';
 
 const content = loadContent();
 
@@ -69,20 +68,6 @@ describe('сундуки и гарантия', () => {
     expect(pickWeighted(entries, 0.999999).itemId).toBe('b');
   });
 
-  it('варианты ответов перемешиваются, а правильный ответ остаётся верным', async () => {
-    const { shuffleChoiceQuestions } = await import('../server/game/quiz-order');
-    const source = content.daily[0]!;
-    const shuffled = shuffleChoiceQuestions(source.questions, 'daily:2026-12-14');
-    expect(shuffled.map((q) => q.id)).toEqual(source.questions.map((q) => q.id));
-    for (const [index, question] of shuffled.entries()) {
-      const original = source.questions[index]!;
-      expect(question.options).toHaveLength(original.options.length);
-      expect(question.options[question.correctIndex]).toBe(original.options[original.correctIndex]);
-      expect(new Set(question.options).size).toBe(question.options.length);
-    }
-    expect(shuffled.some((q, i) => q.options.join('|') !== source.questions[i]!.options.join('|'))).toBe(true);
-  });
-
   it('шансы сундука в сумме дают 100%', () => {
     for (const chest of content.chests) {
       const sum = chestOdds(chest).reduce((acc, entry) => acc + entry.percent, 0);
@@ -117,45 +102,5 @@ describe('сундуки и гарантия', () => {
     const roll = rollChest(travel, 99, content, 0.5, 0.5);
     expect(roll.forcedByPity).toBe(false);
     expect(roll.counterAfter).toBe(0);
-  });
-});
-
-describe('подсчёт очков практики', () => {
-  it('ежедневная практика: веса 2/3/5 и разбор ответов', () => {
-    const quiz = content.daily[0]!;
-    const answers: Record<string, number> = {};
-    quiz.questions.forEach((q, index) => {
-      answers[q.id] = index === 1 ? (q.correctIndex + 1) % q.options.length : q.correctIndex;
-    });
-    const graded = gradePracticeQuiz({
-      kind: 'daily',
-      quiz,
-      config: content.config,
-      quizKey: 'daily:test',
-      answers,
-      gameDay: '2026-12-14',
-      weekKey: 'W2026-12-14',
-    });
-    expect(graded.result.maxScore).toBe(10);
-    expect(graded.result.score).toBe(7);
-    expect(graded.result.correctCount).toBe(2);
-    expect(graded.result.feedback[1]!.isCorrect).toBe(false);
-    expect(graded.result.feedback[1]!.explanation.length).toBeGreaterThan(4);
-  });
-
-  it('большой практикум: по 2 очка за вопрос', () => {
-    const quiz = content.weekly[0]!;
-    const answers = Object.fromEntries(quiz.questions.map((q) => [q.id, q.correctIndex]));
-    const graded = gradePracticeQuiz({
-      kind: 'weekly',
-      quiz,
-      config: content.config,
-      quizKey: 'weekly:test',
-      answers,
-      gameDay: '2026-12-14',
-      weekKey: 'W2026-12-14',
-    });
-    expect(graded.result.maxScore).toBe(16);
-    expect(graded.result.score).toBe(16);
   });
 });

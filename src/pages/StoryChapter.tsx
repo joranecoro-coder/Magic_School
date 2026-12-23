@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Clock, Lock, Sparkles } from 'lucide-react';
 import type { StoryChapterResponse, StoryChooseResponse } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
-import { practicesAfter } from '../lib/format';
+import { tasksAfter } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
 import { haptic } from '../lib/telegram';
 import { useToast } from '../components/Toast';
@@ -68,8 +68,8 @@ export function StoryChapterPage() {
   );
 
   if (!chapter.unlocked) {
-    const practiceCount = me?.player.practiceCount ?? 0;
-    const remaining = Math.max(0, chapter.unlockPracticeCount - practiceCount);
+    const tasksCount = me?.player.practiceCount ?? 0;
+    const remaining = Math.max(0, chapter.unlockPracticeCount - tasksCount);
     return (
       <div className="chapter-page">
         {heading}
@@ -79,16 +79,16 @@ export function StoryChapterPage() {
           </div>
           <h3>Глава ещё не открыта</h3>
           <p className="card-text">
-            Она появится после {practicesAfter(chapter.unlockPracticeCount)}. Сейчас у тебя{' '}
-            {practiceCount}, осталось {remaining}.
+            Она появится после {tasksAfter(chapter.unlockPracticeCount)}. Сейчас у тебя{' '}
+            {tasksCount}, осталось {remaining}.
           </p>
           <ProgressBar
-            value={Math.min(practiceCount, chapter.unlockPracticeCount)}
+            value={Math.min(tasksCount, chapter.unlockPracticeCount)}
             max={chapter.unlockPracticeCount}
             label="Прогресс открытия главы"
           />
-          <Link to="/practice" className="btn btn--primary btn--md btn--full">
-            <span>К практике дня</span>
+          <Link to="/story" className="btn btn--primary btn--md btn--full">
+            <span>К заданиям</span>
           </Link>
         </Card>
       </div>
@@ -170,9 +170,9 @@ export function StoryChapterPage() {
             </Link>
           ) : (
             <div className="next-hint">
-              Следующая глава «{nextChapter.title}» откроется после {practicesAfter(nextChapter.unlockPracticeCount)}.
-              <Link to="/practice" className="link-btn">
-                К практике дня
+              Следующая глава «{nextChapter.title}» откроется после {tasksAfter(nextChapter.unlockPracticeCount)}.
+              <Link to="/story" className="link-btn">
+                К заданиям
               </Link>
             </div>
           )

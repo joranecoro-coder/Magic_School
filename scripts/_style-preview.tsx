@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+﻿import fs from 'node:fs';
 import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadContent } from '../server/content';
@@ -53,7 +53,7 @@ const styles = [
     sub: '2.5D-вектор · премиальная геральдика · рекомендую как базу',
     badge: 'Рекомендую',
     features: ['эмалевые щиты', 'тиснёное золото', 'животные-гравюры', 'свечение палочки', 'PNG для сторис'],
-    heroName: heroChar.name,
+    heroName: 'Твой герой',
     houseName: `Дом ${heroHouse.name}`,
     crestBanner: heroHouse.latinMotto,
     storyTitle: 'Палочка выбрала меня',
@@ -69,7 +69,7 @@ const styles = [
     sub: 'Стилизованный 3D · глянцевые значки · «виниловая» фигурка',
     badge: 'Максимум вау',
     features: ['3D-персонаж', 'объёмные значки', 'студийный свет', 'коллекционная карточка', 'видео для Reels'],
-    heroName: heroChar.name,
+    heroName: 'Твой герой',
     houseName: `Дом ${heroHouse.name}`,
     crestBanner: heroHouse.latinMotto,
     storyTitle: 'Мой путь в академии',
@@ -85,7 +85,7 @@ const styles = [
     sub: 'Cinematic painterly · пергамент, свечи, золотое тиснение',
     badge: 'Атмосфера',
     features: ['пергамент и сургуч', 'свет свечей', 'гравюры', 'бархат и артефакты', 'постер в ленту'],
-    heroName: heroChar.name,
+    heroName: 'Твой герой',
     houseName: `Дом ${heroHouse.name}`,
     crestBanner: heroHouse.latinMotto,
     storyTitle: 'Первый звон',
@@ -101,7 +101,7 @@ const styles = [
     sub: 'Светящееся стекло · золотые переплёты · свой почерк',
     badge: 'Самый оригинальный',
     features: ['витражные гербы', 'золотые переплёты', 'сияние', 'арочные окна', 'анимация света'],
-    heroName: heroChar.name,
+    heroName: 'Твой герой',
     houseName: `Дом ${heroHouse.name}`,
     crestBanner: heroHouse.latinMotto,
     storyTitle: 'Палочка выбрала меня',

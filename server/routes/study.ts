@@ -31,6 +31,10 @@ const potionSubmitSchema = z.object({
   elapsedMs: z.number().min(0).max(120_000),
 });
 
+const startSchema = z.object({
+  taskKey: z.string().min(1),
+});
+
 type StudySubmitBody = {
   taskKey: string;
   input?: string[];
@@ -109,6 +113,40 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
     return buildStudy(ctx, req.player);
   });
 
+  // Клиент сообщает серверу момент реального старта активной фазы задания.
+  // Время прохождения затем считается только на сервере.
+  app.post<{ Params: { subject: string } }>('/study/:subject/start', async (req) => {
+    requireReady(req);
+    const subject = req.params.subject as StudySubject;
+    if (!STUDY_SUBJECTS.includes(subject)) throw notFound('Такого занятия нет');
+    const { taskKey } = parseBody(startSchema, req.body);
+    const fresh = getPlayerById(ctx.db, req.player.id) ?? req.player;
+    if (!fresh.house_slug) throw conflict('NO_HOUSE', 'Сначала пройдите распределение');
+
+    const now = ctx.clock();
+    const latest = latestAttempt(ctx, fresh.id, subject);
+    const sessionKey = studySessionKey(subject, latest?.id ?? 0);
+    const expectedKey = studyTaskKey(sessionKey, subject);
+    if (taskKey !== expectedKey) {
+      throw conflict('STUDY_CHANGED', 'Занятие уже обновилось. Открой новое.');
+    }
+    const availableAtMs = cooldownEndsAt(latest, ctx.content.config.studyCooldownHours);
+    if (latest && now.getTime() < availableAtMs) {
+      throw conflict('STUDY_COOLDOWN', 'Занятие ещё восстанавливается. Загляни позже.', {
+        nextAvailableAt: new Date(availableAtMs).toISOString(),
+      });
+    }
+    const nowIso = now.toISOString();
+    ctx.db
+      .prepare(
+        `INSERT INTO study_sessions (player_id, subject, task_key, started_at)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(player_id, subject) DO UPDATE SET task_key = excluded.task_key, started_at = excluded.started_at`,
+      )
+      .run(fresh.id, subject, expectedKey, nowIso);
+    return { startedAt: nowIso };
+  });
+
   app.post<{ Params: { subject: string } }>('/study/:subject/submit', async (req) => {
     requireReady(req);
     const subject = req.params.subject as StudySubject;
@@ -145,12 +183,26 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
         });
       }
 
+      const session = ctx.db
+        .prepare('SELECT task_key, started_at FROM study_sessions WHERE player_id = ? AND subject = ?')
+        .get(fresh.id, subject) as { task_key: string; started_at: string } | undefined;
+      if (!session || session.task_key !== expectedKey) {
+        throw conflict('STUDY_NOT_STARTED', 'Сначала начни задание заново.');
+      }
+      const startedAtMs = new Date(session.started_at).getTime();
+      if (!Number.isFinite(startedAtMs)) throw conflict('STUDY_NOT_STARTED', 'Сначала начни задание заново.');
+      const serverElapsedMs = Math.max(0, now.getTime() - startedAtMs);
+      const minPlayMs = subject === 'potion' ? 800 : 400;
+      if (serverElapsedMs < minPlayMs) {
+        throw conflict('STUDY_TOO_FAST', 'Слишком быстро — начни задание заново.');
+      }
+
       const result = gradeStudyTask({
         content: ctx.content,
         subject,
         playerId: fresh.id,
         sessionKey,
-        elapsedMs: body.elapsedMs,
+        elapsedMs: serverElapsedMs,
         gameDay: info.gameDay,
         weekKey: info.weekKey,
         submission: body as unknown as Record<string, unknown>,
@@ -211,6 +263,7 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
         }
         maybeRewardReferrer(ctx, fresh.id, nowIso);
       }
+      ctx.db.prepare('DELETE FROM study_sessions WHERE player_id = ? AND subject = ?').run(fresh.id, subject);
 
       return result;
     });

@@ -4,18 +4,8 @@
   "seasonName": "Первый звон",
   "seasonTagline": "Четыре дома. Четыре ветра. Один пропущенный звон.",
   "timezone": "Europe/Moscow",
-  "dailyPoints": [
-    2,
-    3,
-    5
-  ],
-  "weeklyPointsPerQuestion": 2,
-  "weeklyRequiredPractices": 3,
   "studyCooldownHours": 12,
   "studyRewardPoints": 100,
-  "studyEntryPoints": 25,
-  "studyEntryChestId": "travel",
-  "weeklyChestId": "forged",
   "welcomeChestId": "travel",
   "dustChests": [
     {
@@ -30,24 +20,6 @@
   ],
   "chapterRewardDust": 15,
   "leaderboardSize": 5,
-  "streakRewards": [
-    {
-      "day": 3,
-      "chestId": "travel"
-    },
-    {
-      "day": 7,
-      "chestId": "forged"
-    },
-    {
-      "day": 14,
-      "chestId": "star"
-    },
-    {
-      "day": 28,
-      "chestId": "star"
-    }
-  ],
   "starsChests": [
     {
       "chestId": "forged",

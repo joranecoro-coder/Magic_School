@@ -112,7 +112,7 @@ export function registerStoryRoutes(app: FastifyInstance, ctx: AppContext): void
     const option = chapter.choice.options.find((o) => o.id === body.choiceId);
     if (!option) throw badRequest('INVALID_CHOICE', 'Такого варианта выбора нет');
     if (player.practice_count < chapter.unlockPracticeCount) {
-      throw forbidden(`Глава откроется после ${chapter.unlockPracticeCount} практик(и)`);
+      throw forbidden(`Глава откроется после ${chapter.unlockPracticeCount} заданий`);
     }
     const nowIso = ctx.clock().toISOString();
     const dustReward = ctx.content.config.chapterRewardDust;
@@ -120,7 +120,7 @@ export function registerStoryRoutes(app: FastifyInstance, ctx: AppContext): void
     return transaction(ctx.db, () => {
       const fresh = getPlayerById(ctx.db, player.id) ?? player;
       if (fresh.practice_count < chapter.unlockPracticeCount) {
-        throw forbidden(`Глава откроется после ${chapter.unlockPracticeCount} практик(и)`);
+        throw forbidden(`Глава откроется после ${chapter.unlockPracticeCount} заданий`);
       }
       if (getChoice(ctx.db, fresh.id, chapter.id)) {
         throw conflict('ALREADY_CHOSEN', 'Выбор в этой главе уже сделан');

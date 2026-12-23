@@ -5,7 +5,6 @@ import { transaction } from '../db';
 import { conflict } from '../errors';
 import { buildDailyVisitState, claimDailyVisitRow } from '../game/daily-visits';
 import { maybeRewardReferrer } from '../game/referrals';
-import { ensureDemoSeed } from '../seed';
 import { buildHouseCup } from './house';
 import { requireReady, sendMe, route } from './helpers';
 
@@ -43,25 +42,13 @@ export function buildHome(ctx: AppContext, player: PlayerRow): HomeResponse {
 export function registerMiscRoutes(app: FastifyInstance, ctx: AppContext): void {
   app.get(
     '/me',
-    route(async (req, reply) => {
-      if (ctx.demoSeed) ensureDemoSeed(ctx);
-      return sendMe(req, reply, ctx);
-    }),
+    route(async (req, reply) => sendMe(req, reply, ctx)),
   );
 
   app.get(
     '/home',
     route(async (req) => buildHome(ctx, req.player)),
   );
-
-  app.post('/home/visit/intro', async (req) => {
-    requireReady(req);
-    const nowIso = ctx.clock().toISOString();
-    ctx.db
-      .prepare('INSERT OR IGNORE INTO daily_visit_intro (player_id, seen_at) VALUES (?, ?)')
-      .run(req.player.id, nowIso);
-    return { introSeen: true };
-  });
 
   app.post('/home/visit', async (req): Promise<ClaimDailyVisitResponse> => {
     requireReady(req);

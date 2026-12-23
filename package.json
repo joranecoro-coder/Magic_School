@@ -1,9 +1,9 @@
 {
-  "name": "academy-of-seven-winds",
+  "name": "academy-of-the-midnight-bell",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Telegram Mini App: оригинальная магическая академия — письмо, палочка, распределение, ежедневные практики и Кубок школы.",
+  "description": "Telegram Mini App «Академия Полуночного Колокола»: письмо, палочка, распределение по факультетам, ежедневные задания, сундуки и Кубок школы.",
   "scripts": {
     "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "cross-env NODE_ENV=development PORT=3001 tsx watch server/index.ts",
@@ -27,7 +27,6 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
-    "three": "^0.170.0",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },

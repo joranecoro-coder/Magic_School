@@ -4,8 +4,6 @@ import { api } from './api';
 export const queryKeys = {
   me: ['me'] as const,
   home: ['home'] as const,
-  daily: ['daily'] as const,
-  weekly: ['weekly'] as const,
   story: ['story'] as const,
   chapter: (id: string) => ['story', id] as const,
   study: ['study'] as const,

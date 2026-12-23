@@ -10,7 +10,6 @@ import { registerHouseRoutes } from './routes/house';
 import { registerMiscRoutes } from './routes/misc';
 import { registerOnboardingRoutes } from './routes/onboarding';
 import { registerPaymentsRoutes } from './routes/payments';
-import { registerPracticeRoutes } from './routes/practice';
 import { registerReferralsRoutes } from './routes/referrals';
 import { registerStoryRoutes } from './routes/story';
 import { registerStudyRoutes } from './routes/study';
@@ -56,14 +55,12 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Created
 
   app.get('/api/health', async () => ({
     ok: true,
-    service: 'academy-of-seven-winds',
+    service: 'academy-of-the-midnight-bell',
     content: {
       houses: ctx.content.houses.length,
       wands: ctx.content.wands.length,
       items: ctx.content.items.length,
       chests: ctx.content.chests.length,
-      dailySets: ctx.content.daily.length,
-      weeklySets: ctx.content.weekly.length,
       chapters: ctx.content.story.length,
     },
   }));
@@ -103,7 +100,6 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Created
       });
       registerMiscRoutes(api, ctx);
       registerOnboardingRoutes(api, ctx);
-      registerPracticeRoutes(api, ctx);
       registerStoryRoutes(api, ctx);
       registerHouseRoutes(api, ctx);
       registerStudyRoutes(api, ctx);

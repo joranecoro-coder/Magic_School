@@ -3,12 +3,11 @@ import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp, type CreateAppOptions } from '../server/app';
 import type { AppContext } from '../server/context';
-import { seededOptionOrder, shuffleChoiceQuestions } from '../server/game/quiz-order';
+import { seededOptionOrder } from '../server/game/quiz-order';
 import type {
   BindReferralResponse,
   BuyChestResponse,
   CollectionResponse,
-  DailyPracticeResponse,
   DailyTasksResponse,
   HomeResponse,
   HouseCupResponse,
@@ -16,7 +15,6 @@ import type {
   MeResponse,
   OpenChestResponse,
   PaymentStatusResponse,
-  PracticeResult,
   PublicQuiz,
   ReferralsResponse,
   SortingResultResponse,
@@ -93,13 +91,6 @@ function answerAll(
       return [q.id, Math.max(0, order.indexOf(optionIndex))];
     }),
   );
-}
-
-function answerCorrect(ctx: AppContext, quiz: PublicQuiz): Record<string, number> {
-  const set = ctx.content.daily.find((entry) => entry.questions.some((q) => q.id === quiz.questions[0]?.id));
-  if (!set) throw new Error('Набор вопросов не найден в контенте');
-  const map = new Map(shuffleChoiceQuestions(set.questions, quiz.key).map((q) => [q.id, q.correctIndex]));
-  return Object.fromEntries(quiz.questions.map((q) => [q.id, map.get(q.id)!]));
 }
 
 async function completeOnboarding(t: TestApp, user = 'tester', options: { sortingOption?: 0 | 1 } = {}) {
@@ -643,7 +634,6 @@ describe('API: новая система сундуков, коллекции и
       streakDay: 1,
       points: 25,
       chestId: 'travel',
-      introSeen: false,
     });
     expect(home0.body.dailyVisit.schedule.map((day) => [day.day, day.chestId])).toEqual([
       [1, 'travel'],
@@ -654,11 +644,6 @@ describe('API: новая система сундуков, коллекции и
       [6, 'forged'],
       [7, 'star'],
     ]);
-    const intro = await t.post<{ introSeen: boolean }>('/api/home/visit/intro');
-    expect(intro.status).toBe(200);
-    expect(intro.body.introSeen).toBe(true);
-    const homeIntro = await t.get<HomeResponse>('/api/home');
-    expect(homeIntro.body.dailyVisit.introSeen).toBe(true);
     const first = await t.post<{
       claimed: boolean;
       streakDay: number;
@@ -793,21 +778,15 @@ describe('API: новая система сундуков, коллекции и
     expect(denied.body.error.code).toBe('FORBIDDEN');
   });
 
-  it('ежедневная практика и Дом/Кубок работают после перехода на новую экономику', async () => {
+  it('ежедневные задания доступны после онбординга, а старые практики удалены', async () => {
     const t = await makeApp();
     await completeOnboarding(t);
     const tasks = await t.get<DailyTasksResponse>('/api/daily-tasks');
     expect(tasks.body.tasks).toHaveLength(2);
     expect(tasks.body.cooldownHours).toBe(12);
-    const daily = await t.get<DailyPracticeResponse>('/api/practice/daily');
-    const result = await t.post<PracticeResult>('/api/practice/daily/submit', {
-      quizKey: daily.body.quiz!.key,
-      answers: answerCorrect(t.ctx, daily.body.quiz!),
-    });
-    expect(result.body.pointsAwarded).toBe(100);
-    expect(result.body.dustAwarded).toBe(100);
-    const me = await t.get<MeResponse>('/api/me');
-    expect(me.body.player.dust).toBe(100);
-    expect(me.body.player.personalPoints).toBe(100);
+    expect(tasks.body.dustReward).toBe(100);
+    expect((await t.get('/api/practice/daily')).status).toBe(404);
+    expect((await t.get('/api/practice/weekly')).status).toBe(404);
+    expect((await t.post('/api/home/visit/intro')).status).toBe(404);
   });
 });

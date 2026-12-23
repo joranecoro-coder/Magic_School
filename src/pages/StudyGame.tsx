@@ -52,7 +52,7 @@ export function StudyGamePage() {
     onSuccess: async (response) => {
       setResult(response);
       haptic(response.pointsAwarded > 0 ? 'success' : 'warning');
-      await invalidate(queryKeys.study, queryKeys.me, queryKeys.home, queryKeys.houseCup);
+      await invalidate(queryKeys.study, queryKeys.dailyTasks, queryKeys.me, queryKeys.home, queryKeys.houseCup);
     },
     onError: async (error) => {
       haptic('error');
@@ -224,6 +224,8 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
   const collectedRef = useRef<string[]>([]);
   const doneRef = useRef(false);
   const startedAtRef = useRef<number | null>(null);
+  const startingRef = useRef(false);
+  const [starting, setStarting] = useState(false);
 
   const finish = (stirred: boolean) => {
     if (doneRef.current) return;
@@ -232,9 +234,21 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
     onComplete({ taskKey: task.taskKey, collected: collectedRef.current, stirred, elapsedMs });
   };
 
-  const showLeft = useCountdown(task.showMs / 1000, phase === 'show', () => {
-    if (startedAtRef.current === null) startedAtRef.current = performance.now();
+  const beginBrew = async () => {
+    if (phase !== 'show' || startingRef.current) return;
+    startingRef.current = true;
+    setStarting(true);
+    try {
+      await api.startStudy('potion', task.taskKey);
+    } catch {
+      // Если старт не дошёл, submit покажет ошибку и можно будет попробовать снова.
+    }
+    startedAtRef.current = performance.now();
     setPhase('brew');
+  };
+
+  const showLeft = useCountdown(task.showMs / 1000, phase === 'show', () => {
+    void beginBrew();
   });
   const brewLeft = useCountdown(task.collectSec, phase === 'brew' && !submitting, () => finish(false));
   const stirLeft = useCountdown(task.stirSec, phase === 'stir' && !submitting, () => finish(false));
@@ -324,9 +338,10 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
         <Button
           variant="secondary"
           full
+          loading={starting}
+          disabled={starting}
           onClick={() => {
-            startedAtRef.current = performance.now();
-            setPhase('brew');
+            void beginBrew();
           }}
         >
           Я запомнил
@@ -462,8 +477,14 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
       if (sequenceIndex >= task.sequence.length) {
         timer = window.setTimeout(() => {
           if (cancelled) return;
-          startedAtRef.current = performance.now();
-          setPhase('play');
+          void api
+            .startStudy('astrology', task.taskKey)
+            .catch(() => undefined)
+            .finally(() => {
+              if (cancelled) return;
+              startedAtRef.current = performance.now();
+              setPhase('play');
+            });
         }, 500);
         return;
       }

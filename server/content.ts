@@ -5,7 +5,6 @@ import type {
   Character,
   Chest,
   Config,
-  DailyQuizContent,
   House,
   HouseSlug,
   Item,
@@ -14,7 +13,6 @@ import type {
   StudyContent,
   Wand,
   WandTestContent,
-  WeeklyQuizContent,
 } from '../shared/types';
 
 export interface AppContent {
@@ -31,8 +29,6 @@ export interface AppContent {
   characterById: Map<string, Character>;
   wandById: Map<string, Wand>;
   onboarding: { wand: WandTestContent; sorting: SortingTestContent };
-  daily: DailyQuizContent[];
-  weekly: WeeklyQuizContent[];
   story: StoryChapterContent[];
   study: StudyContent;
 }
@@ -64,7 +60,6 @@ const houseSchema = z.object({
 
 const characterSchema = z.object({
   id: z.string().min(2),
-  name: z.string().min(2),
   title: z.string().min(2),
   description: z.string().min(10),
   portrait: z.string().min(2).optional(),
@@ -121,15 +116,9 @@ const configSchema = z.object({
   seasonName: z.string().min(2),
   seasonTagline: z.string().min(2),
   timezone: z.string().min(2),
-  dailyPoints: z.array(z.number().int().positive()).min(1),
-  weeklyPointsPerQuestion: z.number().int().positive(),
-  weeklyRequiredPractices: z.number().int().positive(),
   studyCooldownHours: z.number().int().positive(),
   studyRewardPoints: z.number().int().positive(),
   dailyTaskDustReward: z.number().int().positive(),
-  studyEntryPoints: z.number().int().positive(),
-  studyEntryChestId: z.string().min(2),
-  weeklyChestId: z.string().min(2),
   welcomeChestId: z.string().min(2),
   dustChests: z
     .array(
@@ -149,7 +138,6 @@ const configSchema = z.object({
   }),
   chapterRewardDust: z.number().int().nonnegative(),
   leaderboardSize: z.number().int().positive(),
-  streakRewards: z.array(z.object({ day: z.number().int().positive(), chestId: z.string().min(2) })),
 });
 
 const onboardingOptionSchema = z.object({
@@ -189,21 +177,6 @@ const sortingTestSchema = z.object({
       }),
     )
     .min(1),
-});
-
-const quizQuestionSchema = z.object({
-  id: z.string().min(1),
-  topic: z.string().min(2),
-  prompt: z.string().min(5),
-  options: z.array(z.string().min(1)).min(2),
-  correctIndex: z.number().int().nonnegative(),
-  explanation: z.string().min(5),
-});
-
-const quizSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(2),
-  questions: z.array(quizQuestionSchema).min(1),
 });
 
 const STUDY_GLYPHS = ['leaf', 'drop', 'ember', 'root', 'flower', 'berry', 'mushroom', 'thorn', 'moss', 'crystal', 'feather', 'amber'] as const;
@@ -330,16 +303,6 @@ export function loadContent(explicitDir?: string): AppContent {
   const sortingTest = read(sortingTestSchema, 'onboarding', 'sorting-test.json');
   const study = read(studySchema, 'study.json');
 
-  const daily: DailyQuizContent[] = [];
-  for (const file of listJsonFiles(path.join(contentDir, 'daily'))) {
-    const parsed = read(quizSchema, 'daily', file);
-    if (parsed) daily.push(parsed);
-  }
-  const weekly: WeeklyQuizContent[] = [];
-  for (const file of listJsonFiles(path.join(contentDir, 'weekly'))) {
-    const parsed = read(quizSchema, 'weekly', file);
-    if (parsed) weekly.push(parsed);
-  }
   const story: StoryChapterContent[] = [];
   for (const file of listJsonFiles(path.join(contentDir, 'story'))) {
     const parsed = read(storyChapterSchema, 'story', file);
@@ -350,8 +313,6 @@ export function loadContent(explicitDir?: string): AppContent {
   if (!config || !housesRaw || !charactersRaw || !wands || !items || !chests || !wandTest || !sortingTest || !study) {
     throw new ContentValidationError(['Не удалось загрузить обязательные файлы контента']);
   }
-  if (daily.length === 0) issues.push('daily/: нужен хотя бы один ежедневный набор вопросов');
-  if (weekly.length === 0) issues.push('weekly/: нужен хотя бы один еженедельный набор вопросов');
   if (story.length === 0) issues.push('story/: нужна хотя бы одна глава');
 
   // --- Ссылочная целостность и правила игры ---
@@ -409,10 +370,6 @@ export function loadContent(explicitDir?: string): AppContent {
     if (chest.pity && !chestById.has(chest.id)) continue;
   }
   if (!chestById.has(config.welcomeChestId)) issues.push(`config.json: welcomeChestId «${config.welcomeChestId}» не найден в chests.json`);
-  if (!chestById.has(config.studyEntryChestId)) {
-    issues.push(`config.json: studyEntryChestId «${config.studyEntryChestId}» не найден в chests.json`);
-  }
-  if (!chestById.has(config.weeklyChestId)) issues.push(`config.json: weeklyChestId «${config.weeklyChestId}» не найден в chests.json`);
   for (const offer of config.dustChests) {
     if (!chestById.has(offer.chestId)) issues.push(`config.json: dustChests → «${offer.chestId}» не найден в chests.json`);
   }
@@ -433,12 +390,6 @@ export function loadContent(explicitDir?: string): AppContent {
     if (item.lootable && !chestItemIds.has(item.id)) {
       issues.push(`chests.json: выпадающий предмет «${item.id}» не входит ни в один сундук`);
     }
-  }
-  for (const reward of config.streakRewards) {
-    if (!chestById.has(reward.chestId)) issues.push(`config.json: streakRewards → «${reward.chestId}» не найден в chests.json`);
-  }
-  if (new Set(config.streakRewards.map((r) => r.day)).size !== config.streakRewards.length) {
-    issues.push('config.json: дни наград за серию не должны повторяться');
   }
   // Занятия.
   const ingredientIds = new Set<string>();
@@ -492,27 +443,6 @@ export function loadContent(explicitDir?: string): AppContent {
     if ((houseTotals.get(slug) ?? 0) <= 0) issues.push(`sorting-test.json: дом «${slug}» не может победить ни при каком ответе`);
   }
 
-  // Проверка вопросов практик.
-  const allQuestionIds = new Set<string>();
-  const validateQuizSet = (set: DailyQuizContent, label: string, expectedCount?: number) => {
-    if (expectedCount !== undefined && set.questions.length !== expectedCount) {
-      issues.push(`${label}: должно быть ${expectedCount} вопроса(ов), сейчас ${set.questions.length}`);
-    }
-    set.questions.forEach((q, index) => {
-      const qLabel = `${label} → ${q.id}`;
-      if (allQuestionIds.has(q.id)) issues.push(`${label}: id вопроса «${q.id}» уже используется в другом наборе`);
-      allQuestionIds.add(q.id);
-      if (q.correctIndex >= q.options.length) issues.push(`${qLabel}: correctIndex=${q.correctIndex} вне диапазона вариантов`);
-      if (new Set(q.options).size !== q.options.length) issues.push(`${qLabel}: варианты ответа повторяются`);
-      if (!q.topic) issues.push(`${qLabel}: не указана тема`);
-      if (index > 0 && expectedCount !== undefined && q.id === set.questions[index - 1].id) issues.push(`${qLabel}: повтор id`);
-    });
-  };
-  daily.forEach((set, index) => validateQuizSet(set, `daily/${set.id || index}`, config.dailyPoints.length));
-  weekly.forEach((set, index) => validateQuizSet(set, `weekly/${set.id || index}`));
-  if (new Set(daily.map((s) => s.id)).size !== daily.length) issues.push('daily/: id наборов должны быть уникальны');
-  if (new Set(weekly.map((s) => s.id)).size !== weekly.length) issues.push('weekly/: id наборов должны быть уникальны');
-
   // Сюжет.
   const chapterIds = new Set<string>();
   let previousUnlock = -1;
@@ -543,8 +473,6 @@ export function loadContent(explicitDir?: string): AppContent {
     characterById: new Map(characters.map((c) => [c.id, c])),
     wandById: new Map(wands.map((w) => [w.id, w])),
     onboarding: { wand: wandTest, sorting: sortingTest },
-    daily,
-    weekly,
     story,
     study,
   };

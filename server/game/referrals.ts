@@ -13,7 +13,7 @@ interface ReferralInvitedRow {
   points: number;
 }
 
-/** Все очки, которые игрок принёс своему факультету (практики, практикум, занятия). */
+/** Все очки, которые игрок принёс своему факультету (задания, входы, награды за друзей). */
 export function housePointsTotal(db: Db, playerId: number): number {
   const row = db.prepare('SELECT COALESCE(SUM(delta), 0) AS total FROM point_ledger WHERE player_id = ?').get(playerId) as {
     total: number;

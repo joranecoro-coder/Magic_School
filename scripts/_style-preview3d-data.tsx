@@ -15,7 +15,7 @@ for (const entry of content.houses) {
 
 const data = {
   house: { name: house.name, colors: house.colors, latinMotto: house.latinMotto, symbolName: house.symbolName },
-  character: { name: character.name, skin: character.skin, hair: character.hair, eyes: character.eyes, accent: character.accent },
+  character: { skin: character.skin, hair: character.hair, eyes: character.eyes, accent: character.accent },
   houses: content.houses.map((entry) => ({ slug: entry.slug, name: entry.name, colors: entry.colors })),
   crests,
 };

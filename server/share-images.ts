@@ -28,3 +28,7 @@ export function getShareImage(id: string): Buffer | null {
   cleanup();
   return images.get(id)?.data ?? null;
 }
+
+// Периодическая очистка на случай, если после загрузки картинок долго нет запросов.
+const cleanupTimer = setInterval(cleanup, 10 * 60 * 1000);
+cleanupTimer.unref?.();

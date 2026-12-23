@@ -4,7 +4,6 @@ import type {
   BuyChestResponse,
   ClaimDailyVisitResponse,
   CollectionResponse,
-  DailyPracticeResponse,
   DailyTasksResponse,
   EquipResponse,
   EquipmentSlot,
@@ -12,7 +11,6 @@ import type {
   MeResponse,
   OpenChestResponse,
   PaymentStatusResponse,
-  PracticeResult,
   PublicQuiz,
   ReferralsResponse,
   SortingResultResponse,
@@ -23,11 +21,9 @@ import type {
   StudyResult,
   StudySubject,
   StudySubmission,
-  SubmitAnswerPayload,
   WardrobeResponse,
   WardrobeItem,
   WandResultResponse,
-  WeeklyPracticeResponse,
   HouseCupResponse,
 } from '@shared/types';
 import { getDemoName, getDemoUser, getInitData } from './telegram';
@@ -102,7 +98,6 @@ export const api = {
   getMe: () => request<MeResponse>('/me'),
   getHome: () => request<HomeResponse>('/home'),
   claimDailyVisit: () => request<ClaimDailyVisitResponse>('/home/visit', { method: 'POST' }),
-  markVisitIntroSeen: () => request<{ introSeen: boolean }>('/home/visit/intro', { method: 'POST' }),
 
   // Онбординг
   readLetter: () => request<MeResponse>('/onboarding/letter/read', { method: 'POST' }),
@@ -118,14 +113,6 @@ export const api = {
   getSortingResult: () => request<SortingResultResponse>('/onboarding/sorting/result'),
   confirmSorting: () => request<MeResponse>('/onboarding/sorting/confirm', { method: 'POST' }),
 
-  // Практики
-  getDaily: () => request<DailyPracticeResponse>('/practice/daily'),
-  submitDaily: (payload: SubmitAnswerPayload) =>
-    request<PracticeResult>('/practice/daily/submit', { method: 'POST', body: payload }),
-  getWeekly: () => request<WeeklyPracticeResponse>('/practice/weekly'),
-  submitWeekly: (payload: SubmitAnswerPayload) =>
-    request<PracticeResult>('/practice/weekly/submit', { method: 'POST', body: payload }),
-
   // Сюжет
   getStory: () => request<StoryListResponse>('/story'),
   getChapter: (chapterId: string) => request<StoryChapterResponse>(`/story/${encodeURIComponent(chapterId)}`),
@@ -135,6 +122,8 @@ export const api = {
   // Ежедневные задания и занятия
   getDailyTasks: () => request<DailyTasksResponse>('/daily-tasks'),
   getStudy: () => request<StudyResponse>('/study'),
+  startStudy: (subject: StudySubject, taskKey: string) =>
+    request<{ startedAt: string }>(`/study/${subject}/start`, { method: 'POST', body: { taskKey } }),
   submitStudy: (subject: StudySubject, payload: StudySubmission) =>
     request<StudyResult>(`/study/${subject}/submit`, { method: 'POST', body: payload }),
 

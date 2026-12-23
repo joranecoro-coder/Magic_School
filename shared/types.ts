@@ -13,7 +13,6 @@ export type HairStyle = 'short' | 'braid' | 'long' | 'curly';
 /** Персонаж каталога; новые игроки выбирают один из двух портретов своего дома. */
 export interface Character {
   id: string;
-  name: string;
   title: string;
   description: string;
   /** Optional full-body generated portrait, stored under /students/. */
@@ -118,11 +117,6 @@ export interface ChestView extends Omit<Chest, 'entries'> {
   rarityOdds: ChestRarityOdds[];
 }
 
-export interface StreakReward {
-  day: number;
-  chestId: string;
-}
-
 export interface StarsChestOffer {
   chestId: string;
   /** Цена в Telegram Stars (валюта XTR). */
@@ -164,20 +158,12 @@ export interface Config {
   seasonName: string;
   seasonTagline: string;
   timezone: string;
-  dailyPoints: number[];
-  weeklyPointsPerQuestion: number;
-  weeklyRequiredPractices: number;
   /** Через сколько часов после выполнения ежедневное задание снова доступно. */
   studyCooldownHours: number;
   /** Базовые очки дому за выполнение ежедневного задания (умножаются на коэффициент). */
   studyRewardPoints: number;
-  /** Фиксированная награда Магической пылью за одно ежедневное задание. */
+  /** Базовая награда Магической пылью за одно ежедневное задание (умножается на коэффициент). */
   dailyTaskDustReward: number;
-  /** Сколько очков дому даёт ежедневный вход на вкладку «Занятия». */
-  studyEntryPoints: number;
-  /** Сундук за ежедневный вход на вкладку «Занятия». */
-  studyEntryChestId: string;
-  weeklyChestId: string;
   welcomeChestId: string;
   /** Сундуки, которые можно купить за пыль, их цены и недельные лимиты. */
   dustChests: DustChestOffer[];
@@ -187,10 +173,9 @@ export interface Config {
   referral: ReferralConfig;
   chapterRewardDust: number;
   leaderboardSize: number;
-  streakRewards: StreakReward[];
 }
 
-export type PublicConfig = Omit<Config, 'welcomeChestId' | 'weeklyChestId' | 'streakRewards' | 'studyEntryChestId'>;
+export type PublicConfig = Omit<Config, 'welcomeChestId'>;
 
 export interface OnboardingOptionContent {
   id: string;
@@ -224,23 +209,6 @@ export interface SortingTestContent {
   intro: string;
   questions: OnboardingQuestionContent<SortingOptionContent>[];
 }
-
-export interface QuizQuestionContent {
-  id: string;
-  topic: string;
-  prompt: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
-}
-
-export interface DailyQuizContent {
-  id: string;
-  title: string;
-  questions: QuizQuestionContent[];
-}
-
-export type WeeklyQuizContent = DailyQuizContent;
 
 export interface StoryBlock {
   type: 'p' | 'quote' | 'dialogue';
@@ -280,7 +248,7 @@ export interface PublicQuestion {
 
 export interface PublicQuiz {
   key: string;
-  kind: 'wand' | 'sorting' | 'daily' | 'weekly';
+  kind: 'wand' | 'sorting';
   title: string;
   intro?: string;
   questions: PublicQuestion[];
@@ -290,39 +258,6 @@ export interface GrantedChest {
   chestId: string;
   name: string;
   sourceLabel: string;
-}
-
-export interface QuizFeedback {
-  questionId: string;
-  topic: string;
-  prompt: string;
-  options: string[];
-  selectedIndex: number;
-  correctIndex: number;
-  isCorrect: boolean;
-  explanation: string;
-}
-
-export interface PracticeResult {
-  kind: 'daily' | 'weekly';
-  quizKey: string;
-  title: string;
-  score: number;
-  maxScore: number;
-  pointsAwarded: number;
-  correctCount: number;
-  totalCount: number;
-  feedback: QuizFeedback[];
-  chestsGranted: GrantedChest[];
-  streakAfter?: number;
-  /** Суммарный коэффициент надетых вещей на момент награды. */
-  coefficient?: number;
-  /** Очки личного рейтинга с учётом коэффициента (может быть дробным). */
-  personalPointsAwarded?: number;
-  /** Начислено Магической пыли за задание. */
-  dustAwarded?: number;
-  gameDay: string;
-  weekKey: string;
 }
 
 export interface PlayerState {
@@ -389,28 +324,6 @@ export interface SortingResultResponse {
   confirmed: boolean;
 }
 
-export interface SubmitAnswerPayload {
-  quizKey: string;
-  answers: Record<string, number>;
-}
-
-export interface DailyPracticeResponse {
-  status: 'available' | 'completed';
-  gameDay: string;
-  nextAvailableAt?: string;
-  quiz?: PublicQuiz & { maxScore: number; questionPoints: number[] };
-  result?: PracticeResult;
-}
-
-export interface WeeklyPracticeResponse {
-  status: 'locked' | 'available' | 'completed';
-  weekKey: string;
-  practicesDone: number;
-  practicesRequired: number;
-  quiz?: PublicQuiz & { maxScore: number };
-  result?: PracticeResult;
-}
-
 export interface DailyVisitDay {
   day: number;
   points: number;
@@ -427,7 +340,6 @@ export interface DailyVisitState {
   chestName: string;
   nextAvailableAt: string | null;
   schedule: DailyVisitDay[];
-  introSeen: boolean;
 }
 
 export interface ClaimDailyVisitResponse {

@@ -11,15 +11,6 @@ declare module 'fastify' {
   }
 }
 
-export const answersSchema = z.object({
-  answers: z.record(z.string(), z.number().int()),
-});
-
-export const submitAnswersSchema = z.object({
-  quizKey: z.string().min(1).max(120),
-  answers: z.record(z.string(), z.number().int()),
-});
-
 export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
   if (!result.success) {

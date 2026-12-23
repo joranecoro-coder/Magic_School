@@ -35,22 +35,6 @@ export function seededOptionOrder(count: number, seed: string, questionId: strin
   return order;
 }
 
-/** Перемешивает варианты вопросов с правильным ответом, пересчитывая correctIndex. */
-export function shuffleChoiceQuestions<T extends { id: string; options: string[]; correctIndex: number }>(
-  questions: T[],
-  seed: string,
-): T[] {
-  return questions.map((question) => {
-    const order = seededOptionOrder(question.options.length, seed, question.id);
-    const correctIndex = order.indexOf(question.correctIndex);
-    return {
-      ...question,
-      options: order.map((index) => question.options[index]!),
-      correctIndex: correctIndex >= 0 ? correctIndex : 0,
-    };
-  });
-}
-
 /** Перемешивает варианты взвешенных вопросов онбординга (тексты + веса). */
 export function shuffleWeightedQuestions<T extends { id: string; options: unknown[] }>(questions: T[], seed: string): T[] {
   return questions.map((question) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCountdown, practicesAfter, withCount } from '../src/lib/format';
+import { formatCountdown, tasksAfter, withCount } from '../src/lib/format';
 
 describe('форматирование интерфейса', () => {
   it('таймер обновления показывает часы и минуты, а под конец — минуты и секунды', () => {
@@ -11,9 +11,9 @@ describe('форматирование интерфейса', () => {
   });
 
   it('склоняет практики и предметы', () => {
-    expect(practicesAfter(1)).toBe('1 практики');
-    expect(practicesAfter(3)).toBe('3 практик');
-    expect(practicesAfter(5)).toBe('5 практик');
+    expect(tasksAfter(1)).toBe('1 задания');
+    expect(tasksAfter(3)).toBe('3 заданий');
+    expect(tasksAfter(5)).toBe('5 заданий');
     expect(withCount(2, 'очко', 'очка', 'очков')).toBe('2 очка');
     expect(withCount(5, 'очко', 'очка', 'очков')).toBe('5 очков');
   });

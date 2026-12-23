@@ -1,4 +1,4 @@
-# Деплой
+﻿# Деплой
 
 Приложение — один процесс Node.js: Fastify отдаёт API и собранный фронтенд из `dist/web`, данные хранит в SQLite (`node:sqlite`). Для пилота достаточно одного небольшого сервера или контейнера.
 
@@ -25,7 +25,7 @@ $env:NODE_ENV='production'; $env:DEMO_MODE='true'; $env:DEMO_SEED='true'; $env:P
 В репозитории есть `Dockerfile` (многоступенчатая сборка на `node:24-bookworm-slim`) и `.dockerignore`.
 
 ```bash
-docker build -t academy-of-seven-winds .
+docker build -t academy-of-the-midnight-bell .
 ```
 
 Запуск в продакшене (переменные можно передать через `--env-file .env`):
@@ -35,7 +35,7 @@ docker run -d --name academy --restart unless-stopped \
   -p 127.0.0.1:3000:3000 \
   -v academy_data:/app/data \
   --env-file .env \
-  academy-of-seven-winds
+  academy-of-the-midnight-bell
 ```
 
 - Том `/app/data` хранит `academy.sqlite` (и WAL-файлы). Без тома база исчезнет при пересоздании контейнера.
@@ -124,7 +124,7 @@ npm ci
 npm run build
 npm test
 # перезапустить процесс: systemctl restart academy
-# для Docker: пересобрать образ (docker build -t academy-of-seven-winds .) и пересоздать контейнер
+# для Docker: пересобрать образ (docker build -t academy-of-the-midnight-bell .) и пересоздать контейнер
 ```
 
 Миграции SQLite применяются автоматически при старте. Перед обновлением продакшена сделайте резервную копию базы.

@@ -53,12 +53,24 @@ async function makeApp(overrides: Partial<CreateAppOptions> = {}) {
   return {
     app: created.app,
     ctx: created.ctx as AppContext,
+    getNow: () => now,
     setNow: (date: Date) => {
       now = date;
     },
     get,
     post,
   };
+}
+
+type StudyTestApp = Awaited<ReturnType<typeof makeApp>>;
+
+/** Сервер требует start перед submit и считает время сам; сдвигаем часы на 1 секунду. */
+async function startStudy(t: StudyTestApp, subject: 'potion' | 'astrology', taskKey: string, user = 'tester') {
+  const startedAt = t.getNow();
+  const started = await t.post<{ startedAt: string }>(`/api/study/${subject}/start`, { taskKey }, user);
+  expect(started.status).toBe(200);
+  expect(started.body.startedAt).toBe(startedAt.toISOString());
+  t.setNow(new Date(startedAt.getTime() + 1000));
 }
 
 function answerAll(
@@ -137,6 +149,9 @@ describe('ежедневные задания и занятия', () => {
     const potion = study.subjects[0]!.task as PotionTask;
     const astrology = study.subjects[1]!.task as AstrologyTask;
 
+    // Старт в 08:59:59, отправка в 09:00:00 — серверное время ровно 1 секунда.
+    t.setNow(new Date('2026-12-14T08:59:59Z'));
+    await startStudy(t, 'potion', potion.taskKey);
     const potionResult = await t.post<StudyResult>('/api/study/potion/submit', {
       taskKey: potion.taskKey,
       collected: potion.recipe.map((ingredient) => ingredient.id),
@@ -164,6 +179,7 @@ describe('ежедневные задания и занятия', () => {
     expect(repeat.status).toBe(409);
     expect(repeat.body.error.code).toBe('ALREADY_DONE');
 
+    await startStudy(t, 'astrology', astrology.taskKey);
     const astrologyResult = await t.post<StudyResult>('/api/study/astrology/submit', {
       taskKey: astrology.taskKey,
       input: astrology.sequence,
@@ -187,6 +203,9 @@ describe('ежедневные задания и занятия', () => {
     t.setNow(new Date('2026-12-14T20:59:59Z'));
     expect((await t.get<StudyResponse>('/api/study')).body.subjects.every((s) => s.status === 'cooldown')).toBe(true);
     t.setNow(new Date('2026-12-14T21:00:00Z'));
+    const partialUnlock = await t.get<StudyResponse>('/api/study');
+    expect(partialUnlock.body.subjects.map((s) => s.status)).toEqual(['available', 'cooldown']);
+    t.setNow(new Date('2026-12-14T21:00:01Z'));
     const next = await t.get<StudyResponse>('/api/study');
     expect(next.body.subjects.every((s) => s.status === 'available')).toBe(true);
   });
@@ -199,6 +218,7 @@ describe('ежедневные задания и занятия', () => {
     const wrong = potion.recipe.map(
       (ingredient) => potion.board.find((entry) => entry.id !== ingredient.id)!.id,
     );
+    await startStudy(t, 'potion', potion.taskKey);
     const result = await t.post<StudyResult>('/api/study/potion/submit', {
       taskKey: potion.taskKey,
       collected: wrong,
@@ -211,6 +231,38 @@ describe('ежедневные задания и занятия', () => {
     expect(me.body.player.dust).toBe(0);
   });
 
+  it('античит: нельзя отправить ответ без старта, мгновенно или с чужим taskKey', async () => {
+    const t = await makeApp();
+    await completeOnboarding(t);
+    const study = (await t.get<StudyResponse>('/api/study')).body;
+    const potion = study.subjects[0]!.task as PotionTask;
+    const payload = {
+      taskKey: potion.taskKey,
+      collected: potion.recipe.map((ingredient) => ingredient.id),
+      stirred: true,
+      elapsedMs: 120_000,
+    };
+
+    const withoutStart = await t.post<{ error: { code: string } }>('/api/study/potion/submit', payload);
+    expect(withoutStart.status).toBe(409);
+    expect(withoutStart.body.error.code).toBe('STUDY_NOT_STARTED');
+
+    const wrongKey = await t.post<{ error: { code: string } }>('/api/study/potion/start', { taskKey: 'potion:wrong' });
+    expect(wrongKey.status).toBe(409);
+    expect(wrongKey.body.error.code).toBe('STUDY_CHANGED');
+
+    expect((await t.post('/api/study/potion/start', { taskKey: potion.taskKey })).status).toBe(200);
+    const tooFast = await t.post<{ error: { code: string } }>('/api/study/potion/submit', payload);
+    expect(tooFast.status).toBe(409);
+    expect(tooFast.body.error.code).toBe('STUDY_TOO_FAST');
+
+    // Даже если клиент заявит мгновенное время, сервер считает сам и после паузы принимает ответ.
+    t.setNow(new Date(t.getNow().getTime() + 1000));
+    const accepted = await t.post<StudyResult>('/api/study/potion/submit', { ...payload, elapsedMs: 0 });
+    expect(accepted.status).toBe(200);
+    expect(accepted.body).toMatchObject({ score: 100, pointsAwarded: 100 });
+  });
+
   it('частичный успех: больше 50% верно, но не всё — 50% очков и пыли', async () => {
     const t = await makeApp();
     await completeOnboarding(t);
@@ -221,6 +273,7 @@ describe('ежедневные задания и занятия', () => {
     // 3 из 4 ингредиентов на своих местах + помешивание = 4 из 5 шагов (80%).
     const partialPotion = potion.recipe.map((ingredient) => ingredient.id);
     partialPotion[3] = potion.board.find((ingredient) => ingredient.id !== potion.recipe[3]!.id)!.id;
+    await startStudy(t, 'potion', potion.taskKey);
     const potionResult = await t.post<StudyResult>('/api/study/potion/submit', {
       taskKey: potion.taskKey,
       collected: partialPotion,
@@ -240,6 +293,7 @@ describe('ежедневные задания и занятия', () => {
     // 4 из 5 звёзд верно (80%), последняя — нет.
     const wrongStar = astrology.stars.find((star) => star.id !== astrology.sequence[4])!.id;
     const partialAstrology = [...astrology.sequence.slice(0, 4), wrongStar];
+    await startStudy(t, 'astrology', astrology.taskKey);
     const astrologyResult = await t.post<StudyResult>('/api/study/astrology/submit', {
       taskKey: astrology.taskKey,
       input: partialAstrology,
@@ -262,12 +316,13 @@ describe('ежедневные задания и занятия', () => {
     expect(ownHouse.totalPoints).toBe(100);
   });
 
-  it('практика дня не входит в ежедневные задания', async () => {
+  it('старые практики удалены из API и ежедневных заданий', async () => {
     const t = await makeApp();
     await completeOnboarding(t);
     const tasks = await t.get<DailyTasksResponse>('/api/daily-tasks');
-    expect(tasks.body.tasks.map((task) => task.id)).not.toContain('practice');
-    expect(tasks.body.tasks).toHaveLength(2);
+    expect(tasks.body.tasks.map((task) => task.id)).toEqual(['potion', 'astrology']);
+    expect((await t.get('/api/practice/daily')).status).toBe(404);
+    expect((await t.post('/api/practice/daily/submit', {})).status).toBe(404);
   });
 
   it('множитель надетых предметов умножает награду ежедневных заданий', async () => {
@@ -291,6 +346,7 @@ describe('ежедневные задания и занятия', () => {
 
     const study = (await t.get<StudyResponse>('/api/study', user)).body;
     const potion = study.subjects[0]!.task as PotionTask;
+    await startStudy(t, 'potion', potion.taskKey, user);
     const potionResult = await t.post<StudyResult>(
       '/api/study/potion/submit',
       { taskKey: potion.taskKey, collected: potion.recipe.map((ingredient) => ingredient.id), stirred: true, elapsedMs: 0 },

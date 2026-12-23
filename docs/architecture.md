@@ -10,7 +10,7 @@ Fastify 5 (server/)
   ├─ /api/health                без авторизации
   ├─ /api/telegram/webhook      секрет из X-Telegram-Bot-Api-Secret-Token
   ├─ /api/* (плагин с preHandler → resolveIdentity → req.player)
-  │     misc · onboarding · practice · story · house · wardrobe
+  │     misc · onboarding · study · daily-tasks · story · house · wardrobe · referrals · payments · share
   ├─ @fastify/static → dist/web (продакшен)
   └─ SPA-fallback: любой GET не /api/* → index.html
         │
@@ -24,8 +24,8 @@ Fastify 5 (server/)
 
 1. **Сервер — источник истины.** Клиент не присылает очки, результаты тестов, предметы или пыль. Он отправляет только выбранные варианты ответов и идентификаторы действий; всё остальное считает сервер.
 2. **Идемпотентность и защита от повторов.**
-   - ежедневная попытка — уникальный индекс `(player_id, quiz_key) WHERE kind='daily'`;
-   - недельная — `(player_id, quiz_key) WHERE kind='weekly'`;
+   - прохождение задания — уникальность `(player_id, task_key)` в `study_attempts`;
+   - ежедневный вход — уникальность `(player_id, visit_day)` в `daily_visits`;
    - очки — `UNIQUE (player_id, reason, source_key)` в `point_ledger`;
    - сундуки — `UNIQUE (player_id, source_key)` в `player_chests`;
    - выбор в главе — первичный ключ `(player_id, chapter_id)`;
@@ -39,9 +39,9 @@ Fastify 5 (server/)
 
 `server/auth.ts`:
 
-- **Telegram-режим** (`TELEGRAM_BOT_TOKEN` задан): заголовок `X-Telegram-Init-Data: <initData>`. Клиент берёт `initData` из `window.Telegram.WebApp` (SDK `https://telegram.org/js/telegram-web-app.js` подключён в `index.html`). Сервер проверяет HMAC-SHA256 по алгоритму Telegram (`secret = HMAC_SHA256("WebAppData", bot_token)`, `hash = HMAC_SHA256(secret, data_check_string)`), `auth_date` не старше `maxInitDataAgeSeconds` (по умолчанию 86400 с). Из `user` берутся `id`, `username`, `first_name`. Если `initData` нет или подпись неверна, в продакшене (`DEMO_MODE=false`) возвращается 401.
+- **Telegram-режим** (`TELEGRAM_BOT_TOKEN` задан): заголовок `X-Telegram-Init-Data: <initData>`. Клиент берёт `initData` из `window.Telegram.WebApp` (SDK `https://telegram.org/js/telegram-web-app.js` подключён в `index.html` с `defer`, чтобы не блокировать разбор страницы). Сервер проверяет HMAC-SHA256 по алгоритму Telegram (`secret = HMAC_SHA256("WebAppData", bot_token)`, `hash = HMAC_SHA256(secret, data_check_string)`), `auth_date` не старше `maxInitDataAgeSeconds` (по умолчанию 86400 с). Из `user` берутся `id`, `username`, `first_name`. Если `initData` нет или подпись неверна, в продакшене (`DEMO_MODE=false`) возвращается 401.
 - **Демо-режим** (`DEMO_MODE=true`): заголовок `X-Demo-User` (по умолчанию `demo`), идентичность `demo_{имя}`. В production `DEMO_MODE` по умолчанию `false`; если `DEMO_MODE=false` и токен не задан, API отвечает 401.
-- Игрок создаётся при первом запросе (`getOrCreatePlayer`), `first_name`/`username` обновляются при каждом входе.
+- Игрок создаётся при первом запросе (`getOrCreatePlayer`). `first_name`/`username` записываются только при изменении, а `last_seen_at` — с троттлингом раз в 5 минут, чтобы не делать `UPDATE` на каждый API-запрос.
 
 Фронтенд (`src/lib/telegram.ts`): `initTelegram()` вызывает `Telegram.WebApp.ready()` и `expand()`; `getInitData()` берёт `Telegram.WebApp.initData`, при его отсутствии — демо-имя из `?user=` или `localStorage`. `useTelegramBack` подключает нативную кнопку «Назад» Telegram на под-экранах.
 
@@ -57,8 +57,9 @@ Fastify 5 (server/)
 | `POST /api/onboarding/letter/read` | Прочитать письмо (этап `letter → wand_test`) |
 | `POST /api/character` | Выбрать персонажа один раз после подтверждения палочки и распределения (`{ characterId }`); повторно — 409 `CHARACTER_LOCKED` |
 | `GET /api/daily-tasks` | Два ежедневных задания (`potion`, `astrology`) с кулдауном 12 часов, наградой 100 × множитель очков и пыли, частичным успехом 50% и текущим множителем |
-| `GET /api/study` | Сводка занятий: два задания (`potion`, `astrology`) с заданием или таймером восстановления |
-| `POST /api/study/:subject/submit` | Ответ на занятие (`potion` / `astrology`): сервер проверяет по своему сиду, начисляет 100 × множитель очков дому и 100 × множитель пыли (при частичном успехе — 50%), запускает 12-часовое восстановление |
+| `GET /api/study` | Сводка заданий: два задания (`potion`, `astrology`) с заданием или таймером восстановления |
+| `POST /api/study/:subject/start` | `{ taskKey }` → сервер сохраняет момент старта активной фазы для проверки времени |
+| `POST /api/study/:subject/submit` | Ответ на задание (`potion` / `astrology`): сервер проверяет старт и своё время, оценивает по своему сиду, начисляет 100 × множитель очков дому и 100 × множитель пыли (при частичном успехе — 50%), запускает 12-часовое восстановление |
 | `GET /api/onboarding/wand` | Вопросы испытания палочки (только этап `wand_test`) |
 | `POST /api/onboarding/wand/submit` | Ответы → палочка, проценты, баллы; выбор фиксируется сразу, повторная отправка — 409 `WAND_LOCKED` |
 | `GET /api/onboarding/wand/result` | Текущий результат испытания |
@@ -67,11 +68,8 @@ Fastify 5 (server/)
 | `POST /api/onboarding/sorting/submit` | Ответы → дом, проценты; выбор фиксируется сразу, повторная отправка — 409 `HOUSE_LOCKED` |
 | `GET /api/onboarding/sorting/result` | Текущий результат распределения |
 | `POST /api/onboarding/sorting/confirm` | Зафиксировать дом и выдать приветственный сундук |
-| `GET /api/home` | Сводка главной: гонка Кубка (standings), число закрытых сундуков |
-| `GET /api/practice/daily` | Устаревшая практика дня (не входит в ежедневные задания): `available` с вопросами или `completed` с результатом |
-| `POST /api/practice/daily/submit` | `{ quizKey, answers }` → результат, 100 × множитель очков дому, +100 пыли, серия, выданные сундуки |
-| `GET /api/practice/weekly` | Практикум: `locked` (с прогрессом), `available` или `completed` |
-| `POST /api/practice/weekly/submit` | `{ quizKey, answers }` → результат и «Кованый сундук» |
+| `GET /api/home` | Сводка главной: ежедневный вход, гонка Кубка (standings), число закрытых сундуков |
+| `POST /api/home/visit` | Получить награду за ежедневный вход: очки, серия, выданные сундуки и новое состояние входа |
 | `GET /api/referrals` | Код приглашения, ссылка, список приглашённых, активные друзья и доступные бесплатные сундуки |
 | `POST /api/referrals/bind` | `{ code }` → привязка нового игрока к пригласившему |
 | `POST /api/payments/chest` | `{ chestId }` → счёт Telegram Stars (XTR) или демо-покупка вне Telegram |
@@ -95,14 +93,15 @@ Fastify 5 (server/)
 | `server/auth.ts` | Проверка initData, демо-вход |
 | `server/content.ts` | Zod-схемы и загрузка контента, индексы по id |
 | `server/db.ts` | Открытие SQLite, WAL, внешние ключи, применение миграций |
-| `server/time.ts` | `gameDay`, `weekKey`, `weekInfo`, `cycleIndex`, `weeklyCycleIndex`, `isNextDay` |
+| `server/time.ts` | `gameDay`, `weekKey`, `weekInfo`, `weeklyCycleIndex`, `nextDayResetAt` |
 | `server/game/onboarding.ts` | Подсчёт весов палочек/домов, проценты |
-| `server/game/practice.ts` | Выбор наборов по ротации, оценка ответов, формирование `PracticeResult` |
+| `server/game/study.ts` | Генерация заданий зельеварение/астрология, оценка и расчёт награды |
+| `server/game/daily-visits.ts` | Ежедневный вход: серия, очки, сундук и расписание на 7 дней |
 | `server/game/loot.ts` | Взвешенный выбор, гарантия (pity), расчёт шансов |
 | `server/routes/*.ts` | HTTP-слой: валидация входа, вызовы правил, DTO |
 | `server/seed.ts` | Демо-ученики и стартовые очки факультетов (только при `DEMO_MODE && DEMO_SEED`) |
 | `server/bot.ts` | `welcomeText`, ответы на `/start` (включая реферальный код) и `/help`, платежные обновления, `setupTelegramWebhook` |
-| `server/game/quiz-order.ts` | Детерминированное перемешивание вариантов ответов |
+| `server/game/quiz-order.ts` | Детерминированное перемешивание вариантов ответов онбординга |
 | `server/game/referrals.ts` | Коды приглашений, привязка, награда за 25 очков приглашённого |
 | `server/game/payments.ts` | Проверка `pre_checkout_query` и идемпотентное завершение платежа |
 
@@ -110,11 +109,11 @@ Fastify 5 (server/)
 
 | Файл | Ответственность |
 | --- | --- |
-| `src/App.tsx` | Загрузка `/api/me`; пока `stage !== 'ready'` — экран онбординга, иначе `BrowserRouter` с маршрутами |
+| `src/App.tsx` | Загрузка `/api/me`; пока `stage !== 'ready'` — экран онбординга, иначе `BrowserRouter` с ленивыми страницами; привязка реферального кода с повтором при сетевой ошибке |
 | `src/pages/onboarding/*` | Письмо, `WandFlow`, `SortingFlow`, `CharacterScreen` (2 портрета своего факультета) — тест ↔ результат, повторное прохождение, PNG-результат |
-| `src/pages/Home.tsx` | Визитка ученика на сцене, статистика и блок «Приступить к занятиям» (переход на `/story`) |
-| `src/pages/Practice.tsx`, `Weekly.tsx` | Загрузка состояния, прохождение квиза, результат или экран блокировки |
-| `src/pages/Story.tsx` | Вкладка «Занятия»: два занятия с таймером восстановления и наградой за вход |
+| `src/pages/Home.tsx` | Визитка ученика на сцене, статистика, блок «Приступить к заданиям», окно ежедневной награды при первом входе за день; обновление по `resetAt` и при возврате видимости |
+| `src/pages/StudyGame.tsx` | Прохождение задания (зельеварение/астрология), серверный старт и отправка результата |
+| `src/pages/Story.tsx` | Вкладка «Задания»: два ежедневных задания с таймером восстановления и модалка с правилами |
 | `src/pages/StoryChapter.tsx` | Чтение главы, выбор, переход к следующей главе |
 | `src/pages/Friends.tsx` | Вкладка «Друзья»: ссылка-приглашение и список приглашённых |
 | `src/pages/House.tsx` | Кубок школы: столбики факультетов, топ-5 учеников своего факультета, правила |
@@ -124,15 +123,14 @@ Fastify 5 (server/)
 | `src/components/Ui.tsx` | `Button`, `Card`, `Modal` (нижний лист), `ProgressBar`, `Chip`, `RarityChip`, состояния загрузки/ошибки |
 | `src/components/Art.tsx` | SVG-арт: гербы с лентой девиза, замок, печать, палочки, метла, питомцы, артефакты, сундуки, журавлик, компас |
 | `src/components/Character.tsx` | Портрет или слоистый анимированный SVG-ученик (палочка, метла, питомец, артефакт); используется в UI и в картинках-результатах |
-| `src/components/ShareCard.tsx`, `src/lib/share.tsx` | SVG-карточка результата 1080×1350 → PNG через Image + canvas, «Поделиться»/скачивание |
-| `src/components/Quiz.tsx` | Прохождение квиза (один вопрос за раз, прогресс, вес вопроса, назад/далее) |
-| `src/components/PracticeResultView.tsx` | Результат: сцена с учеником, кольцо счёта, очки/серия, PNG-результат, выданные сундуки, разбор ответов |
+| `src/components/ShareCard.tsx`, `ShareCardModal.tsx`, `src/lib/share.tsx` | Кнопка «Поделиться», ленивая модалка и ленивый генератор SVG 1080×1350 → PNG через Image + canvas; `react-dom/server` не попадает в основной бандл |
+| `src/components/Quiz.tsx` | Прохождение квиза онбординга (один вопрос за раз, прогресс, назад/далее) |
 | `src/lib/api.ts` | `request`, `ApiError`, типизированный клиент `api.*`, `errorMessage` |
 | `src/lib/queries.ts` | Ключи TanStack Query, `useMe`, `useInvalidate` |
 | `src/lib/telegram.ts` | Типы `Telegram.WebApp`, инициализация, `initData`, демо-пользователь, `haptic`, `useTelegramBack` |
 | `src/lib/format.ts` | Склонения, даты, недели, проценты, инициалы |
 
-Состояние сервера живёт в TanStack Query; после мутаций точечно инвалидируются (`useInvalidate`) нужные ключи: `me`, `home`, `daily`, `weekly`, `story`, `chapter(id)`, `study`, `houseCup`, `wardrobe`, `referrals`, `wandResult`, `sortingResult`.
+Состояние сервера живёт в TanStack Query; после мутаций точечно инвалидируются (`useInvalidate`) нужные ключи: `me`, `home`, `dailyTasks`, `story`, `chapter(id)`, `study`, `houseCup`, `wardrobe`, `referrals`, `wandResult`, `sortingResult`. Главная не опрашивает сервер по таймеру: она обновляется по достижении `me.resetAt` и при возврате вкладки. Код привязки к пригласившему отмечается в `sessionStorage` только после успешного запроса, поэтому при сетевой ошибке попытка повторится.
 
 ## Дизайн и тема
 
@@ -148,11 +146,11 @@ Fastify 5 (server/)
 `npm test` (Vitest, окружение Node):
 
 - `tests/time.test.ts` — границы дня и недели по Москве, ротации.
-- `tests/game.test.ts` — выбор палочки/дома, взвешенный бросок, гарантия, шансы, перемешивание вариантов ответов.
-- `tests/content.test.ts` — валидность контента и перекрёстные ссылки.
+- `tests/game.test.ts` — выбор палочки/дома, взвешенный бросок, гарантия, шансы.
+- `tests/content.test.ts` — валидность контента, перекрёстные ссылки, отсутствие внутренних имён и удалённых наборов практик.
 - `tests/auth.test.ts` — подпись initData, срок жизни, демо-режим, продакшен без токена.
-- `tests/api.test.ts` — сквозные сценарии через `app.inject`: онбординг и повторные прохождения, запреты после подтверждения, практики и повторные попытки, смена дня, недельный практикум, сюжет, Кубок, сундуки, гарантия, дубликаты, экипировка, чужой сундук, демо-сид.
-- `tests/study.test.ts` — занятия: фиксированная сложность (4 ингредиента, 5 звёзд), награда 100 очков, 12-часовое восстановление, награда за вход (+25 и Дорожный сундук раз в игровой день), коэффициенты и отсутствие удалённых занятий.
+- `tests/api.test.ts` — сквозные сценарии через `app.inject`: онбординг и повторные прохождения, запреты после подтверждения, ежедневные задания и вход, смена дня, сюжет, Кубок, сундуки, гарантия, дубликаты, экипировка, чужой сундук, демо-сид; проверка, что старые `/api/practice/*` и `/api/home/visit/intro` отвечают 404.
+- `tests/study.test.ts` — задания: фиксированная сложность (4 ингредиента, 5 звёзд), награда 100 очков и пыли, частичный успех 50%, 12-часовое восстановление, античит (без старта, слишком быстро, чужой `taskKey`, серверное время), коэффициенты и отсутствие удалённых занятий.
 - `tests/navigation.test.ts` — стек навигации и fallback-маршруты «Назад».
 
 Тесты используют временную БД в памяти/временной папке, подменяемые часы и ГПСЧ.

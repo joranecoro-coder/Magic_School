@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { Character, EquipmentSlot, House, Item, PracticeResult, Wand } from '@shared/types';
+import type { Character, EquipmentSlot, House, Item, Wand } from '@shared/types';
 import { RARITY_META } from '@shared/constants';
 import { Character as CharacterArt } from '../components/Character';
 import { SymbolGlyph } from '../components/Art';
@@ -32,8 +32,7 @@ export interface ShareBase {
 export type ShareCardData =
   | (ShareBase & { kind: 'wand'; wand: Wand })
   | (ShareBase & { kind: 'sorting'; house: House })
-  | (ShareBase & { kind: 'loot'; item: Item; chestName: string; isDuplicate: boolean; dustGained: number })
-  | (ShareBase & { kind: 'practice'; result: PracticeResult });
+  | (ShareBase & { kind: 'loot'; item: Item; chestName: string; isDuplicate: boolean; dustGained: number });
 
 function star(cx: number, cy: number, r: number): string {
   const k = r * 0.22;
@@ -189,32 +188,6 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
         <g transform="translate(18 18) scale(1.05)">
           <ShareItemGlyph type={data.item.type} color={data.item.color ?? soft} />
         </g>
-      </g>
-    );
-  } else {
-    title = 'Выполненное задание';
-    subtitle = data.result.title;
-    const percent = data.result.maxScore > 0 ? data.result.score / data.result.maxScore : 0;
-    badge = (
-      <g transform="translate(838 126)">
-        <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="14" />
-        <circle
-          cx="80"
-          cy="80"
-          r="70"
-          fill="none"
-          stroke={accent}
-          strokeWidth="14"
-          strokeLinecap="round"
-          strokeDasharray={`${Math.max(0.001, percent) * 439.8} 439.8`}
-          transform="rotate(-90 80 80)"
-        />
-        <text x="80" y="90" textAnchor="middle" fontFamily={DISPLAY} fontSize="42" fontWeight="700" fill={INK}>
-          {data.result.score}
-        </text>
-        <text x="80" y="112" textAnchor="middle" fontFamily={BODY} fontSize="17" fontWeight="700" fill={MUTED}>
-          из {data.result.maxScore}
-        </text>
       </g>
     );
   }
@@ -414,32 +387,7 @@ function PanelContent({ data, accent, soft }: { data: ShareCardData; accent: str
     );
   }
 
-  const result = data.result;
-  const stats: [string, string][] = [
-    ['Очки дому', `+${result.pointsAwarded}`],
-    ['Верных', `${result.correctCount} из ${result.totalCount}`],
-    [result.kind === 'daily' ? 'Игровой день' : 'Неделя', result.gameDay],
-  ];
-  return (
-    <g>
-      {stats.map(([label, value], index) => {
-        const x = 112 + index * 306;
-        return (
-          <g key={label}>
-            <text x={x} y={1030} fontFamily={BODY} fontSize="17" fontWeight="700" letterSpacing="2" fill={GOLD}>
-              {label.toUpperCase()}
-            </text>
-            <text x={x} y={1082} fontFamily={DISPLAY} fontSize="40" fontWeight="700" fill={index === 0 ? accent : INK}>
-              {value}
-            </text>
-          </g>
-        );
-      })}
-      <text x="112" y="1160" fontFamily={BODY} fontSize="24" fontWeight="500" fill={MUTED}>
-        {result.score === result.maxScore ? 'Идеальный результат. Так держать!' : 'Каждое задание делает магию сильнее.'}
-      </text>
-    </g>
-  );
+  return null;
 }
 
 function HouseCrestMini({ house, size }: { house: House; size: number }) {

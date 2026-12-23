@@ -23,13 +23,9 @@ export function daysWord(n: number): string {
   return plural(n, 'день', 'дня', 'дней');
 }
 
-export function practicesWord(n: number): string {
-  return plural(n, 'практика', 'практики', 'практик');
-}
-
-/** Родительный падеж для «после»: после 1 практики, после 3 практик. */
-export function practicesAfter(n: number): string {
-  return `${n} ${plural(n, 'практики', 'практик', 'практик')}`;
+/** Родительный падеж для «после»: после 1 задания, после 3 заданий. */
+export function tasksAfter(n: number): string {
+  return `${n} ${plural(n, 'задания', 'заданий', 'заданий')}`;
 }
 
 export function questionsWord(n: number): string {

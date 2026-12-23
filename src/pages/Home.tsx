@@ -29,13 +29,56 @@ export function HomePage() {
   const [grantedChests, setGrantedChests] = useState<GrantedChest[] | null>(null);
   const [claimedPoints, setClaimedPoints] = useState<number | null>(null);
   const [visitOpen, setVisitOpen] = useState(false);
-  const [visitAutoOpened, setVisitAutoOpened] = useState(false);
 
+  const playerId = me?.player.id ?? null;
+  const visitDay = homeQuery.data?.dailyVisit.gameDay ?? null;
+  const visitClaimed = homeQuery.data?.dailyVisit.claimedToday ?? true;
+  const resetAt = me?.resetAt ?? null;
+
+  // Окно награды за вход показываем один раз в игровой день — при первом входе.
   useEffect(() => {
-    if (!homeQuery.data || visitAutoOpened) return;
-    setVisitAutoOpened(true);
-    if (!homeQuery.data.dailyVisit.claimedToday) setVisitOpen(true);
-  }, [homeQuery.data, visitAutoOpened]);
+    if (!playerId || !visitDay || visitClaimed) return;
+    const key = `academy.dailyVisitShown.${playerId}.${visitDay}`;
+    let alreadyShown = false;
+    try {
+      alreadyShown = window.localStorage.getItem(key) === '1';
+    } catch {
+      alreadyShown = false;
+    }
+    if (alreadyShown) return;
+    try {
+      window.localStorage.setItem(key, '1');
+    } catch {
+      // приватный режим — окно всё равно откроем один раз за монтирование
+    }
+    setVisitOpen(true);
+  }, [playerId, visitDay, visitClaimed]);
+
+  // В полночь по времени академии мягко обновляем сводку (без постоянного опроса).
+  useEffect(() => {
+    if (!resetAt) return;
+    const resetMs = new Date(resetAt).getTime();
+    if (!Number.isFinite(resetMs)) return;
+    let timer = 0;
+    const refreshForNewDay = () => {
+      void invalidate(queryKeys.home, queryKeys.me, queryKeys.houseCup, queryKeys.dailyTasks);
+    };
+    const schedule = () => {
+      const delay = Math.max(1000, resetMs - Date.now() + 1500);
+      timer = window.setTimeout(refreshForNewDay, Math.min(delay, 2_147_483_647));
+    };
+    schedule();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && Date.now() >= resetMs) refreshForNewDay();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+    // invalidate стабилен внутри QueryClient; перезапускаем таймер только при смене resetAt.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetAt]);
 
   const claimVisit = useMutation({
     mutationFn: api.claimDailyVisit,

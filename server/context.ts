@@ -98,7 +98,7 @@ export function buildContext(options: AppOptions = {}): AppContext {
 }
 
 export function publicConfig(content: AppContent): PublicConfig {
-  const { welcomeChestId: _w, weeklyChestId: _wc, streakRewards: _sr, ...rest } = content.config;
+  const { welcomeChestId: _w, ...rest } = content.config;
   return rest;
 }
 
@@ -106,14 +106,32 @@ export function getPlayerById(db: Db, id: number): PlayerRow | undefined {
   return db.prepare('SELECT * FROM players WHERE id = ?').get(id) as PlayerRow | undefined;
 }
 
+const LAST_SEEN_WRITE_INTERVAL_MS = 5 * 60 * 1000;
+
 export function getOrCreatePlayer(ctx: AppContext, identity: TelegramIdentity): PlayerRow {
-  const nowIso = ctx.clock().toISOString();
+  const now = ctx.clock();
+  const nowIso = now.toISOString();
   const existing = ctx.db.prepare('SELECT * FROM players WHERE telegram_id = ?').get(identity.telegramId) as PlayerRow | undefined;
   if (existing) {
-    ctx.db
-      .prepare('UPDATE players SET username = ?, first_name = ?, display_name = ?, last_seen_at = ? WHERE id = ?')
-      .run(identity.username, identity.firstName, identity.firstName, nowIso, existing.id);
-    return { ...existing, username: identity.username, first_name: identity.firstName, display_name: identity.firstName, last_seen_at: nowIso };
+    const nameChanged =
+      existing.username !== identity.username ||
+      existing.first_name !== identity.firstName ||
+      existing.display_name !== identity.firstName;
+    const lastSeenMs = new Date(existing.last_seen_at).getTime();
+    const lastSeenStale = !Number.isFinite(lastSeenMs) || now.getTime() - lastSeenMs >= LAST_SEEN_WRITE_INTERVAL_MS;
+    if (nameChanged || lastSeenStale) {
+      ctx.db
+        .prepare('UPDATE players SET username = ?, first_name = ?, display_name = ?, last_seen_at = ? WHERE id = ?')
+        .run(identity.username, identity.firstName, identity.firstName, nowIso, existing.id);
+      return {
+        ...existing,
+        username: identity.username,
+        first_name: identity.firstName,
+        display_name: identity.firstName,
+        last_seen_at: nowIso,
+      };
+    }
+    return existing;
   }
   const info = ctx.db
     .prepare(

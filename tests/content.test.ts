@@ -28,12 +28,12 @@ describe('контент', () => {
     }
     expect(content.items).toHaveLength(36);
     expect(content.chests.map((c) => c.id)).toEqual(['travel', 'forged', 'star']);
-    expect(content.daily).toHaveLength(24);
-    expect(content.weekly).toHaveLength(5);
     expect(content.onboarding.wand.questions).toHaveLength(6);
     expect(content.onboarding.sorting.questions).toHaveLength(8);
     expect(content.story).toHaveLength(4);
-    expect(content.config.dailyPoints).toEqual([2, 3, 5]);
+    for (const character of content.characters) {
+      expect('name' in character).toBe(false);
+    }
     expect(content.config.dustChests).toEqual([
       { chestId: 'travel', price: 300 },
       { chestId: 'forged', price: 1000, cooldownHours: 24 },
@@ -104,22 +104,10 @@ describe('контент', () => {
       chests: content.chests,
       story: content.story,
       onboarding: content.onboarding,
-      daily: content.daily,
-      weekly: content.weekly,
       config: content.config,
     }).toLowerCase();
-    for (const banned of ['академия семи ветров', 'академии семи ветров', 'хогварт', 'грифиндор', 'слизерин', 'пуффендуй', 'когтевран', 'квиддич', 'распределяющая шляпа', 'гарри поттер']) {
+    for (const banned of ['академия семи ветров', 'академии семи ветров', 'хогварт', 'грифиндор', 'слизерин', 'пуффендуй', 'когтевран', 'квиддич', 'распределяющая шляпа', 'гарри поттер', 'кайрен', 'нерис']) {
       expect(raw, `в контенте встречается «${banned}»`).not.toContain(banned);
-    }
-  });
-
-  it('не содержит правильных ответов в публичных вопросах (структура)', () => {
-    for (const set of content.daily) {
-      for (const q of set.questions) {
-        expect(q.options.length).toBeGreaterThanOrEqual(2);
-        expect(q.correctIndex).toBeLessThan(q.options.length);
-        expect(q.explanation.length).toBeGreaterThan(4);
-      }
     }
   });
 

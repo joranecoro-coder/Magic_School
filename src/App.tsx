@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { api, errorMessage } from './lib/api';
 import { useMe } from './lib/queries';
@@ -6,26 +6,28 @@ import { getStartParam } from './lib/telegram';
 import { AppShell } from './components/Layout';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ErrorState, ScreenLoader } from './components/Ui';
-import { FriendsPage } from './pages/Friends';
-import { HomePage } from './pages/Home';
-import { HousePage } from './pages/House';
-import { PracticePage } from './pages/Practice';
-import { ProfilePage } from './pages/Profile';
-import { StoryPage } from './pages/Story';
-import { StoryChapterPage } from './pages/StoryChapter';
-import { StudyGamePage } from './pages/StudyGame';
-import { WardrobePage } from './pages/Wardrobe';
-import { WeeklyPage } from './pages/Weekly';
 import { CharacterScreen } from './pages/onboarding/CharacterScreen';
 import { LetterScreen } from './pages/onboarding/LetterScreen';
 import { SortingFlow } from './pages/onboarding/SortingFlow';
 import { WandFlow } from './pages/onboarding/WandFlow';
+
+const FriendsPage = lazy(() => import('./pages/Friends').then((module) => ({ default: module.FriendsPage })));
+const HomePage = lazy(() => import('./pages/Home').then((module) => ({ default: module.HomePage })));
+const HousePage = lazy(() => import('./pages/House').then((module) => ({ default: module.HousePage })));
+const ProfilePage = lazy(() => import('./pages/Profile').then((module) => ({ default: module.ProfilePage })));
+const StoryPage = lazy(() => import('./pages/Story').then((module) => ({ default: module.StoryPage })));
+const StoryChapterPage = lazy(() => import('./pages/StoryChapter').then((module) => ({ default: module.StoryChapterPage })));
+const StudyGamePage = lazy(() => import('./pages/StudyGame').then((module) => ({ default: module.StudyGamePage })));
+const WardrobePage = lazy(() => import('./pages/Wardrobe').then((module) => ({ default: module.WardrobePage })));
+
+const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 export function App() {
   const meQuery = useMe();
   const playerId = meQuery.data?.player.id ?? null;
 
   // Привязка к пригласившему: код приходит из start_param Telegram или ?ref= в демо-режиме.
+  // Повторяем попытку при сетевой ошибке; ссылку из адреса убираем только после успеха.
   useEffect(() => {
     if (!playerId) return;
     const url = new URL(window.location.href);
@@ -33,16 +35,44 @@ export function App() {
     if (!code) return;
     const attemptKey = `academy.referral.${playerId}.${code}`;
     try {
-      if (window.sessionStorage.getItem(attemptKey)) return;
-      window.sessionStorage.setItem(attemptKey, '1');
+      if (window.sessionStorage.getItem(attemptKey)) {
+        if (url.searchParams.has('ref')) {
+          url.searchParams.delete('ref');
+          window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+        }
+        return;
+      }
     } catch {
-      // приватный режим — привязка всё равно идемпотентна на сервере
+      // приватный режим — просто пробуем привязку
     }
-    void api.bindReferral(code).catch(() => undefined);
-    if (url.searchParams.has('ref')) {
-      url.searchParams.delete('ref');
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-    }
+
+    let cancelled = false;
+    void (async () => {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (cancelled) return;
+        try {
+          await api.bindReferral(code);
+          if (cancelled) return;
+          try {
+            window.sessionStorage.setItem(attemptKey, '1');
+          } catch {
+            // приватный режим — не критично
+          }
+          const current = new URL(window.location.href);
+          if (current.searchParams.has('ref')) {
+            current.searchParams.delete('ref');
+            window.history.replaceState(null, '', `${current.pathname}${current.search}${current.hash}`);
+          }
+          return;
+        } catch {
+          if (attempt < 2) await sleep(1500 * (attempt + 1));
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [playerId]);
 
   if (meQuery.isPending) {
@@ -88,21 +118,29 @@ export function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<HomePage />} />
-          <Route path="practice" element={<PracticePage />} />
-          <Route path="weekly" element={<WeeklyPage />} />
-          <Route path="story" element={<StoryPage />} />
-          <Route path="story/:chapterId" element={<StoryChapterPage />} />
-          <Route path="study/:subject" element={<StudyGamePage />} />
-          <Route path="house" element={<HousePage />} />
-          <Route path="wardrobe" element={<WardrobePage />} />
-          <Route path="friends" element={<FriendsPage />} />
-          <Route path="profile" element={<ProfilePage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+      <Suspense
+        fallback={
+          <div className="app app--boot">
+            <div className="app__frame">
+              <ScreenLoader label="Открываем академию…" />
+            </div>
+          </div>
+        }
+      >
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<HomePage />} />
+            <Route path="story" element={<StoryPage />} />
+            <Route path="story/:chapterId" element={<StoryChapterPage />} />
+            <Route path="study/:subject" element={<StudyGamePage />} />
+            <Route path="house" element={<HousePage />} />
+            <Route path="wardrobe" element={<WardrobePage />} />
+            <Route path="friends" element={<FriendsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
