@@ -28,8 +28,8 @@ export function validateInitData(
   const params = new URLSearchParams(initData);
   const hash = params.get('hash');
   if (!hash) throw new Error('В initData нет подписи hash');
+  // HMAC hash покрывает все поля, кроме самого hash (включая поле signature).
   params.delete('hash');
-  params.delete('signature');
 
   const dataCheckString = [...params.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
