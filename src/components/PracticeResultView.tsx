@@ -117,7 +117,7 @@ export function PracticeResultView({ result, accent, houseName, onHome }: Practi
                 <strong>{chest.name}</strong>
                 <span>{chest.sourceLabel}</span>
               </div>
-              <Link to="/wardrobe" className="link-btn">
+              <Link to="/wardrobe?tab=chests" className="link-btn">
                 Открыть
               </Link>
             </div>

@@ -27,6 +27,7 @@ export function AppShell() {
   const pathname = location.pathname;
   const isRoot = pathname === '/';
   const isTab = TAB_PATHS.has(pathname);
+  const isProfile = pathname === '/profile';
   const showBack = !isRoot && !isTab;
 
   useEffect(() => {
@@ -77,18 +78,29 @@ export function AppShell() {
               <span className="topbar__academy">{me.config.academyName}</span>
               <span className="topbar__season">Сезон «{me.config.seasonName}»</span>
             </div>
-            <NavLink to="/wardrobe" className="topbar__gift" aria-label={`Сундуки: ${chests}`}>
+            <NavLink to="/wardrobe?tab=chests" className="topbar__gift" aria-label={`Сундуки: ${chests}`}>
               <Gift size={19} />
               {chests > 0 && <span className="topbar__badge">{chests}</span>}
             </NavLink>
-            <NavLink
-              to="/profile"
-              className="topbar__avatar"
-              aria-label="Профиль"
-              style={vars({ '--avatar': house?.colors.primary ?? '#e8b86a', '--avatar-deep': house?.colors.deep ?? '#3b2a18' })}
-            >
-              {initials(me.player.displayName)}
-            </NavLink>
+            {isProfile ? (
+              <span
+                className="topbar__avatar is-current"
+                aria-label="Текущий профиль"
+                title="Текущий профиль"
+                style={vars({ '--avatar': house?.colors.primary ?? '#e8b86a', '--avatar-deep': house?.colors.deep ?? '#3b2a18' })}
+              >
+                {initials(me.player.displayName)}
+              </span>
+            ) : (
+              <NavLink
+                to="/profile"
+                className="topbar__avatar"
+                aria-label="Профиль"
+                style={vars({ '--avatar': house?.colors.primary ?? '#e8b86a', '--avatar-deep': house?.colors.deep ?? '#3b2a18' })}
+              >
+                {initials(me.player.displayName)}
+              </NavLink>
+            )}
           </div>
         </header>
 

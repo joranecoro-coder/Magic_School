@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpen, Gift, Info, Sparkles, Star } from 'lucide-react';
 import type {
   BuyChestResponse,
@@ -60,10 +60,16 @@ export function WardrobePage() {
   const wardrobeQuery = useQuery({ queryKey: queryKeys.wardrobe, queryFn: api.getWardrobe });
   const collectionQuery = useQuery({ queryKey: queryKeys.collection, queryFn: api.getCollection });
 
-  const initialTab = new URLSearchParams(window.location.search).get('tab');
-  const [section, setSection] = useState<'overview' | 'chests' | 'collection'>(
-    initialTab === 'chests' ? 'chests' : initialTab === 'collection' ? 'collection' : 'overview',
-  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const section: 'overview' | 'chests' | 'collection' =
+    tabParam === 'chests' ? 'chests' : tabParam === 'collection' ? 'collection' : 'overview';
+  const selectSection = (next: 'overview' | 'chests' | 'collection') => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (next === 'overview') nextParams.delete('tab');
+    else nextParams.set('tab', next);
+    setSearchParams(nextParams, { replace: true });
+  };
   const [pickerSlot, setPickerSlot] = useState<EquipmentSlot | null>(null);
   const [wandOpen, setWandOpen] = useState(false);
   const [reveal, setReveal] = useState<OpenChestResponse | null>(null);
@@ -252,7 +258,7 @@ export function WardrobePage() {
           className={cx('wardrobe-tab', section === 'overview' && 'is-active')}
           onClick={() => {
             haptic('select');
-            setSection('overview');
+            selectSection('overview');
           }}
         >
           <Sparkles size={15} /> Обзор
@@ -264,7 +270,7 @@ export function WardrobePage() {
           className={cx('wardrobe-tab', section === 'chests' && 'is-active')}
           onClick={() => {
             haptic('select');
-            setSection('chests');
+            selectSection('chests');
           }}
         >
           <Gift size={15} /> Сундуки
@@ -277,7 +283,7 @@ export function WardrobePage() {
           className={cx('wardrobe-tab', section === 'collection' && 'is-active')}
           onClick={() => {
             haptic('select');
-            setSection('collection');
+            selectSection('collection');
           }}
         >
           <BookOpen size={15} /> Коллекция
