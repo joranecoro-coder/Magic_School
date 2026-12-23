@@ -346,10 +346,10 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
         {data.playerName}
       </text>
       <text x="540" y="1284" textAnchor="middle" fontFamily={BODY} fontSize="19" fontWeight="600" fill={MUTED}>
-        {data.dateLabel ?? 'Академия Вересковых Башен'}
+        {data.dateLabel ?? data.academyName}
       </text>
       <text x="990" y="1284" textAnchor="end" fontFamily={BODY} fontSize="19" fontWeight="600" fill={MUTED}>
-        {data.dateLabel ? 'Академия Вересковых Башен' : ''}
+        {data.dateLabel ? data.academyName : ''}
       </text>
     </svg>
   );

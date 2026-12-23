@@ -16,7 +16,7 @@ export function LetterScreen() {
   const [opening, setOpening] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const name = me?.player.firstName ?? 'друг';
-  const academy = me?.config.academyName ?? 'Академия Вересковых Башен';
+  const academy = me?.config.academyName ?? 'Академия Полуночного Колокола';
 
   const readMutation = useMutation({
     mutationFn: api.readLetter,
@@ -83,7 +83,7 @@ export function LetterScreen() {
               Мы долго искали тех, кто слышит седьмой удар Великого колокола. Журавлик не ошибся: письмо дошло по адресу.
             </p>
             <p>
-              <strong>{academy}</strong> открывает двери. Четыре факультета, четыре герба, семь ветров. Сначала — палочка,
+              <strong>{academy}</strong> открывает двери. Четыре факультета, четыре герба, четыре ветра. Сначала — палочка,
               потом Компас Призвания, потом твой характер.
             </p>
             <p>

@@ -152,7 +152,7 @@ function WandResultView({ data }: { data: Awaited<ReturnType<typeof api.getWandR
             kind: 'wand',
             wand: data.wand,
             playerName: me?.player.displayName ?? 'Ученик',
-            academyName: me?.config.academyName ?? 'Академия Вересковых Башен',
+            academyName: me?.config.academyName ?? 'Академия Полуночного Колокола',
             seasonName: me?.config.seasonName,
             character: me?.character ?? null,
             house: me?.house ?? null,

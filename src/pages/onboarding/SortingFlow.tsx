@@ -164,7 +164,7 @@ function SortingResultView({ data }: { data: Awaited<ReturnType<typeof api.getSo
       <Card className="house-lore">
         <div className="house-lore__facts">
           <span>Стихия: {house.element}</span>
-          <span>Ветер: {house.wind}</span>
+          <span>Ветер факультета: {house.wind}</span>
           <span>Символ: {house.symbolName}</span>
         </div>
       </Card>
