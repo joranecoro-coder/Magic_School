@@ -7,7 +7,7 @@ import { CompassArt, GameCrest } from '../../components/Art';
 import { Quiz } from '../../components/Quiz';
 import { ShareCardButton } from '../../components/ShareCard';
 import { useToast } from '../../components/Toast';
-import { Button, Card, ErrorState, ScreenLoader, vars } from '../../components/Ui';
+import { Button, ErrorState, ScreenLoader, vars } from '../../components/Ui';
 import { OnboardingHeader } from './Steps';
 
 /**
@@ -160,14 +160,6 @@ function SortingResultView({ data }: { data: Awaited<ReturnType<typeof api.getSo
           </span>
         ))}
       </div>
-
-      <Card className="house-lore">
-        <div className="house-lore__facts">
-          <span>Стихия: {house.element}</span>
-          <span>Ветер факультета: {house.wind}</span>
-          <span>Символ: {house.symbolName}</span>
-        </div>
-      </Card>
 
       <div className="onboarding__actions">
         {me && (

@@ -576,7 +576,10 @@ svg {
   width: 100%;
   max-width: 480px;
   max-height: 92dvh;
+  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: auto;
+  overscroll-behavior-x: none;
   padding: 28px 20px calc(24px + var(--safe-bottom));
   border: 1px solid var(--line-strong);
   border-bottom: none;

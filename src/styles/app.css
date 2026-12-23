@@ -362,7 +362,11 @@
   min-height: calc(100dvh - 24px);
   padding-top: calc(10px + var(--safe-top));
   padding-bottom: calc(14px + var(--safe-bottom));
+  /* Фоновая башня шире экрана: обрезаем её, чтобы не появлялась горизонтальная прокрутка. */
+  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: auto;
+  overscroll-behavior-x: none;
 }
 
 .onboarding--letter .letter-hero {
@@ -604,15 +608,6 @@
 
 .onboarding--house .trait {
   padding: 5px 9px;
-  font-size: 11.5px;
-}
-
-.onboarding--house .house-lore {
-  padding: 9px 11px;
-}
-
-.onboarding--house .house-lore__facts {
-  gap: 4px 10px;
   font-size: 11.5px;
 }
 
@@ -932,32 +927,6 @@
   color: var(--house-soft, #f6d9a4);
   font-size: 13px;
   font-weight: 700;
-}
-
-.house-lore p {
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-
-.house-lore__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.house-lore__facts span {
-  padding: 5px 10px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.house-lore .house-lore__shadow {
-  font-size: 13px;
-  color: var(--muted);
 }
 
 /* ===== Общие заголовки страниц ===== */
