@@ -185,6 +185,19 @@ export function personalPointsTotal(db: Db, playerId: number, weekKey?: string):
   return Number(row.total) / 100;
 }
 
+/** Отмечает заход ученика в приложение один раз за игровой день. */
+export function recordDailyActivity(ctx: AppContext, player: PlayerRow): void {
+  if (!player.house_slug || stageOf(player) !== 'ready') return;
+  const now = ctx.clock();
+  const info = weekInfo(now, ctx.content.config.timezone);
+  ctx.db
+    .prepare(
+      `INSERT OR IGNORE INTO daily_activity (player_id, activity_day, week_key, house_slug, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
+    )
+    .run(player.id, info.gameDay, info.weekKey, player.house_slug, now.toISOString());
+}
+
 export function unopenedChestsCount(db: Db, playerId: number): number {
   const row = db.prepare('SELECT COUNT(*) AS count FROM player_chests WHERE player_id = ? AND opened_at IS NULL').get(playerId) as { count: number };
   return Number(row.count);

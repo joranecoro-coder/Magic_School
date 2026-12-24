@@ -14,32 +14,10 @@ function houseWeekStats(ctx: AppContext, weekKey: string, houseSlug: HouseSlug):
   const totalRow = ctx.db
     .prepare('SELECT COALESCE(SUM(delta), 0) AS total FROM point_ledger WHERE week_key = ? AND house_slug = ?')
     .get(weekKey, houseSlug) as { total: number };
-  // Активный участник — тот, кто на этой неделе выполнил хотя бы одно задание или занятие.
+  // Активный участник — тот, кто заходил в приложение хотя бы в один из дней недели.
   const activeRow = ctx.db
-    .prepare(
-      `SELECT COUNT(DISTINCT player_id) AS count FROM (
-         SELECT qa.player_id AS player_id
-           FROM quiz_attempts qa
-           JOIN players p ON p.id = qa.player_id
-          WHERE qa.kind = 'daily' AND qa.week_key = ? AND p.house_slug = ?
-         UNION
-         SELECT sa.player_id AS player_id
-           FROM study_attempts sa
-           JOIN players p ON p.id = sa.player_id
-          WHERE sa.week_key = ? AND p.house_slug = ?
-         UNION
-         SELECT sa.player_id AS player_id
-           FROM study_attempts_archive sa
-           JOIN players p ON p.id = sa.player_id
-          WHERE sa.week_key = ? AND p.house_slug = ?
-         UNION
-         SELECT dv.player_id AS player_id
-           FROM daily_visits dv
-           JOIN players p ON p.id = dv.player_id
-          WHERE dv.week_key = ? AND p.house_slug = ?
-       )`,
-    )
-    .get(weekKey, houseSlug, weekKey, houseSlug, weekKey, houseSlug, weekKey, houseSlug) as { count: number };
+    .prepare('SELECT COUNT(DISTINCT player_id) AS count FROM daily_activity WHERE week_key = ? AND house_slug = ?')
+    .get(weekKey, houseSlug) as { count: number };
   return { total: Number(totalRow.total), active: Number(activeRow.count) };
 }
 

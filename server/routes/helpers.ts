@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { buildMe, getPlayerById, type AppContext, type PlayerRow } from '../context';
+import { buildMe, getPlayerById, recordDailyActivity, type AppContext, type PlayerRow } from '../context';
 import { badRequest, conflict } from '../errors';
 import { stageOf } from '../context';
 
@@ -59,6 +59,7 @@ export function assertCompleteAnswers(
 
 export function sendMe(req: FastifyRequest, reply: FastifyReply, ctx: AppContext) {
   const fresh = getPlayerById(ctx.db, req.player.id) ?? req.player;
+  recordDailyActivity(ctx, fresh);
   return reply.send(buildMe(ctx, fresh));
 }
 

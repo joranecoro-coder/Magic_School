@@ -748,9 +748,15 @@ describe('API: новая система сундуков, коллекции и
            VALUES (?, ?, ?, ?, 'adjustment', ?, '2026-12-14', 'W2026-12-14', ?)`,
         )
         .run(playerId, house, points, points * 100, sourceKey, nowIso);
+      t.ctx.db
+        .prepare(
+          `INSERT INTO daily_activity (player_id, activity_day, week_key, house_slug, created_at)
+           VALUES (?, '2026-12-14', 'W2026-12-14', ?, ?)`,
+        )
+        .run(playerId, house, nowIso);
     };
 
-    // Арденор: 4 ученика, сумма 100 (среднее 25). Морвейн: 5 учеников, сумма 125 (среднее 25).
+    // Арденор: 4 ученика, сумма 100 (среднее 25). Морвейн: 5 учеников + тестер, сумма 125 (среднее 25).
     // Терранор и Астровин: сумма 105, но у Терранора больше активных учеников.
     for (const [index, points] of [40, 30, 20, 10].entries()) insertCupPlayer('vspolokh', `Арденор ${index}`, points, index);
     for (const [index, points] of [50, 35, 20].entries()) insertCupPlayer('korney', `Терранор ${index}`, points, index);
@@ -763,11 +769,53 @@ describe('API: новая система сундуков, коллекции и
     expect(bySlug.vspolokh).toMatchObject({ totalPoints: 100, activeMembers: 4, rank: 4 });
     expect(bySlug.korney).toMatchObject({ totalPoints: 105, activeMembers: 3, rank: 2 });
     expect(bySlug.zerkala).toMatchObject({ totalPoints: 105, activeMembers: 2, rank: 3 });
-    expect(bySlug.tumana).toMatchObject({ totalPoints: 125, activeMembers: 5, rank: 1 });
+    expect(bySlug.tumana).toMatchObject({ totalPoints: 125, activeMembers: 6, rank: 1 });
     expect(cup.body.houses.some((row) => 'average' in row)).toBe(false);
 
     const home = await t.get<HomeResponse>('/api/home');
     expect(home.body.cup.standings.find((row) => row.slug === 'tumana')).toMatchObject({ totalPoints: 125, rank: 1 });
+  });
+
+  it('активный участник Кубка — тот, кто заходил в приложение хотя бы раз за неделю', async () => {
+    const t = await makeApp();
+    await completeOnboarding(t);
+    const cup0 = await t.get<HouseCupResponse>('/api/house-cup');
+    const own0 = cup0.body.houses.find((row) => row.isPlayerHouse)!;
+    expect(own0.activeMembers).toBe(1);
+
+    const playerId = Number(
+      (
+        t.ctx.db
+          .prepare(
+            `INSERT INTO players (telegram_id, first_name, display_name, house_slug, created_at, last_seen_at)
+             VALUES ('seed:points-only', 'Без входа', 'Без входа', ?, ?, ?)`,
+          )
+          .run(own0.slug, '2026-12-14T09:00:00.000Z', '2026-12-14T09:00:00.000Z').lastInsertRowid
+      ),
+    );
+    t.ctx.db
+      .prepare(
+        `INSERT INTO point_ledger
+           (player_id, house_slug, delta, personal_delta_hundredths, reason, source_key, game_day, week_key, created_at)
+         VALUES (?, ?, 50, 5000, 'adjustment', 'test:points-only', '2026-12-14', 'W2026-12-14', '2026-12-14T09:00:00.000Z')`,
+      )
+      .run(playerId, own0.slug);
+    const cup1 = await t.get<HouseCupResponse>('/api/house-cup');
+    const own1 = cup1.body.houses.find((row) => row.isPlayerHouse)!;
+    expect(own1.totalPoints).toBe(own0.totalPoints + 50);
+    expect(own1.activeMembers).toBe(1);
+
+    for (const day of ['2026-12-15', '2026-12-16']) {
+      t.ctx.db
+        .prepare(
+          `INSERT INTO daily_activity (player_id, activity_day, week_key, house_slug, created_at)
+           VALUES (?, ?, 'W2026-12-14', ?, '2026-12-14T09:00:00.000Z')`,
+        )
+        .run(playerId, day, own0.slug);
+    }
+    const cup2 = await t.get<HouseCupResponse>('/api/house-cup');
+    const own2 = cup2.body.houses.find((row) => row.isPlayerHouse)!;
+    expect(own2.activeMembers).toBe(2);
   });
 
   it('ограничивает доступ по списку ALLOWED_TELEGRAM_IDS', async () => {
