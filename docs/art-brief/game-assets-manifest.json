@@ -1,0 +1,1745 @@
+{
+  "game": "Академия Полуночного Колокола",
+  "generatedAt": "2026-12-24T08:28:10.620Z",
+  "styleCore": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text",
+  "negativePrompt": "flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark",
+  "technical": {
+    "items": "1024x1024 PNG/WebP with alpha; final game WebP 512x512 or 1024x1024",
+    "wands": "1024x1024 PNG/WebP with alpha; final game WebP 896x896",
+    "chests": "1024x1024 PNG/WebP with alpha; final game WebP for closed/open variants",
+    "portraits": "1080x1350 (4:5) PNG/WebP with alpha; final game WebP 864x1152",
+    "baseCharacters": "1080x1350 (4:5) optional; final game WebP 864x1152",
+    "crests": "1536x2048 (3:4) PNG/WebP with alpha; final game WebP 896x1152",
+    "ingredients": "512x512 PNG/WebP with alpha; final game WebP 256x256 or 512x512",
+    "potions": "512x512 PNG/WebP with alpha; final game WebP 256x256 or 512x512"
+  },
+  "assets": [
+    {
+      "id": "crest-vspolokh",
+      "category": "house-crest",
+      "gameId": "vspolokh",
+      "name": "Арденор — герб факультета",
+      "subtitle": "Золотой лев · Огонь · Южный ветер",
+      "description": "Дом смелых, честных и решительных, согретый южным ветром. Здесь не ждут, пока буря утихнет, — здесь учатся танцевать в её центре, а золотой лев на гербе напоминает: гореть — значит выбирать. Арденор первым встречает рассвет над Южной часовней. Его ученики спорят громче всех, первыми идут вперёд и дольше всех помнят данное слово.",
+      "extra": {
+        "motto": "Гореть — значит выбирать",
+        "latinMotto": "Audere est ardere",
+        "colors": {
+          "primary": "#C8433F",
+          "soft": "#F4C15D",
+          "deep": "#3A151C"
+        },
+        "symbol": "lion"
+      },
+      "targetFile": "public/game-crests/vspolokh.webp",
+      "generateSize": "1536x2048 (3:4)",
+      "finalSize": "896x1152 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. A deep crimson-red enamel heater shield (#C8433F) with a broad beveled antique-gold rim and fine engraved filigree. A noble golden lion rampant stands on its hind legs facing left in sculpted gold relief, detailed mane and curved tail, on a dark burgundy chief band three four-pointed golden ember stars. At the base three stylized golden flame tongues and tiny glowing embers. Behind the shield a polished steel knight helmet with a closed visor, twisted crimson-and-gold torse, a small golden lion crest figure on top, lush crimson-red acanthus mantling with warm gold lining, and a curved blank parchment ribbon below. Palette: crimson, antique gold, burgundy, ember orange. Complete heraldic achievement, centered, symmetrical, full shield and crest visible with 6-8% margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end fantasy game heraldry, 3:4 vertical composition. All ribbons and scrolls are completely blank, no text, no letters. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "crest-korney",
+      "category": "house-crest",
+      "gameId": "korney",
+      "name": "Терранор — герб факультета",
+      "subtitle": "Янтарный барсук · Земля · Восточный ветер",
+      "description": "Дом верных, терпеливых и заботливых, хранимый восточным ветром. Здесь знают: большое вырастает не за ночь, а из ежедневной заботы и честного труда, — и янтарный барсук на гербе бережно хранит эти корни. Терранор ухаживает за садом, который держит остров в небе. Его ученики первыми приходят на помощь, последними гасят свет и помнят дни рождения всех бумажных журавликов.",
+      "extra": {
+        "motto": "Держать, пока держится мир",
+        "latinMotto": "Radices tenent",
+        "colors": {
+          "primary": "#D79A3E",
+          "soft": "#F3D58A",
+          "deep": "#2A2413"
+        },
+        "symbol": "badger"
+      },
+      "targetFile": "public/game-crests/korney.webp",
+      "generateSize": "1536x2048 (3:4)",
+      "finalSize": "896x1152 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. A warm amber-gold enamel heater shield (#D79A3E to #F3D58A) with a beveled antique-gold rim and embossed leaf pattern. A proud badger statant walking left in sculpted relief: charcoal-brown fur, cream-white striped face and belly, standing on a dark umber earth mound. Deep umber chief band with three golden acorns, small golden grass blades at the base. Behind the shield a polished steel knight helmet, twisted amber-and-pale-gold torse, a small amber-bronze badger crest figure on top, burnished amber and deep umber acanthus mantling with pale-gold lining, and a curved blank parchment ribbon below. Palette: amber, pale gold, umber, cream. Complete heraldic achievement, centered, symmetrical, full shield and crest visible with 6-8% margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end fantasy game heraldry, 3:4 vertical composition. All ribbons and scrolls are completely blank, no text, no letters. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "crest-zerkala",
+      "category": "house-crest",
+      "gameId": "zerkala",
+      "name": "Астровин — герб факультета",
+      "subtitle": "Лазурный ворон · Воздух · Северный ветер",
+      "description": "Дом любознательных, ясных умом и изобретательных, ведомый северным ветром. Здесь любят точные вопросы и не боятся ответов, которые всё меняют, а лазурный ворон на гербе уносит мысли выше привычных границ. Астровин хранит библиотеку, где книги спорят друг с другом. Его ученики умеют услышать тишину между словами и собрать из осколков цельную картину.",
+      "extra": {
+        "motto": "Смотреть глубже, чем принято",
+        "latinMotto": "Altius videre",
+        "colors": {
+          "primary": "#4B7FE0",
+          "soft": "#E3C48A",
+          "deep": "#111B3D"
+        },
+        "symbol": "raven"
+      },
+      "targetFile": "public/game-crests/zerkala.webp",
+      "generateSize": "1536x2048 (3:4)",
+      "finalSize": "896x1152 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. A rich cobalt-blue enamel heater shield (#4B7FE0 to #2148A8) with a beveled antique bronze-gold rim and engraved stars. A heraldic raven displayed with wide spread wings, head in profile facing left, sharp hooked beak and small feather crest, sculpted in bronze relief with layered feathers and cool blue reflections. A deep midnight-blue chief band with a bronze crescent moon in the center and two four-pointed bronze stars on the sides, three elegant wavy wind lines in pale bronze at the base. Behind the shield a polished steel knight helmet with antique bronze-gold trim, sapphire-and-bronze torse, a small bronze raven crest with raised wings, lush sapphire-blue acanthus mantling with antique bronze lining, and a curved blank silver-parchment ribbon below. Palette: cobalt blue, antique bronze, midnight navy, pale silver. Complete heraldic achievement, centered, symmetrical, full shield and crest visible with 6-8% margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end fantasy game heraldry, 3:4 vertical composition. All ribbons and scrolls are completely blank, no text, no letters. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "crest-tumana",
+      "category": "house-crest",
+      "gameId": "tumana",
+      "name": "Морвейн — герб факультета",
+      "subtitle": "Серебряная змея · Вода · Западный ветер",
+      "description": "Дом амбициозных, находчивых и проницательных, следующий за западным ветром. Здесь ценят гибкий ум, умение ждать и смелость хотеть большего, а серебряная змея на гербе учит находить путь там, где его нет. Морвейн не спорит с препятствием — он находит щель. Его ученики раньше других замечают, куда дует ветер перемен, и умеют договориться даже с ним.",
+      "extra": {
+        "motto": "Видеть путь там, где его нет",
+        "latinMotto": "Viam invenire",
+        "colors": {
+          "primary": "#2E9B74",
+          "soft": "#B9DCCF",
+          "deep": "#0C2926"
+        },
+        "symbol": "snake"
+      },
+      "targetFile": "public/game-crests/tumana.webp",
+      "generateSize": "1536x2048 (3:4)",
+      "finalSize": "896x1152 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. A deep emerald-green enamel heater shield (#2E9B74 to #125A48) with a beveled antique-gold rim and wave engravings. A long silver-white serpent coiled in an elegant S-shaped double coil, head raised at upper left with a small open mouth and forked tongue, pale belly scales and blue-green reflections, sculpted in high relief. Deep teal chief band with three silver water drops, layered silver and emerald sea waves with white foam crests at the base. Behind the shield a polished steel knight helmet with a silver-blue sheen, emerald-and-silver torse, a small silver serpent crest coiled with raised head, lush emerald-green acanthus mantling with pale-silver lining, and a curved blank silver-parchment ribbon below. Palette: emerald green, silver-white, deep teal, antique gold. Complete heraldic achievement, centered, symmetrical, full shield and crest visible with 6-8% margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end fantasy game heraldry, 3:4 vertical composition. All ribbons and scrolls are completely blank, no text, no letters. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "portrait-a1-ardenor",
+      "category": "student-portrait",
+      "gameId": "portrait-a1",
+      "portrait": "a1-ardenor",
+      "name": "Юноша · Арденор: Арденор (a1-ardenor)",
+      "subtitle": "Портрет ученика · Арденор",
+      "description": "Смелый и прямой. Носит алую мантию сдержанно, но всегда готов первым защитить товарища.",
+      "extra": {
+        "gender": "male",
+        "house": "Арденор",
+        "colors": {
+          "skin": "#E8C4A5",
+          "hair": "#D4A45F",
+          "eyes": "#4E7A5A",
+          "accent": "#C8433F"
+        },
+        "hairStyle": "short"
+      },
+      "targetFile": "public/students/a1-ardenor.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "exists",
+      "note": "Правая рука пустая, в позе для наложения палочки; палочку не рисуем — приложение накладывает выбранную палочку отдельным слоем.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a brave, direct 19-year-old male wizarding academy student, warm light skin (#E8C4A5), short golden-brown hair (#D4A45F), calm deep green eyes (#4E7A5A), wearing a dark indigo academy robe with crimson-red (#C8433F) lining and antique-gold (#F4C15D) trim, a small golden lion crest embroidered on the chest, crimson house scarf. He stands confidently in a relaxed three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed at his side; subtle confident half-smile, natural friendly expression. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "portrait-a2-ardenor",
+      "category": "student-portrait",
+      "gameId": "portrait-a2",
+      "portrait": "a2-ardenor",
+      "name": "Девушка · Арденор: Арденор (a2-ardenor)",
+      "subtitle": "Портрет ученика · Арденор",
+      "description": "Весёлая, решительная и не боится быть первой. Золотая нить на её алой мантии напоминает о смелых поступках.",
+      "extra": {
+        "gender": "female",
+        "house": "Арденор",
+        "colors": {
+          "skin": "#8A5740",
+          "hair": "#211716",
+          "eyes": "#5B8F5E",
+          "accent": "#F4C15D"
+        },
+        "hairStyle": "curly"
+      },
+      "targetFile": "public/students/a2-ardenor.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "exists",
+      "note": "Правая рука пустая, в позе для наложения палочки; палочку не рисуем — приложение накладывает выбранную палочку отдельным слоем.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a cheerful, determined 19-year-old female wizarding academy student, deep brown skin (#8A5740), short curly black hair (#211716), bright green eyes (#5B8F5E), wearing a dark indigo academy robe with crimson-red (#C8433F) lining and gold (#F4C15D) thread embroidery, a small golden lion crest on the chest, crimson house scarf with gold edging. She stands in a lively three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; warm confident smile. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "portrait-t1-terranor",
+      "category": "student-portrait",
+      "gameId": "portrait-t1",
+      "portrait": "t1-terranor",
+      "name": "Юноша · Терранор: Терранор (t1-terranor)",
+      "subtitle": "Портрет ученика · Терранор",
+      "description": "Терпеливый и надёжный. Предпочитает действовать основательно и замечает то, что другие упускают.",
+      "extra": {
+        "gender": "male",
+        "house": "Терранор",
+        "colors": {
+          "skin": "#B77A58",
+          "hair": "#2B211B",
+          "eyes": "#5D4A37",
+          "accent": "#D79A3E"
+        },
+        "hairStyle": "short"
+      },
+      "targetFile": "public/students/t1-terranor.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "exists",
+      "note": "Правая рука пустая, в позе для наложения палочки; палочку не рисуем — приложение накладывает выбранную палочку отдельным слоем.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a patient, reliable 19-year-old male wizarding academy student, warm tan skin (#B77A58), short dark brown hair (#2B211B), steady warm brown eyes (#5D4A37), wearing a dark indigo academy robe with warm amber (#D79A3E) lining and pale-gold (#F3D58A) trim, a small amber badger crest embroidered on the chest, amber house scarf. He stands grounded and calm in a relaxed three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed at his side; gentle dependable expression. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "portrait-t2-terranor",
+      "category": "student-portrait",
+      "gameId": "portrait-t2",
+      "portrait": "t2-terranor",
+      "name": "Девушка · Терранор: Терранор (t2-terranor)",
+      "subtitle": "Портрет ученика · Терранор",
+      "description": "Практичная и наблюдательная. Умеет сохранять спокойствие, когда другим хочется торопиться.",
+      "extra": {
+        "gender": "female",
+        "house": "Терранор",
+        "colors": {
+          "skin": "#F0CCB0",
+          "hair": "#30252B",
+          "eyes": "#584B3E",
+          "accent": "#F3D58A"
+        },
+        "hairStyle": "short"
+      },
+      "targetFile": "public/students/t2-terranor.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "exists",
+      "note": "Правая рука пустая, в позе для наложения палочки; палочку не рисуем — приложение накладывает выбранную палочку отдельным слоем.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a practical, observant 19-year-old female wizarding academy student, fair skin (#F0CCB0), short dark brown hair (#30252B), calm brown eyes (#584B3E), wearing a dark indigo academy robe with warm amber (#D79A3E) lining and pale-gold (#F3D58A) trim, a small amber badger crest on the chest, amber house scarf. She stands in a composed three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; thoughtful quiet expression. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "portrait-s1-astrovin",
+      "category": "student-portrait",
+      "gameId": "portrait-s1",
+      "portrait": "s1-astrovin",
+      "name": "Юноша · Астровин: Астровин (s1-astrovin)",
+      "subtitle": "Портрет ученика · Астровин",
+      "description": "Любознательный и дальновидный. Смотрит выше башен и задаёт вопросы, до которых остальные ещё не дошли.",
+      "extra": {
+        "gender": "male",
+        "house": "Астровин",
+        "colors": {
+          "skin": "#E9C0A2",
+          "hair": "#2C2526",
+          "eyes": "#718DAA",
+          "accent": "#4B7FE0"
+        },
+        "hairStyle": "short"
+      },
+      "targetFile": "public/students/s1-astrovin.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "exists",
+      "note": "Правая рука пустая, в позе для наложения палочки; палочку не рисуем — приложение накладывает выбранную палочку отдельным слоем.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a curious, far-sighted 19-year-old male wizarding academy student, light warm skin (#E9C0A2), short dark brown hair (#2C2526), clear blue-grey eyes (#718DAA), wearing a dark indigo academy robe with cobalt-blue (#4B7FE0) lining and antique-bronze (#E3C48A) trim, a small bronze raven crest with spread wings embroidered on the chest, blue house scarf. He stands in an open three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; inquisitive thoughtful expression. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "portrait-s2-astrovin",
+      "category": "student-portrait",
+      "gameId": "portrait-s2",
+      "portrait": "s2-astrovin",
+      "name": "Девушка · Астровин: Астровин (s2-astrovin)",
+      "subtitle": "Портрет ученика · Астровин",
+      "description": "Внимательная к деталям и тихо уверенная. Верит, что хороший вопрос открывает больше дверей, чем быстрый ответ.",
+      "extra": {
+        "gender": "female",
+        "house": "Астровин",
+        "colors": {
+          "skin": "#F1D3BC",
+          "hair": "#30232F",
+          "eyes": "#4C7BB8",
+          "accent": "#E3C48A"
+        },
+        "hairStyle": "short"
+      },
+      "targetFile": "public/students/s2-astrovin.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "exists",
+      "note": "Правая рука пустая, в позе для наложения палочки; палочку не рисуем — приложение накладывает выбранную палочку отдельным слоем.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of an attentive, quietly confident 19-year-old female wizarding academy student, fair skin (#F1D3BC), short dark brown hair (#30232F), bright blue eyes (#4C7BB8), wearing a dark indigo academy robe with cobalt-blue (#4B7FE0) lining and antique-bronze (#E3C48A) trim, a small bronze raven crest on the chest, blue house scarf. She stands in a poised three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; calm intelligent expression. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "portrait-m1-morveyn",
+      "category": "student-portrait",
+      "gameId": "portrait-m1",
+      "portrait": "m1-morveyn",
+      "name": "Юноша · Морвейн: Морвейн (m1-morveyn)",
+      "subtitle": "Портрет ученика · Морвейн",
+      "description": "Добродушный и надёжный. Умеет слушать и всегда находит путь в запутанной ситуации.",
+      "extra": {
+        "gender": "male",
+        "house": "Морвейн",
+        "colors": {
+          "skin": "#B77A58",
+          "hair": "#241B18",
+          "eyes": "#53665F",
+          "accent": "#2E9B74"
+        },
+        "hairStyle": "short"
+      },
+      "targetFile": "public/students/m1-morveyn.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "exists",
+      "note": "Правая рука пустая, в позе для наложения палочки; палочку не рисуем — приложение накладывает выбранную палочку отдельным слоем.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a kind, reliable 19-year-old male wizarding academy student, warm tan skin (#B77A58), short dark brown hair (#241B18), calm grey-green eyes (#53665F), wearing a dark indigo academy robe with emerald-green (#2E9B74) lining and pale-silver (#B9DCCF) trim, a small silver serpent crest embroidered on the chest, emerald house scarf. He stands in a friendly relaxed three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; warm reassuring expression. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "portrait-m2-morveyn",
+      "category": "student-portrait",
+      "gameId": "portrait-m2",
+      "portrait": "m2-morveyn",
+      "name": "Девушка · Морвейн: Морвейн (m2-morveyn)",
+      "subtitle": "Портрет ученика · Морвейн",
+      "description": "Спокойная и чуткая. Умеет услышать то, что скрывает тишина, и найти дорогу даже в тумане.",
+      "extra": {
+        "gender": "female",
+        "house": "Морвейн",
+        "colors": {
+          "skin": "#71412F",
+          "hair": "#191311",
+          "eyes": "#513A2D",
+          "accent": "#B9DCCF"
+        },
+        "hairStyle": "curly"
+      },
+      "targetFile": "public/students/m2-morveyn.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "exists",
+      "note": "Правая рука пустая, в позе для наложения палочки; палочку не рисуем — приложение накладывает выбранную палочку отдельным слоем.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a calm, sensitive 19-year-old female wizarding academy student, deep brown skin (#71412F), short curly black hair (#191311), dark warm brown eyes (#513A2D), wearing a dark indigo academy robe with emerald-green (#2E9B74) lining and pale-silver (#B9DCCF) trim, a small silver serpent crest on the chest, emerald house scarf. She stands in a graceful three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; serene attentive expression. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "base-character-alder",
+      "category": "base-character",
+      "gameId": "alder",
+      "name": "alder — базовый образ (опционально)",
+      "subtitle": "Спокойный и упорный",
+      "description": "Рано приходит в библиотеку и поздно уходит из мастерской. Верит, что характер — это привычка не сдаваться.",
+      "extra": {
+        "colors": {
+          "skin": "#E8B48F",
+          "hair": "#3A2A25",
+          "eyes": "#4E7A5A",
+          "accent": "#D24A43"
+        },
+        "hairStyle": "short"
+      },
+      "targetFile": "public/students/alder.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "optional",
+      "note": "Базовые образы используются как запасной SVG-вариант; можно сгенерировать для единого стиля.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a calm, persistent 19-year-old male wizarding academy student, warm tan skin (#E8B48F), short slightly tousled dark chestnut hair (#3A2A25), deep green eyes (#4E7A5A), wearing a dark indigo academy robe with fine gold embroidery and high collar, crimson-red (#D24A43) lining, a simple leather belt with a small pouch and potion vials, tall leather boots. He stands in a relaxed confident three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; quiet determined expression. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "base-character-rowan",
+      "category": "base-character",
+      "gameId": "rowan",
+      "name": "rowan — базовый образ (опционально)",
+      "subtitle": "Смешливая и решительная",
+      "description": "Первой вызывается на спор и последней признаёт поражение. Говорит, что веснушки — это искры, которые не поместились в палочку.",
+      "extra": {
+        "colors": {
+          "skin": "#F4CDB0",
+          "hair": "#B5532D",
+          "eyes": "#5B8F5E",
+          "accent": "#E8B86A"
+        },
+        "hairStyle": "braid"
+      },
+      "targetFile": "public/students/rowan.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "optional",
+      "note": "Базовые образы используются как запасной SVG-вариант; можно сгенерировать для единого стиля.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a cheerful, determined 19-year-old female wizarding academy student, fair skin with light freckles (#F4CDB0), copper-red hair in a long braid (#B5532D), warm green eyes (#5B8F5E), wearing a dark indigo academy robe with fine gold embroidery, warm golden-amber (#E8B86A) lining, a simple leather belt with potion vials and tall leather boots. She stands in a lively three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; bright mischievous smile. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "base-character-linnea",
+      "category": "base-character",
+      "gameId": "linnea",
+      "name": "linnea — базовый образ (опционально)",
+      "subtitle": "Внимательная к деталям",
+      "description": "Замечает то, что пропускают остальные: дрогнувшую тень, лишнюю запятую, несказанное слово.",
+      "extra": {
+        "colors": {
+          "skin": "#F1D3BC",
+          "hair": "#E3C27A",
+          "eyes": "#4C7BB8",
+          "accent": "#8EA4F2"
+        },
+        "hairStyle": "long"
+      },
+      "targetFile": "public/students/linnea.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "optional",
+      "note": "Базовые образы используются как запасной SVG-вариант; можно сгенерировать для единого стиля.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of an attentive, detail-loving 19-year-old female wizarding academy student, fair skin (#F1D3BC), long golden-blonde hair (#E3C27A), clear blue eyes (#4C7BB8), wearing a dark indigo academy robe with fine gold embroidery, periwinkle-blue (#8EA4F2) lining, a small leather satchel and potion vials, tall leather boots. She stands in a graceful three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; observant gentle expression. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "base-character-casper",
+      "category": "base-character",
+      "gameId": "casper",
+      "name": "casper — базовый образ (опционально)",
+      "subtitle": "Добродушный и надёжный",
+      "description": "Тот, к кому приходят за советом и чашкой чая. Умеет дружить так, что рядом с ним становится спокойнее.",
+      "extra": {
+        "colors": {
+          "skin": "#8C5A3C",
+          "hair": "#181418",
+          "eyes": "#3B2A20",
+          "accent": "#2E9B74"
+        },
+        "hairStyle": "curly"
+      },
+      "targetFile": "public/students/casper.webp",
+      "generateSize": "1080x1350 (4:5)",
+      "finalSize": "864x1152 WebP, transparent",
+      "status": "optional",
+      "note": "Базовые образы используются как запасной SVG-вариант; можно сгенерировать для единого стиля.",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. Full-body portrait of a good-natured, dependable 19-year-old male wizarding academy student, deep brown skin (#8C5A3C), short curly black hair (#181418), warm dark brown eyes (#3B2A20), wearing a dark indigo academy robe with fine gold embroidery, emerald-green (#2E9B74) lining, a simple leather belt with a pouch and potion vials, tall leather boots. He stands in a relaxed friendly three-quarter pose, weight on one leg, RIGHT HAND held slightly raised near waist level with fingers gently curled as if holding a wand — NO wand drawn, left hand relaxed; warm gentle smile. Full body from head to feet, natural realistic proportions, centered, feet uncropped with 3% bottom margin, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game character art, 4:5 vertical composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "wand-rowan-spark",
+      "category": "wand",
+      "gameId": "rowan-spark",
+      "name": "Рябиновый страж",
+      "subtitle": "Рябина · Искра грозы · 30 см · Защитник",
+      "description": "Смелость без расчёта — просто искра. Смелость, подкреплённая верностью, — уже щит. Эта палочка первой оказывается в руке, когда нужно заслонить кого-то.",
+      "extra": {
+        "wood": "Рябина",
+        "core": "Искра грозы",
+        "length": "30 см",
+        "property": "Защитник",
+        "color": "#E45C4F"
+      },
+      "targetFile": "public/wands/rowan-spark.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "896x896 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a slender rowan wood wand (#E45C4F) with fine rowan-berry and lightning-bolt carvings, storm-spark core glowing at the tip, crimson crystal, elegant tapered silhouette, diagonal lower-left to upper-right, full wand visible. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "wand-willow-moon",
+      "category": "wand",
+      "gameId": "willow-moon",
+      "name": "Ивовый шёпот",
+      "subtitle": "Ива · Лунная соль · 27 см · Дипломат",
+      "description": "Слышит то, что не сказано вслух, и умеет превращать неловкое молчание в общий язык. Лучше всего работает в сумерках и в трудных разговорах.",
+      "extra": {
+        "wood": "Ива",
+        "core": "Лунная соль",
+        "length": "27 см",
+        "property": "Дипломат",
+        "color": "#8BA7D9"
+      },
+      "targetFile": "public/wands/willow-moon.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "896x896 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a graceful willow wand (#8BA7D9) with flowing curved lines, a silver crescent-moon ornament, moon-salt crystal glowing cool blue, soft willow-leaf details, diagonal lower-left to upper-right, full wand visible. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "wand-cedar-lantern",
+      "category": "wand",
+      "gameId": "cedar-lantern",
+      "name": "Кедровый маяк",
+      "subtitle": "Кедр · Светлячковая пыльца · 32 см · Наставник",
+      "description": "Не ослепляет, а освещает дорогу. Её обладателю проще всего даётся терпение, а окружающие почему-то начинают верить в себя рядом с ним.",
+      "extra": {
+        "wood": "Кедр",
+        "core": "Светлячковая пыльца",
+        "length": "32 см",
+        "property": "Наставник",
+        "color": "#E8B45A"
+      },
+      "targetFile": "public/wands/cedar-lantern.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "896x896 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a warm cedar wood wand (#E8B45A) with a carved lantern-like grip and firefly-pollen core, glowing golden tip, tiny floating light motes, diagonal lower-left to upper-right, full wand visible. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "wand-juniper-wind",
+      "category": "wand",
+      "gameId": "juniper-wind",
+      "name": "Можжевельниковый странник",
+      "subtitle": "Можжевельник · Шёпот ветра · 29 см · Путешественник",
+      "description": "Не ищет дорогу — узнаёт её по звуку. С такой палочкой легче решиться на неизвестное и заметить чудо по пути.",
+      "extra": {
+        "wood": "Можжевельник",
+        "core": "Шёпот ветра",
+        "length": "29 см",
+        "property": "Путешественник",
+        "color": "#7CC7A6"
+      },
+      "targetFile": "public/wands/juniper-wind.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "896x896 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a light juniper wood wand (#7CC7A6) with spiral wind carvings, whisper-of-wind core, mint-green crystal and tiny swirling breezes, diagonal lower-left to upper-right, full wand visible. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "wand-alder-tide",
+      "category": "wand",
+      "gameId": "alder-tide",
+      "name": "Ольховый судья",
+      "subtitle": "Ольха · Жемчуг прилива · 31 см · Стратег",
+      "description": "Терпелива, как вода, которая точит камень. Любит просчитывать ходы на три шага вперёд и не прощает небрежности к деталям.",
+      "extra": {
+        "wood": "Ольха",
+        "core": "Жемчуг прилива",
+        "length": "31 см",
+        "property": "Стратег",
+        "color": "#4FA6A0"
+      },
+      "targetFile": "public/wands/alder-tide.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "896x896 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. an elegant alder wood wand (#4FA6A0) with wave-like carvings, pearl-of-tide core, teal crystal and water-ripple filigree, diagonal lower-left to upper-right, full wand visible. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "wand-ash-star",
+      "category": "wand",
+      "gameId": "ash-star",
+      "name": "Ясеневый исследователь",
+      "subtitle": "Ясень · Звёздная пыль · 33 см · Исследователь",
+      "description": "Задаёт вопросы, на которые ещё нет ответов. В её искрах иногда видны созвездия, которых нет на картах, — пока что.",
+      "extra": {
+        "wood": "Ясень",
+        "core": "Звёздная пыль",
+        "length": "33 см",
+        "property": "Исследователь",
+        "color": "#8EA4F2"
+      },
+      "targetFile": "public/wands/ash-star.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "896x896 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a slim ash wood wand (#8EA4F2) with constellation engravings, stardust core, periwinkle crystal and tiny stars orbiting the tip, diagonal lower-left to upper-right, full wand visible. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "wand-birch-sun",
+      "category": "wand",
+      "gameId": "birch-sun",
+      "name": "Берёзовый рассвет",
+      "subtitle": "Берёза · Солнечная смола · 26 см · Целитель",
+      "description": "Согревает и чинит то, что устало: мысли, бумагу, пораненные чувства. Требует бережности и щедро отзывается на заботу.",
+      "extra": {
+        "wood": "Берёза",
+        "core": "Солнечная смола",
+        "length": "26 см",
+        "property": "Целитель",
+        "color": "#F0C86A"
+      },
+      "targetFile": "public/wands/birch-sun.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "896x896 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a pale birch wood wand (#F0C86A) with delicate sun-ray carvings, solar-resin core, warm golden crystal glowing softly, diagonal lower-left to upper-right, full wand visible. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "wand-maple-bell",
+      "category": "wand",
+      "gameId": "maple-bell",
+      "name": "Кленовый звонарь",
+      "subtitle": "Клён · Эхо колокола · 28 см · Хранитель",
+      "description": "Помнит звук, который связывает всех. Умеет замечать связи между людьми и держать общее дело, когда остальные уже готовы сдаться.",
+      "extra": {
+        "wood": "Клён",
+        "core": "Эхо колокола",
+        "length": "28 см",
+        "property": "Хранитель",
+        "color": "#D98B5F"
+      },
+      "targetFile": "public/wands/maple-bell.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "896x896 WebP, transparent",
+      "status": "exists",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a warm maple wood wand (#D98B5F) with tiny bell-shaped carvings and a small silver bell guard, echo-of-bell core, warm amber crystal, faint sound ripples, diagonal lower-left to upper-right, full wand visible. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-starter",
+      "category": "collectible-item",
+      "gameId": "broom-starter",
+      "itemType": "broom",
+      "rarity": "common",
+      "name": "Учебная метла «Полуночный прут»",
+      "subtitle": "Метла · Обычный",
+      "description": "Тёплый ясеневый прут с мягкой кистью из сумеречного мха. Слушается каждого, кто крепко держится и не боится высоты.",
+      "extra": {
+        "flavor": "Первая метла не забудет тебя, даже когда ты пересядешь на что-то побыстрее.",
+        "color": "#9A6A3E",
+        "trim": "#D9C7A3",
+        "glyph": "broom-1",
+        "variant": 1
+      },
+      "targetFile": "public/items/broom-starter.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a simple warm ash-wood student broom with a soft twilight-moss bristle bundle and pale cream binding (#9A6A3E wood, #D9C7A3 trim), modest friendly beginner design, a few floating dust motes, diagonal lower-left to upper-right, full broom visible, common-rarity collectible with #9A6A3E main color and #D9C7A3 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-herald",
+      "category": "collectible-item",
+      "gameId": "broom-herald",
+      "itemType": "broom",
+      "rarity": "common",
+      "name": "Метла «Вестник зари»",
+      "subtitle": "Метла · Обычный",
+      "description": "Лёгкая метла с медным ободом и пышной кистью. Любит утренние тренировки над башнями.",
+      "extra": {
+        "flavor": "Она летит туда, где встаёт солнце, даже если ты просил обратного.",
+        "color": "#B8733A",
+        "trim": "#F1D08A",
+        "glyph": "broom-2",
+        "variant": 2
+      },
+      "targetFile": "public/items/broom-herald.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a light dawn-themed broom with a warm copper ferrule and fluffy amber-gold bristles, polished reddish-brown wood (#B8733A) with pale gold trim (#F1D08A), tiny sunrise glow, diagonal lower-left to upper-right, full broom visible, common-rarity collectible with #B8733A main color and #F1D08A trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-common-ash",
+      "category": "collectible-item",
+      "gameId": "broom-common-ash",
+      "itemType": "broom",
+      "rarity": "common",
+      "name": "Учебная метла «Ясеневая искра»",
+      "subtitle": "Метла · Обычный",
+      "description": "Учебная метла «Ясеневая искра» — лёгкая метла с удобной рукоятью и послушной кистью.",
+      "extra": {
+        "flavor": "Ясеневая искра — простая форма, тёплый характер.",
+        "color": "#7A5A3E",
+        "trim": "#E7D2A8",
+        "glyph": "broom-3",
+        "variant": 3
+      },
+      "targetFile": "public/items/broom-common-ash.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a simple practical student broom of light ash wood (#7A5A3E) with cream binding (#E7D2A8) and neat obedient bristles, a small amber spark at the tip, diagonal lower-left to upper-right, full broom visible, common-rarity collectible with #7A5A3E main color and #E7D2A8 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-common-reed",
+      "category": "collectible-item",
+      "gameId": "broom-common-reed",
+      "itemType": "broom",
+      "rarity": "common",
+      "name": "Учебная метла «Тростниковый ветер»",
+      "subtitle": "Метла · Обычный",
+      "description": "Учебная метла «Тростниковый ветер» — лёгкая метла с удобной рукоятью и послушной кистью.",
+      "extra": {
+        "flavor": "Тростниковый ветер — всегда выручит в нужный момент.",
+        "color": "#8C6B45",
+        "trim": "#D7D2B0",
+        "glyph": "broom-4",
+        "variant": 4
+      },
+      "targetFile": "public/items/broom-common-reed.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a simple reed-brown student broom (#8C6B45) with pale straw binding (#D7D2B0) and a tidy windswept bristle tail, a slight breeze swirl, diagonal lower-left to upper-right, full broom visible, common-rarity collectible with #8C6B45 main color and #D7D2B0 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-compass",
+      "category": "collectible-item",
+      "gameId": "artifact-compass",
+      "itemType": "artifact",
+      "rarity": "common",
+      "name": "Полуночный компас",
+      "subtitle": "Артефакт · Обычный",
+      "description": "Карманный компас, стрелка которого всегда указывает на ближайшее приключение.",
+      "extra": {
+        "flavor": "Даже в тумане он знает, куда идти.",
+        "color": "#8C6B45",
+        "trim": "#E8C98A",
+        "glyph": "compass",
+        "variant": 1
+      },
+      "targetFile": "public/items/artifact-compass.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a palm-sized antique brass pocket compass (#8C6B45 body, #E8C98A trim) with a deep midnight-blue dial, glowing golden needle pointing toward adventure, small constellation engravings, open lid, floating gently, common-rarity collectible with #8C6B45 main color and #E8C98A trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-lantern",
+      "category": "collectible-item",
+      "gameId": "artifact-lantern",
+      "itemType": "artifact",
+      "rarity": "common",
+      "name": "Фонарь-светлячок",
+      "subtitle": "Артефакт · Обычный",
+      "description": "Тёплый фонарик с живым огоньком внутри. Светит ровно столько, сколько нужно.",
+      "extra": {
+        "flavor": "Огонёк не любит, когда его торопят.",
+        "color": "#C9A36B",
+        "trim": "#FFF0B8",
+        "glyph": "lantern",
+        "variant": 2
+      },
+      "targetFile": "public/items/artifact-lantern.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small warm brass-and-wood lantern (#C9A36B) with a living firefly-like flame (#FFF0B8) glowing inside glass, tiny sparkles, cozy magical artifact, common-rarity collectible with #C9A36B main color and #FFF0B8 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-inkwell",
+      "category": "collectible-item",
+      "gameId": "artifact-inkwell",
+      "itemType": "artifact",
+      "rarity": "common",
+      "name": "Чернильница первокурсника",
+      "subtitle": "Артефакт · Обычный",
+      "description": "Небольшая чернильница с чернилами цвета ночного неба. Конспекты в ней получаются аккуратнее.",
+      "extra": {
+        "flavor": "Первая клякса — тоже начало пути.",
+        "color": "#4F5B8C",
+        "trim": "#D6B77A",
+        "glyph": "inkwell",
+        "variant": 3
+      },
+      "targetFile": "public/items/artifact-inkwell.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small elegant glass inkwell with midnight-blue ink (#4F5B8C) and an ornate pale-gold brass collar (#D6B77A), a quill resting beside it, tiny starry glint in the ink, common-rarity collectible with #4F5B8C main color and #D6B77A trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-bell",
+      "category": "collectible-item",
+      "gameId": "artifact-bell",
+      "itemType": "artifact",
+      "rarity": "common",
+      "name": "Колокольчик-талисман",
+      "subtitle": "Артефакт · Обычный",
+      "description": "Тихий колокольчик на шнурке. Звенит только тогда, когда рядом случается что-то важное.",
+      "extra": {
+        "flavor": "Его слышат не уши, а сердце.",
+        "color": "#7A8B6A",
+        "trim": "#F2D58A",
+        "glyph": "bell",
+        "variant": 4
+      },
+      "targetFile": "public/items/artifact-bell.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small silver-green hand bell talisman (#7A8B6A) on a braided cord with a warm gold clapper (#F2D58A), faint sound ripples and tiny sparkles, delicate engraved vine pattern, common-rarity collectible with #7A8B6A main color and #F2D58A trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-paper-crane",
+      "category": "collectible-item",
+      "gameId": "pet-paper-crane",
+      "itemType": "pet",
+      "rarity": "common",
+      "name": "Бумажный журавлик",
+      "subtitle": "Питомец · Обычный",
+      "description": "Маленький оригами-журавлик, который складывает крылья, когда вы рядом, и любит сидеть на краю чернильницы.",
+      "extra": {
+        "flavor": "Он не умеет говорить, зато отлично умеет возвращаться.",
+        "color": "#F4E6C8",
+        "glyph": "crane",
+        "variant": 1
+      },
+      "targetFile": "public/items/pet-paper-crane.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small origami paper crane made of warm cream parchment (#F4E6C8) with softly folded wings, tiny golden eye dots, floating with subtle magical glow, charming and delicate, common-rarity collectible with #F4E6C8 main color. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-common-sparrow",
+      "category": "collectible-item",
+      "gameId": "pet-common-sparrow",
+      "itemType": "pet",
+      "rarity": "common",
+      "name": "Домовый воробей",
+      "subtitle": "Питомец · Обычный",
+      "description": "Домовый воробей — маленький спутник, который всегда рядом и умеет удивлять.",
+      "extra": {
+        "flavor": "Домовый воробей — уют и лёгкость в каждой детали.",
+        "color": "#B99A7A",
+        "trim": "#E8D8BC",
+        "glyph": "sparrow",
+        "variant": 2
+      },
+      "targetFile": "public/items/pet-common-sparrow.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small fluffy house sparrow with warm brown and cream feathers (#B99A7A, #E8D8BC), bright curious eyes, tiny wings slightly open, hovering with gentle golden rim light, common-rarity collectible with #B99A7A main color and #E8D8BC trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-common-moth",
+      "category": "collectible-item",
+      "gameId": "pet-common-moth",
+      "itemType": "pet",
+      "rarity": "common",
+      "name": "Тихий мотылёк",
+      "subtitle": "Питомец · Обычный",
+      "description": "Тихий мотылёк — маленький спутник, который всегда рядом и умеет удивлять.",
+      "extra": {
+        "flavor": "Тихий мотылёк — первый шаг к большим чудесам.",
+        "color": "#D8C7E8",
+        "trim": "#F4EAFF",
+        "glyph": "moth",
+        "variant": 3
+      },
+      "targetFile": "public/items/pet-common-moth.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a quiet dreamy moth with soft lavender-white wings (#D8C7E8, #F4EAFF), delicate wing dust pattern, gentle glowing wing edges, hovering, common-rarity collectible with #D8C7E8 main color and #F4EAFF trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-common-turtle",
+      "category": "collectible-item",
+      "gameId": "pet-common-turtle",
+      "itemType": "pet",
+      "rarity": "common",
+      "name": "Садовая черепашка",
+      "subtitle": "Питомец · Обычный",
+      "description": "Садовая черепашка — маленький спутник, который всегда рядом и умеет удивлять.",
+      "extra": {
+        "flavor": "Садовая черепашка — тихая гордость начинающего волшебника.",
+        "color": "#9DB37A",
+        "trim": "#DDE8B8",
+        "glyph": "turtle",
+        "variant": 4
+      },
+      "targetFile": "public/items/pet-common-turtle.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small garden turtle with an olive-moss shell (#9DB37A) and pale cream underside (#DDE8B8), tiny bright eyes, gentle magical glow, friendly pose, common-rarity collectible with #9DB37A main color and #DDE8B8 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-azure",
+      "category": "collectible-item",
+      "gameId": "broom-azure",
+      "itemType": "broom",
+      "rarity": "elite",
+      "name": "Метла «Лазурный вихрь»",
+      "subtitle": "Метла · Элитный",
+      "description": "Стройная гоночная метла с синей лакированной рукоятью. Разворачивается быстрее, чем успеваешь передумать.",
+      "extra": {
+        "flavor": "Ветер не догоняет её — он просто летит рядом из уважения.",
+        "color": "#3E7BD6",
+        "trim": "#CFE3FF",
+        "glyph": "broom-1",
+        "variant": 1
+      },
+      "targetFile": "public/items/broom-azure.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a sleek racing broom with a glossy cobalt-blue lacquered shaft (#3E7BD6) and silver-blue trim (#CFE3FF), streamlined bristles with wind wisps, silver footrests, dynamic diagonal lower-left to upper-right, full broom visible, elite-rarity collectible with #3E7BD6 main color and #CFE3FF trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-jade",
+      "category": "collectible-item",
+      "gameId": "broom-jade",
+      "itemType": "broom",
+      "rarity": "elite",
+      "name": "Метла «Нефритовый сквозняк»",
+      "subtitle": "Метла · Элитный",
+      "description": "Метла «Нефритовый сквозняк» — лёгкая метла с удобной рукоятью и послушной кистью.",
+      "extra": {
+        "flavor": "Нефритовый сквозняк — с ней любой день чуть ярче.",
+        "color": "#2C7A65",
+        "trim": "#B9EFD9",
+        "glyph": "broom-2",
+        "variant": 2
+      },
+      "targetFile": "public/items/broom-jade.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. an elegant lightweight broom of deep jade-green lacquered wood (#2C7A65) with pale mint trim (#B9EFD9), translucent green bristles, a swirl of fresh wind, diagonal lower-left to upper-right, full broom visible, elite-rarity collectible with #2C7A65 main color and #B9EFD9 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-copper",
+      "category": "collectible-item",
+      "gameId": "broom-copper",
+      "itemType": "broom",
+      "rarity": "elite",
+      "name": "Метла «Медный вихрь»",
+      "subtitle": "Метла · Элитный",
+      "description": "Метла «Медный вихрь» — лёгкая метла с удобной рукоятью и послушной кистью.",
+      "extra": {
+        "flavor": "Медный вихрь — выбор тех, кто замечает детали.",
+        "color": "#8A5630",
+        "trim": "#F0C088",
+        "glyph": "broom-3",
+        "variant": 3
+      },
+      "targetFile": "public/items/broom-copper.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. an elite copper-bound broom with burnished copper shaft (#8A5630) and warm gold trim (#F0C088), ribbed copper ferrule, finely layered bristles, subtle ember glow, diagonal lower-left to upper-right, full broom visible, elite-rarity collectible with #8A5630 main color and #F0C088 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-silver",
+      "category": "collectible-item",
+      "gameId": "broom-silver",
+      "itemType": "broom",
+      "rarity": "elite",
+      "name": "Метла «Серебряный росчерк»",
+      "subtitle": "Метла · Элитный",
+      "description": "Метла «Серебряный росчерк» — лёгкая метла с удобной рукоятью и послушной кистью.",
+      "extra": {
+        "flavor": "Серебряный росчерк — скромное сокровище коллекционера.",
+        "color": "#66758F",
+        "trim": "#E1E8F7",
+        "glyph": "broom-4",
+        "variant": 4
+      },
+      "targetFile": "public/items/broom-silver.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a graceful silver-grey broom (#66758F) with icy white-silver trim (#E1E8F7), slim polished shaft and silky bristles with moonlight sheen, diagonal lower-left to upper-right, full broom visible, elite-rarity collectible with #66758F main color and #E1E8F7 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-sextant",
+      "category": "collectible-item",
+      "gameId": "artifact-sextant",
+      "itemType": "artifact",
+      "rarity": "elite",
+      "name": "Морской секстант",
+      "subtitle": "Артефакт · Элитный",
+      "description": "Латунный секстант с синими линзами: измеряет не только углы, но и удачу.",
+      "extra": {
+        "flavor": "По звёздам и волнам — к верной цели.",
+        "color": "#3E7BD6",
+        "trim": "#CFE3FF",
+        "glyph": "compass",
+        "variant": 1
+      },
+      "targetFile": "public/items/artifact-sextant.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. an ornate brass nautical sextant with deep blue lenses (#3E7BD6, #CFE3FF), engraved star charts, a tiny glowing navigational gem, held at an elegant angle, elite-rarity collectible with #3E7BD6 main color and #CFE3FF trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-key",
+      "category": "collectible-item",
+      "gameId": "artifact-key",
+      "itemType": "artifact",
+      "rarity": "elite",
+      "name": "Ключ тёплых дверей",
+      "subtitle": "Артефакт · Элитный",
+      "description": "Старинный ключ, который всегда находит дверь, за которой ждут друзья.",
+      "extra": {
+        "flavor": "Не все двери заперты на самом деле.",
+        "color": "#8A5630",
+        "trim": "#F0C088",
+        "glyph": "key",
+        "variant": 2
+      },
+      "targetFile": "public/items/artifact-key.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. an old warm copper-brass key (#8A5630, #F0C088) with an intricate heart-shaped bow and glowing warm edges, small magical sparks, a sense of finding a friendly door, elite-rarity collectible with #8A5630 main color and #F0C088 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-mirror",
+      "category": "collectible-item",
+      "gameId": "artifact-mirror",
+      "itemType": "artifact",
+      "rarity": "elite",
+      "name": "Зеркальце тумана",
+      "subtitle": "Артефакт · Элитный",
+      "description": "Овальное зеркальце в речной оправе. Показывает не отражение, а то, что хочется найти.",
+      "extra": {
+        "flavor": "Туман прячет лица, но не мысли.",
+        "color": "#3D7C8A",
+        "trim": "#B7E3DF",
+        "glyph": "mirror",
+        "variant": 3
+      },
+      "targetFile": "public/items/artifact-mirror.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. an oval hand mirror with a carved river-teal frame (#3D7C8A) and pale aqua trim (#B7E3DF), mist swirling inside the glass and a faint starry reflection, elegant magical artifact, elite-rarity collectible with #3D7C8A main color and #B7E3DF trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-feather",
+      "category": "collectible-item",
+      "gameId": "artifact-feather",
+      "itemType": "artifact",
+      "rarity": "elite",
+      "name": "Перо попутного ветра",
+      "subtitle": "Артефакт · Элитный",
+      "description": "Серебристое перо, которое тихо подсказывает, откуда подует ветер.",
+      "extra": {
+        "flavor": "Лёгкое, как обещание хорошей погоды.",
+        "color": "#5C6B8A",
+        "trim": "#D7E3FA",
+        "glyph": "feather",
+        "variant": 4
+      },
+      "targetFile": "public/items/artifact-feather.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a long silver-blue feather (#5C6B8A, #D7E3FA) with fine barbs, soft wind swirls around it, gentle luminous tip, floating upright, elite-rarity collectible with #5C6B8A main color and #D7E3FA trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-glass-swallow",
+      "category": "collectible-item",
+      "gameId": "pet-glass-swallow",
+      "itemType": "pet",
+      "rarity": "elite",
+      "name": "Хрустальная ласточка",
+      "subtitle": "Питомец · Элитный",
+      "description": "Прозрачная птица из тонкого стекла. Летает бесшумно и звенит, только когда радуется.",
+      "extra": {
+        "flavor": "Её крылья сделаны из звука, который ещё не успел стать словом.",
+        "color": "#BFE6FF",
+        "glyph": "swallow",
+        "variant": 1
+      },
+      "targetFile": "public/items/pet-glass-swallow.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a translucent crystal glass swallow (#BFE6FF) with delicate transparent wings and inner blue glow, tiny musical sparkles, hovering gracefully, elite-rarity collectible with #BFE6FF main color. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-frost-fox",
+      "category": "collectible-item",
+      "gameId": "pet-frost-fox",
+      "itemType": "pet",
+      "rarity": "elite",
+      "name": "Снежная лисичка",
+      "subtitle": "Питомец · Элитный",
+      "description": "Снежная лисичка — маленький спутник, который всегда рядом и умеет удивлять.",
+      "extra": {
+        "flavor": "Снежная лисичка — ветер перемен будто играет с ней.",
+        "color": "#D9ECFF",
+        "trim": "#FFFFFF",
+        "glyph": "fox",
+        "variant": 2
+      },
+      "targetFile": "public/items/pet-frost-fox.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a tiny snow-white frost fox with pale ice-blue fur tips (#D9ECFF, #FFFFFF), tiny frost sparkles and a soft snowy aura, cute but semi-realistic, curled fluffy tail, elite-rarity collectible with #D9ECFF main color and #FFFFFF trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-amber-owl",
+      "category": "collectible-item",
+      "gameId": "pet-amber-owl",
+      "itemType": "pet",
+      "rarity": "elite",
+      "name": "Янтарная сова",
+      "subtitle": "Питомец · Элитный",
+      "description": "Янтарная сова — маленький спутник, который всегда рядом и умеет удивлять.",
+      "extra": {
+        "flavor": "Янтарная сова — уверенность в каждом движении.",
+        "color": "#E8B45A",
+        "trim": "#FFE8B0",
+        "glyph": "owl",
+        "variant": 3
+      },
+      "targetFile": "public/items/pet-amber-owl.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small amber-gold owl (#E8B45A, #FFE8B0) with luminous honey-colored feathers, large wise eyes, tiny glowing ember motes, perched pose, elite-rarity collectible with #E8B45A main color and #FFE8B0 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-mint-frog",
+      "category": "collectible-item",
+      "gameId": "pet-mint-frog",
+      "itemType": "pet",
+      "rarity": "elite",
+      "name": "Мятный древолаз",
+      "subtitle": "Питомец · Элитный",
+      "description": "Мятный древолаз — маленький спутник, который всегда рядом и умеет удивлять.",
+      "extra": {
+        "flavor": "Мятный древолаз — редкий гость в сундуках, частый — в мечтах.",
+        "color": "#8FDDB8",
+        "trim": "#E1FFF0",
+        "glyph": "frog",
+        "variant": 4
+      },
+      "targetFile": "public/items/pet-mint-frog.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small mint-green tree frog (#8FDDB8, #E1FFF0) with glossy smooth skin, tiny friendly eyes, a faint dew glow, sitting on a tiny leaf, elite-rarity collectible with #8FDDB8 main color and #E1FFF0 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-starfall",
+      "category": "collectible-item",
+      "gameId": "broom-starfall",
+      "itemType": "broom",
+      "rarity": "mythic",
+      "name": "Метла «Звездопад»",
+      "subtitle": "Метла · Мифический",
+      "description": "Мифическая метла академии: тёмное древко в золотых созвездиях и кисть, рассыпающая искры при каждом взмахе.",
+      "extra": {
+        "flavor": "Когда она взлетает, над башнями на миг становится светлее.",
+        "color": "#3B2F78",
+        "trim": "#FFE08A",
+        "glyph": "broom-1",
+        "variant": 1
+      },
+      "targetFile": "public/items/broom-starfall.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a mythic celestial broom with a dark violet shaft (#3B2F78) inlaid with golden constellations (#FFE08A), bristles scattering glowing stardust and tiny stars, dramatic magical aura, diagonal lower-left to upper-right, full broom visible, mythic-rarity collectible with #3B2F78 main color and #FFE08A trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-sun",
+      "category": "collectible-item",
+      "gameId": "broom-sun",
+      "itemType": "broom",
+      "rarity": "mythic",
+      "name": "Метла «Солнечный шквал»",
+      "subtitle": "Метла · Мифический",
+      "description": "Метла «Солнечный шквал» — лёгкая метла с удобной рукоятью и послушной кистью.",
+      "extra": {
+        "flavor": "Солнечный шквал — золотое сияние и древняя тайна.",
+        "color": "#9A4A1E",
+        "trim": "#FFE6A8",
+        "glyph": "broom-2",
+        "variant": 2
+      },
+      "targetFile": "public/items/broom-sun.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a mythic radiant broom with a burnished amber-gold shaft (#9A4A1E, #FFE6A8), sunburst ornament at the ferrule, golden bristles flowing like flame, warm radiant glow, diagonal lower-left to upper-right, full broom visible, mythic-rarity collectible with #9A4A1E main color and #FFE6A8 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-void",
+      "category": "collectible-item",
+      "gameId": "broom-void",
+      "itemType": "broom",
+      "rarity": "mythic",
+      "name": "Метла «Тёмная комета»",
+      "subtitle": "Метла · Мифический",
+      "description": "Метла «Тёмная комета» — лёгкая метла с удобной рукоятью и послушной кистью.",
+      "extra": {
+        "flavor": "Тёмная комета — кажется, время вокруг неё замедляет шаг.",
+        "color": "#221B4A",
+        "trim": "#9FD6FF",
+        "glyph": "broom-3",
+        "variant": 3
+      },
+      "targetFile": "public/items/broom-void.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a mythic mysterious broom with a near-black indigo shaft (#221B4A) and icy blue starlight trim (#9FD6FF), bristles trailing a dark comet tail with cyan sparks, diagonal lower-left to upper-right, full broom visible, mythic-rarity collectible with #221B4A main color and #9FD6FF trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-broom-crown",
+      "category": "collectible-item",
+      "gameId": "broom-crown",
+      "itemType": "broom",
+      "rarity": "mythic",
+      "name": "Метла «Королевский шлейф»",
+      "subtitle": "Метла · Мифический",
+      "description": "Метла «Королевский шлейф» — лёгкая метла с удобной рукоятью и послушной кистью.",
+      "extra": {
+        "flavor": "Королевский шлейф — вещь, которую запоминают навсегда.",
+        "color": "#5E1B2E",
+        "trim": "#FFD48A",
+        "glyph": "broom-4",
+        "variant": 4
+      },
+      "targetFile": "public/items/broom-crown.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a mythic regal broom with a deep wine-crimson shaft (#5E1B2E) and rich gold trim (#FFD48A), crown-like filigree at the grip, long velvet-gold bristles trailing like a royal train, diagonal lower-left to upper-right, full broom visible, mythic-rarity collectible with #5E1B2E main color and #FFD48A trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-mythic-crown",
+      "category": "collectible-item",
+      "gameId": "artifact-mythic-crown",
+      "itemType": "artifact",
+      "rarity": "mythic",
+      "name": "Венец звёздного часа",
+      "subtitle": "Артефакт · Мифический",
+      "description": "Тонкий венец из тёмного золота: на его зубцах застыли настоящие звёзды.",
+      "extra": {
+        "flavor": "Час, когда небо склоняется к тебе.",
+        "color": "#2C235E",
+        "trim": "#F0D48A",
+        "glyph": "crown",
+        "variant": 1
+      },
+      "targetFile": "public/items/artifact-mythic-crown.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a delicate dark-gold crown (#2C235E, #F0D48A) with real tiny stars frozen on its points, floating in a soft indigo aura, regal and arcane, mythic-rarity collectible with #2C235E main color and #F0D48A trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-mythic-heart",
+      "category": "collectible-item",
+      "gameId": "artifact-mythic-heart",
+      "itemType": "artifact",
+      "rarity": "mythic",
+      "name": "Сердце солнечной короны",
+      "subtitle": "Артефакт · Мифический",
+      "description": "Пылающий кристалл в золотой оправе, хранящий тепло полуденного солнца.",
+      "extra": {
+        "flavor": "Свет, который невозможно погасить.",
+        "color": "#8E4A1D",
+        "trim": "#FFE29A",
+        "glyph": "orb",
+        "variant": 2
+      },
+      "targetFile": "public/items/artifact-mythic-heart.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a blazing amber-gold crystal heart (#8E4A1D, #FFE29A) set in ornate golden filigree, glowing from within like noon sunlight, floating, mythic-rarity collectible with #8E4A1D main color and #FFE29A trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-mythic-eye",
+      "category": "collectible-item",
+      "gameId": "artifact-mythic-eye",
+      "itemType": "artifact",
+      "rarity": "mythic",
+      "name": "Око бездонного неба",
+      "subtitle": "Артефакт · Мифический",
+      "description": "Тёмный амулет с голубым зрачком, в котором отражаются далёкие галактики.",
+      "extra": {
+        "flavor": "Бездна тоже умеет смотреть с нежностью.",
+        "color": "#161B4A",
+        "trim": "#8EE7FF",
+        "glyph": "eye",
+        "variant": 3
+      },
+      "targetFile": "public/items/artifact-mythic-eye.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a dark obsidian amulet with a luminous cyan-blue eye pupil (#161B4A, #8EE7FF) reflecting distant galaxies, silver-gold rim, mysterious cosmic aura, mythic-rarity collectible with #161B4A main color and #8EE7FF trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-artifact-mythic-comet",
+      "category": "collectible-item",
+      "gameId": "artifact-mythic-comet",
+      "itemType": "artifact",
+      "rarity": "mythic",
+      "name": "Комета алой зари",
+      "subtitle": "Артефакт · Мифический",
+      "description": "Алый кристалл с золотым хвостом, оставшийся от самой яркой кометы сезона.",
+      "extra": {
+        "flavor": "За ней всегда тянется рассвет.",
+        "color": "#6B1730",
+        "trim": "#FFD38A",
+        "glyph": "comet",
+        "variant": 4
+      },
+      "targetFile": "public/items/artifact-mythic-comet.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a crimson-red crystal (#6B1730) with a sweeping golden comet tail (#FFD38A), glowing embers around it, dynamic diagonal composition, mythic-rarity collectible with #6B1730 main color and #FFD38A trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-phoenix",
+      "category": "collectible-item",
+      "gameId": "pet-phoenix",
+      "itemType": "pet",
+      "rarity": "mythic",
+      "name": "Феникс «Аврора»",
+      "subtitle": "Питомец · Мифический",
+      "description": "Мифический питомец академии. Перья цвета рассвета вспыхивают, когда он расправляет крылья, а рядом с ним любая неудача кажется началом нового дня.",
+      "extra": {
+        "flavor": "Аврора не обещает, что будет легко. Она обещает, что рассвет придёт.",
+        "color": "#FFB347",
+        "glyph": "phoenix",
+        "variant": 1
+      },
+      "targetFile": "public/items/pet-phoenix.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a majestic small phoenix named Aurora with dawn-colored feathers (#FFB347) blending rose, gold and orange, wings spread, embers and warm sunrise glow, semi-realistic fantasy creature, mythic-rarity collectible with #FFB347 main color. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-gold-griffin",
+      "category": "collectible-item",
+      "gameId": "pet-gold-griffin",
+      "itemType": "pet",
+      "rarity": "mythic",
+      "name": "Золотой грифончик",
+      "subtitle": "Питомец · Мифический",
+      "description": "Золотой грифончик — маленький спутник, который всегда рядом и умеет удивлять.",
+      "extra": {
+        "flavor": "Золотой грифончик — в её глубине мерцает целое созвездие.",
+        "color": "#F2C14E",
+        "trim": "#FFF0B8",
+        "glyph": "griffin",
+        "variant": 2
+      },
+      "targetFile": "public/items/pet-gold-griffin.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small golden griffin cub with a golden eagle head and wings (#F2C14E, #FFF0B8), lion-like body, noble little pose, tiny sun sparkles, mythic-rarity collectible with #F2C14E main color and #FFF0B8 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-celestial-dragon",
+      "category": "collectible-item",
+      "gameId": "pet-celestial-dragon",
+      "itemType": "pet",
+      "rarity": "mythic",
+      "name": "Небесный дракончик",
+      "subtitle": "Питомец · Мифический",
+      "description": "Небесный дракончик — маленький спутник, который всегда рядом и умеет удивлять.",
+      "extra": {
+        "flavor": "Небесный дракончик — о ней поют ветра над башнями.",
+        "color": "#8EA4F2",
+        "trim": "#E4EBFF",
+        "glyph": "dragon",
+        "variant": 3
+      },
+      "targetFile": "public/items/pet-celestial-dragon.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small celestial dragon with periwinkle-blue scales (#8EA4F2, #E4EBFF), tiny translucent wings, a constellation pattern on its flank, floating amid stardust, mythic-rarity collectible with #8EA4F2 main color and #E4EBFF trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "item-pet-emerald-serpent",
+      "category": "collectible-item",
+      "gameId": "pet-emerald-serpent",
+      "itemType": "pet",
+      "rarity": "mythic",
+      "name": "Изумрудный крылатый змей",
+      "subtitle": "Питомец · Мифический",
+      "description": "Изумрудный крылатый змей — маленький спутник, который всегда рядом и умеет удивлять.",
+      "extra": {
+        "flavor": "Изумрудный крылатый змей — высшая ступень волшебной коллекции.",
+        "color": "#4FC7A0",
+        "trim": "#D7FFF0",
+        "glyph": "serpent",
+        "variant": 4
+      },
+      "targetFile": "public/items/pet-emerald-serpent.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "512x512 или 1024x1024 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small emerald winged serpent (#4FC7A0, #D7FFF0) with delicate feathered wings, bright intelligent eyes, graceful S-curve pose, soft emerald glow, mythic-rarity collectible with #4FC7A0 main color and #D7FFF0 trim. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "chest-travel",
+      "category": "chest",
+      "gameId": "travel",
+      "state": "closed",
+      "name": "Дорожный сундук",
+      "subtitle": "Первый шаг в коллекцию",
+      "description": "Дорожный сундук: 85% обычных, 14% элитных и 1% мифических находок.",
+      "extra": {
+        "accent": "#8FD3C0",
+        "sources": [
+          "Приветственный подарок",
+          "Серия из 3 дней",
+          "Награда за вход в занятия",
+          "Обмен пыли"
+        ],
+        "probabilities": "Дорожный сундук: 85% обычных, 14% элитных и 1% мифических находок."
+      },
+      "targetFile": "public/chests/travel.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "WebP с прозрачностью, 512-1024 px",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. A modest traveler's chest of warm ash wood with soft teal-mint metal corners and trim (#8FD3C0), worn leather straps, a simple brass clasp and a faint refreshing mint glow, closed lid, slightly angled three-quarter front view, main glow color #8FD3C0. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "chest-travel-open",
+      "category": "chest-animation-keyframe",
+      "gameId": "travel",
+      "state": "open-burst",
+      "name": "Дорожный сундук — открытый (кадр для анимации)",
+      "subtitle": "Кадр «сундук открыт, из него льётся свет»",
+      "description": "Дорожный сундук: открытая крышка и магическая вспышка. Использовать вместе с закрытым кадром для CSS/JS-анимации открытия.",
+      "extra": {
+        "accent": "#8FD3C0",
+        "animationHint": "closed -> open burst; optional 4-frame sprite sheet 1024x1024 (4 columns) with same framing"
+      },
+      "targetFile": "public/chests/travel-open.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "WebP с прозрачностью, 512-1024 px",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. The same modest ash-wood traveler's chest with teal-mint metal trim (#8FD3C0), lid open, a soft fresh mint-gold magical light and a few gentle sparkles rising from inside, empty interior with no objects, slightly angled three-quarter front view, main glow color #8FD3C0. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "chest-forged",
+      "category": "chest",
+      "gameId": "forged",
+      "state": "closed",
+      "name": "Кованый сундук",
+      "subtitle": "Награда за упорство",
+      "description": "Кованый сундук: 50% обычных, 40% элитных и 10% мифических находок.",
+      "extra": {
+        "accent": "#E8B45A",
+        "sources": [
+          "Серия входов",
+          "Приглашение друга",
+          "Покупка за Telegram Stars",
+          "Обмен пыли"
+        ],
+        "probabilities": "Кованый сундук: 50% обычных, 40% элитных и 10% мифических находок."
+      },
+      "targetFile": "public/chests/forged.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "WebP с прозрачностью, 512-1024 px",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. An ornate forged chest of dark wood and blackened iron with antique-gold trim (#E8B45A), rivets, hammered metal plates, a sturdy golden lock and a warm ember glow from within the seams, closed lid, slightly angled three-quarter front view, main glow color #E8B45A. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "chest-forged-open",
+      "category": "chest-animation-keyframe",
+      "gameId": "forged",
+      "state": "open-burst",
+      "name": "Кованый сундук — открытый (кадр для анимации)",
+      "subtitle": "Кадр «сундук открыт, из него льётся свет»",
+      "description": "Кованый сундук: открытая крышка и магическая вспышка. Использовать вместе с закрытым кадром для CSS/JS-анимации открытия.",
+      "extra": {
+        "accent": "#E8B45A",
+        "animationHint": "closed -> open burst; optional 4-frame sprite sheet 1024x1024 (4 columns) with same framing"
+      },
+      "targetFile": "public/chests/forged-open.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "WebP с прозрачностью, 512-1024 px",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. The same ornate dark wood and blackened iron chest with antique-gold trim (#E8B45A), lid open, a warm golden ember glow and a burst of small magical sparks rising from inside, empty interior with no objects, slightly angled three-quarter front view, main glow color #E8B45A. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "chest-star",
+      "category": "chest",
+      "gameId": "star",
+      "state": "closed",
+      "name": "Звёздный сундук",
+      "subtitle": "Когда небо особенно щедро",
+      "description": "Звёздный сундук: 0% обычных, 70% элитных и 30% мифических находок. Каждый 5-й сундук гарантирует мифический предмет.",
+      "extra": {
+        "accent": "#8EA4F2",
+        "sources": [
+          "Серия из 14 дней",
+          "Серия из 28 дней",
+          "Покупка за Telegram Stars",
+          "Обмен пыли"
+        ],
+        "probabilities": "Звёздный сундук: 0% обычных, 70% элитных и 30% мифических находок. Каждый 5-й сундук гарантирует мифический предмет."
+      },
+      "targetFile": "public/chests/star.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "WebP с прозрачностью, 512-1024 px",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. A celestial midnight-blue chest with silver and gold star ornaments, glowing indigo-blue trim (#8EA4F2), a crystal star-shaped lock and a soft constellation aura with tiny floating stars, closed lid, slightly angled three-quarter front view, main glow color #8EA4F2. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "chest-star-open",
+      "category": "chest-animation-keyframe",
+      "gameId": "star",
+      "state": "open-burst",
+      "name": "Звёздный сундук — открытый (кадр для анимации)",
+      "subtitle": "Кадр «сундук открыт, из него льётся свет»",
+      "description": "Звёздный сундук: открытая крышка и магическая вспышка. Использовать вместе с закрытым кадром для CSS/JS-анимации открытия.",
+      "extra": {
+        "accent": "#8EA4F2",
+        "animationHint": "closed -> open burst; optional 4-frame sprite sheet 1024x1024 (4 columns) with same framing"
+      },
+      "targetFile": "public/chests/star-open.webp",
+      "generateSize": "1024x1024 (1:1)",
+      "finalSize": "WebP с прозрачностью, 512-1024 px",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. The same celestial midnight-blue chest with silver and gold stars and indigo-blue trim (#8EA4F2), lid open, a radiant blue-gold starlight burst and tiny stars rising from inside, empty interior with no objects, slightly angled three-quarter front view, main glow color #8EA4F2. Centered, full object visible with 8% margin on every side, isolated on a clean transparent background (PNG/WebP with alpha), high-end mobile game collectible asset, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-mint",
+      "category": "potion-ingredient",
+      "gameId": "mint",
+      "name": "Мята-туманница",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #7AD6A4. Глиф: leaf.",
+      "extra": {
+        "color": "#7AD6A4",
+        "glyph": "leaf"
+      },
+      "targetFile": "public/ingredients/mint.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a fresh sprig of pale green mint with dewy leaves and soft wisps of cool fog (#7AD6A4), magical herb, delicate veins and tiny dew drops, dominant color #7AD6A4. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-ember",
+      "category": "potion-ingredient",
+      "gameId": "ember",
+      "name": "Тлеющий уголёк",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #FF8A5C. Глиф: ember.",
+      "extra": {
+        "color": "#FF8A5C",
+        "glyph": "ember"
+      },
+      "targetFile": "public/ingredients/ember.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small smoldering charcoal chunk with glowing orange cracks and a tiny curling wisp of smoke (#FF8A5C), magical ember, dominant color #FF8A5C. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-dew",
+      "category": "potion-ingredient",
+      "gameId": "dew",
+      "name": "Утренняя роса",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #8FD3E8. Глиф: drop.",
+      "extra": {
+        "color": "#8FD3E8",
+        "glyph": "drop"
+      },
+      "targetFile": "public/ingredients/dew.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a single luminous crystal-clear morning dew drop resting on a tiny green leaf (#8FD3E8), cool inner glow and tiny highlights, dominant color #8FD3E8. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-root",
+      "category": "potion-ingredient",
+      "gameId": "root",
+      "name": "Корень шептуна",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #C99762. Глиф: root.",
+      "extra": {
+        "color": "#C99762",
+        "glyph": "root"
+      },
+      "targetFile": "public/ingredients/root.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a twisted ancient brown root with small branching tendrils and a faint earthy glow (#C99762), magical root, dominant color #C99762. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-mushroom",
+      "category": "potion-ingredient",
+      "gameId": "mushroom",
+      "name": "Шляпка полуночницы",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #B591E8. Глиф: mushroom.",
+      "extra": {
+        "color": "#B591E8",
+        "glyph": "mushroom"
+      },
+      "targetFile": "public/ingredients/mushroom.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small purple midnight mushroom with a luminous spotted cap and delicate pale stem (#B591E8), magical fungus, soft violet glow, dominant color #B591E8. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-berry",
+      "category": "potion-ingredient",
+      "gameId": "berry",
+      "name": "Ягода зарянки",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #F27A8A. Глиф: berry.",
+      "extra": {
+        "color": "#F27A8A",
+        "glyph": "berry"
+      },
+      "targetFile": "public/ingredients/berry.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a cluster of bright red-pink forest berries on a tiny twig with one green leaf (#F27A8A), juicy highlights and a faint magical shimmer, dominant color #F27A8A. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-crystal",
+      "category": "potion-ingredient",
+      "gameId": "crystal",
+      "name": "Осколок льда",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #A9D8F5. Глиф: crystal.",
+      "extra": {
+        "color": "#A9D8F5",
+        "glyph": "crystal"
+      },
+      "targetFile": "public/ingredients/crystal.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a sharp translucent shard of pale blue ice (#A9D8F5) with faceted edges, frosty mist and cold inner glow, magical ice crystal, dominant color #A9D8F5. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-feather",
+      "category": "potion-ingredient",
+      "gameId": "feather",
+      "name": "Перо ветра",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #E8D9B8. Глиф: feather.",
+      "extra": {
+        "color": "#E8D9B8",
+        "glyph": "feather"
+      },
+      "targetFile": "public/ingredients/feather.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a soft cream-colored wind feather with delicate barbs and a faint airy swirl around it (#E8D9B8), magical feather, dominant color #E8D9B8. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-petal",
+      "category": "potion-ingredient",
+      "gameId": "petal",
+      "name": "Лепесток огнецвета",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #F2A65C. Глиф: flower.",
+      "extra": {
+        "color": "#F2A65C",
+        "glyph": "flower"
+      },
+      "targetFile": "public/ingredients/petal.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a single glowing orange fireflower petal with delicate veins and a tiny warm ember light (#F2A65C), magical petal, dominant color #F2A65C. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-thorn",
+      "category": "potion-ingredient",
+      "gameId": "thorn",
+      "name": "Шип дикого тёрна",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #9AA678. Глиф: thorn.",
+      "extra": {
+        "color": "#9AA678",
+        "glyph": "thorn"
+      },
+      "targetFile": "public/ingredients/thorn.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a curved dark olive-green wild thorn with a sharp tip and small attached leaf (#9AA678), magical thorned twig, dominant color #9AA678. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-moss",
+      "category": "potion-ingredient",
+      "gameId": "moss",
+      "name": "Мох тихой заводи",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #7FAE7A. Глиф: moss.",
+      "extra": {
+        "color": "#7FAE7A",
+        "glyph": "moss"
+      },
+      "targetFile": "public/ingredients/moss.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small rounded clump of soft moss with tiny leaves and a faint pond-green glow (#7FAE7A), magical moss, dominant color #7FAE7A. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "ingredient-amber",
+      "category": "potion-ingredient",
+      "gameId": "amber",
+      "name": "Янтарная слеза",
+      "subtitle": "Ингредиент зельеварения",
+      "description": "Ингредиент для зельеварения в Академии Полуночного Колокола. Цвет: #E8B86A. Глиф: amber.",
+      "extra": {
+        "color": "#E8B86A",
+        "glyph": "amber"
+      },
+      "targetFile": "public/ingredients/amber.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a golden amber teardrop with a tiny suspended spark inside, translucent honey-colored glow (#E8B86A), magical amber tear, dominant color #E8B86A. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "potion-sleep",
+      "category": "potion",
+      "gameId": "sleep",
+      "name": "Сонный отвар",
+      "subtitle": "Зелье из рецепта",
+      "description": "Тянет в сон и пахнет прохладной мятой.",
+      "extra": {},
+      "targetFile": "public/potions/sleep.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small round glass potion bottle filled with pale lavender-mint sleepy elixir, a soft cool vapor drifting from the cork, tiny crescent-moon reflection, gentle sleepy glow. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "potion-vigor",
+      "category": "potion",
+      "gameId": "vigor",
+      "name": "Отвар бодрости",
+      "subtitle": "Зелье из рецепта",
+      "description": "Искрится и возвращает ясность мыслей.",
+      "extra": {},
+      "targetFile": "public/potions/vigor.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a small faceted glass potion bottle filled with sparkling golden-cyan energy elixir, bright bubbles and tiny electric sparks, radiant invigorating glow. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "potion-fog",
+      "category": "potion",
+      "gameId": "fog",
+      "name": "Зелье тумана",
+      "subtitle": "Зелье из рецепта",
+      "description": "Густеет на глазах и прячет от чужих взглядов.",
+      "extra": {},
+      "targetFile": "public/potions/fog.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a round glass potion bottle filled with thick swirling grey-blue fog, wisps of mist leaking around the stopper, mysterious cool glow. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    },
+    {
+      "id": "potion-ink",
+      "category": "potion",
+      "gameId": "ink",
+      "name": "Чернильный эликсир",
+      "subtitle": "Зелье из рецепта",
+      "description": "Тёмный, как ночное небо, и стойкий, как клятва.",
+      "extra": {},
+      "targetFile": "public/potions/ink.webp",
+      "generateSize": "512x512 (1:1)",
+      "finalSize": "256x256 или 512x512 WebP, transparent",
+      "status": "missing",
+      "prompt": "STYLE CORE: painterly stylized 3D animated-feature concept art, semi-realistic proportions, rich hand-painted textures, cinematic volumetric lighting, strong value contrast, intricate ornament, crisp focal details, deep indigo shadows with warm gold highlights, magical academy fantasy, high-end game key art, 8k detail, no text. a slender dark glass potion bottle filled with midnight-blue starry ink elixir, tiny constellation sparkles inside the liquid, deep indigo glow. Centered, isolated on a clean transparent background (PNG/WebP with alpha), clean readable game icon at 48-64 px, 1:1 square composition. Negative: flat vector, 2D clipart, emoji, cartoon for kids, chibi, childish doodle, thick uniform outlines, simple shapes, flat colors without shading, cheap mobile game art, plastic toy, oversaturated rainbow, messy composition, distorted anatomy, extra fingers, extra limbs, blurry, low resolution, jpeg artifacts, watermark, signature, logo, UI frame, text, letters, captions, misspelled text, Harry Potter, Hogwarts, Gryffindor, Slytherin, Hufflepuff, Ravenclaw, Quidditch, copied crest, trademark."
+    }
+  ]
+}
