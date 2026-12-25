@@ -13,7 +13,12 @@
           "wands": {
             "rowan-spark": 3,
             "cedar-lantern": 2,
-            "maple-bell": 1
+            "maple-bell": 1,
+            "thorn-herald": 7,
+            "birch-sprout": 7,
+            "elder-swan": 7,
+            "silver-shard": 7,
+            "crimson-feather": 7
           }
         },
         {
@@ -31,7 +36,9 @@
           "wands": {
             "juniper-wind": 3,
             "alder-tide": 2,
-            "willow-moon": 1
+            "willow-moon": 1,
+            "ebony-dusk": 7,
+            "oak-song": 7
           }
         },
         {
@@ -55,7 +62,9 @@
           "wands": {
             "rowan-spark": 3,
             "juniper-wind": 2,
-            "ash-star": 1
+            "ash-star": 1,
+            "thorn-herald": 7,
+            "oak-hearth": 7
           }
         },
         {
@@ -73,7 +82,12 @@
           "wands": {
             "ash-star": 3,
             "willow-moon": 2,
-            "alder-tide": 1
+            "alder-tide": 1,
+            "hazel-coal": 7,
+            "silver-quill": 7,
+            "crimson-bud": 7,
+            "crimson-feather": 7,
+            "hazel-cage": 7
           }
         },
         {
@@ -82,7 +96,8 @@
           "wands": {
             "alder-tide": 3,
             "willow-moon": 2,
-            "juniper-wind": 1
+            "juniper-wind": 1,
+            "elder-swan": 7
           }
         }
       ]
@@ -97,7 +112,9 @@
           "wands": {
             "juniper-wind": 3,
             "rowan-spark": 2,
-            "maple-bell": 1
+            "maple-bell": 1,
+            "hazel-coal": 7,
+            "ebony-dusk": 7
           }
         },
         {
@@ -115,7 +132,9 @@
           "wands": {
             "willow-moon": 3,
             "maple-bell": 2,
-            "birch-sun": 1
+            "birch-sun": 1,
+            "silver-shard": 7,
+            "hazel-cage": 7
           }
         },
         {
@@ -124,7 +143,10 @@
           "wands": {
             "cedar-lantern": 3,
             "maple-bell": 2,
-            "birch-sun": 1
+            "birch-sun": 1,
+            "copper-zenith": 7,
+            "silver-quill": 7,
+            "night-whisper": 7
           }
         }
       ]
@@ -139,7 +161,12 @@
           "wands": {
             "rowan-spark": 3,
             "alder-tide": 1,
-            "cedar-lantern": 1
+            "cedar-lantern": 1,
+            "thorn-herald": 7,
+            "copper-zenith": 7,
+            "birch-sprout": 7,
+            "elder-swan": 7,
+            "oak-song": 7
           }
         },
         {
@@ -157,7 +184,8 @@
           "wands": {
             "ash-star": 3,
             "cedar-lantern": 2,
-            "alder-tide": 1
+            "alder-tide": 1,
+            "crimson-feather": 7
           }
         },
         {
@@ -166,7 +194,8 @@
           "wands": {
             "alder-tide": 3,
             "ash-star": 1,
-            "maple-bell": 1
+            "maple-bell": 1,
+            "night-whisper": 7
           }
         }
       ]
@@ -181,7 +210,10 @@
           "wands": {
             "juniper-wind": 3,
             "rowan-spark": 2,
-            "ash-star": 1
+            "ash-star": 1,
+            "hazel-coal": 7,
+            "silver-quill": 7,
+            "oak-song": 7
           }
         },
         {
@@ -199,7 +231,11 @@
           "wands": {
             "alder-tide": 3,
             "willow-moon": 2,
-            "rowan-spark": 1
+            "rowan-spark": 1,
+            "birch-sprout": 7,
+            "oak-hearth": 7,
+            "crimson-bud": 7,
+            "hazel-cage": 7
           }
         },
         {
@@ -223,7 +259,10 @@
           "wands": {
             "maple-bell": 3,
             "birch-sun": 2,
-            "willow-moon": 1
+            "willow-moon": 1,
+            "copper-zenith": 7,
+            "night-whisper": 7,
+            "crimson-bud": 7
           }
         },
         {
@@ -241,7 +280,8 @@
           "wands": {
             "birch-sun": 3,
             "cedar-lantern": 2,
-            "willow-moon": 1
+            "willow-moon": 1,
+            "oak-hearth": 7
           }
         },
         {
@@ -250,7 +290,9 @@
           "wands": {
             "rowan-spark": 3,
             "alder-tide": 2,
-            "maple-bell": 1
+            "maple-bell": 1,
+            "ebony-dusk": 7,
+            "silver-shard": 7
           }
         }
       ]

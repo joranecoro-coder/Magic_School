@@ -18,7 +18,7 @@ import { api, ApiError, errorMessage } from '../lib/api';
 import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
 import { haptic, isTelegramEnvironment, openInvoice } from '../lib/telegram';
-import { ChestArt, GameCrest, HouseCrest, ItemTile, WandArt } from '../components/Art';
+import { ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemTile, WandArt } from '../components/Art';
 import { CharacterVisual } from '../components/Character';
 import { ShareCardButton } from '../components/ShareCard';
 import { ResetCountdown } from '../components/Countdown';
@@ -42,6 +42,25 @@ function chestKey(payload: { chestId?: string; chestRowId?: number; method?: str
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+const CHEST_ACCENTS: Record<string, string> = {
+  travel: '#8FD3C0',
+  forged: '#E8B45A',
+  star: '#8EA4F2',
+};
+
+const LOOT_SPARKS = [
+  ['-78px', '-128px', '0.02s', '7px'],
+  ['-108px', '-74px', '0.08s', '5px'],
+  ['-46px', '-154px', '0.00s', '6px'],
+  ['52px', '-148px', '0.06s', '8px'],
+  ['96px', '-112px', '0.03s', '5px'],
+  ['118px', '-62px', '0.10s', '6px'],
+  ['-124px', '-36px', '0.12s', '5px'],
+  ['72px', '-176px', '0.14s', '5px'],
+  ['-16px', '-184px', '0.09s', '4px'],
+  ['132px', '-134px', '0.16s', '4px'],
+] as const;
 
 async function waitForPaidPayment(paymentId: number): Promise<PaymentStatusResponse | null> {
   for (let attempt = 0; attempt < 10; attempt += 1) {
@@ -73,7 +92,13 @@ export function WardrobePage() {
   const [pickerSlot, setPickerSlot] = useState<EquipmentSlot | null>(null);
   const [wandOpen, setWandOpen] = useState(false);
   const [reveal, setReveal] = useState<OpenChestResponse | null>(null);
+  const [revealNonce, setRevealNonce] = useState(0);
   const [equipBusy, setEquipBusy] = useState<string | null>(null);
+
+  const showReveal = (response: OpenChestResponse) => {
+    setReveal(response);
+    setRevealNonce((value) => value + 1);
+  };
 
   const refreshAll = () => invalidate(queryKeys.wardrobe, queryKeys.collection, queryKeys.me, queryKeys.home, queryKeys.houseCup);
 
@@ -82,7 +107,7 @@ export function WardrobePage() {
     onMutate: () => haptic('medium'),
     onSuccess: async (response) => {
       haptic(response.rarity === 'mythic' ? 'success' : 'medium');
-      setReveal(response);
+      showReveal(response);
       await refreshAll();
     },
     onError: async (error) => {
@@ -133,7 +158,7 @@ export function WardrobePage() {
     },
     onSuccess: async (response) => {
       haptic(response.rarity === 'mythic' ? 'success' : 'medium');
-      setReveal(response);
+      showReveal(response);
       await refreshAll();
     },
     onError: async (error) => {
@@ -613,91 +638,131 @@ export function WardrobePage() {
           const openAnotherBusy = openChest.isPending && nextChest !== null && openChest.variables?.chestRowId === nextChest.id;
           const look = { ...equipped };
           if (revealSlot) look[revealSlot] = reveal.item;
+          const chestKey = reveal.chest.chestId;
+          const chestArt = chestAssetPath(chestKey);
+          const lootAccent = reveal.item.color ?? accent;
           return (
-            <div className={`reveal-card reveal-card--${reveal.item.rarity}`}>
-              <span className="eyebrow">{reveal.chest.name} открыт</span>
-              <div className="reveal-stage reveal-stage--item" style={vars({ '--stage-glow': `${reveal.item.color ?? accent}66` })}>
-                <div className="reveal-stage__tile reveal-stage__tile--solo">
-                  <ItemTile item={reveal.item} size="xl" className="reveal-card__pulse" />
+            <div
+              key={revealNonce}
+              className={`reveal-card reveal-reveal reveal-card--${reveal.item.rarity}`}
+              style={vars({ '--loot-accent': lootAccent })}
+            >
+              <div
+                className={cx('loot-scene', `loot-scene--${chestKey}`)}
+                style={vars({ '--stage-glow': `${lootAccent}66` })}
+              >
+                <span className="loot-scene__glow" aria-hidden="true" />
+                <span className="loot-scene__rays" aria-hidden="true" />
+                <div className="loot-scene__chest" aria-hidden="true">
+                  {chestArt ? (
+                    <>
+                      <img className="loot-chest__base" src={chestArt} alt="" />
+                      <span className="loot-chest__core" />
+                      <img className="loot-chest__lid" src={chestArt} alt="" />
+                    </>
+                  ) : (
+                    <ChestArt chest={{ id: chestKey, accent: CHEST_ACCENTS[chestKey] ?? accent }} size={192} className="loot-chest__fallback" />
+                  )}
+                </div>
+                <div className="loot-scene__sparks" aria-hidden="true">
+                  {LOOT_SPARKS.map((spark, index) => (
+                    <span
+                      key={index}
+                      style={vars({
+                        '--spark-x': spark[0],
+                        '--spark-y': spark[1],
+                        '--spark-delay': spark[2],
+                        '--spark-size': spark[3],
+                      })}
+                    />
+                  ))}
+                </div>
+                <div className="loot-card">
+                  <span className="eyebrow loot-card__eyebrow">{reveal.chest.name} открыт</span>
+                  <div className="loot-card__art">
+                    <ItemTile item={reveal.item} size="lg" />
+                  </div>
+                  <h2 id="reveal-title" className="display">{reveal.item.name}</h2>
+                  <div className="reveal-card__chips">
+                    <RarityChip rarity={reveal.rarity} />
+                    <span className="pill">{ITEM_TYPE_LABELS[reveal.item.type]}</span>
+                    <span className="pill">{bonusLabel(reveal.rarity)}</span>
+                  </div>
                 </div>
               </div>
-              <h2 id="reveal-title" className="display">{reveal.item.name}</h2>
-              <div className="reveal-card__chips">
-                <RarityChip rarity={reveal.rarity} />
-                <span className="pill">{ITEM_TYPE_LABELS[reveal.item.type]}</span>
-                <span className="pill">{bonusLabel(reveal.rarity)}</span>
-              </div>
-              <p className="reveal-card__desc">{reveal.item.description}</p>
-              <p className="reveal-card__flavor">«{reveal.item.flavor}»</p>
-              {reveal.is_duplicate ? (
-                <div className="pill pill--gold reveal-card__result">
-                  <Sparkles size={14} /> Дубликат распылён в +{reveal.dust_gained} Магической пыли
-                </div>
-              ) : (
-                <div className="pill pill--accent reveal-card__result">Новый предмет в вечной коллекции!</div>
-              )}
-              {canEquip && (
-                <div className="pill pill--gold reveal-card__result">
-                  <Sparkles size={14} /> Лучше текущего — можно сразу использовать
-                </div>
-              )}
-              <div className="reveal-card__actions">
-                {nextChest && (
-                  <Button
-                    size="lg"
-                    full
-                    loading={openAnotherBusy}
-                    disabled={openChest.isPending && !openAnotherBusy}
-                    onClick={() => openChest.mutate({ chestRowId: nextChest.id })}
-                  >
-                    Открыть ещё один
-                  </Button>
+              <div className="reveal-reveal__details">
+                <p className="reveal-card__desc">{reveal.item.description}</p>
+                <p className="reveal-card__flavor">«{reveal.item.flavor}»</p>
+                {reveal.is_duplicate ? (
+                  <div className="pill pill--gold reveal-card__result">
+                    <Sparkles size={14} /> Дубликат распылён в +{reveal.dust_gained} Магической пыли
+                  </div>
+                ) : (
+                  <div className="pill pill--accent reveal-card__result">Новый предмет в вечной коллекции!</div>
                 )}
                 {canEquip && (
+                  <div className="pill pill--gold reveal-card__result">
+                    <Sparkles size={14} /> Лучше текущего — можно сразу использовать
+                  </div>
+                )}
+                <div className="reveal-card__actions">
+                  {nextChest && (
+                    <Button
+                      size="lg"
+                      full
+                      loading={openAnotherBusy}
+                      disabled={openChest.isPending && !openAnotherBusy}
+                      onClick={() => openChest.mutate({ chestRowId: nextChest.id })}
+                    >
+                      Открыть ещё один
+                    </Button>
+                  )}
+                  {canEquip && (
+                    <Button
+                      size={nextChest ? 'md' : 'lg'}
+                      full
+                      variant="secondary"
+                      loading={equipBusy === `${revealSlot}:${reveal.item.id}`}
+                      onClick={() => {
+                        equipItem.mutate({ slot: revealSlot, itemId: reveal.item.id });
+                        setReveal(null);
+                      }}
+                    >
+                      Использовать
+                    </Button>
+                  )}
+                  {character && (
+                    <ShareCardButton
+                      full
+                      variant="secondary"
+                      label="Поделиться находкой"
+                      data={{
+                        kind: 'loot',
+                        item: reveal.item,
+                        chestName: reveal.chest.name,
+                        isDuplicate: reveal.is_duplicate,
+                        dustGained: reveal.dust_gained,
+                        playerName: me.player.displayName,
+                        academyName: me.config.academyName,
+                        seasonName: me.config.seasonName,
+                        character,
+                        house,
+                        equipped: look,
+                        wandColor,
+                      }}
+                    />
+                  )}
                   <Button
-                    size={nextChest ? 'md' : 'lg'}
+                    size={nextChest || canEquip ? 'md' : 'lg'}
                     full
-                    variant="secondary"
-                    loading={equipBusy === `${revealSlot}:${reveal.item.id}`}
-                    onClick={() => {
-                      equipItem.mutate({ slot: revealSlot, itemId: reveal.item.id });
-                      setReveal(null);
-                    }}
+                    variant={nextChest ? 'secondary' : 'primary'}
+                    onClick={() => setReveal(null)}
                   >
-                    Использовать
+                    Закрыть
                   </Button>
-                )}
-                {character && (
-                  <ShareCardButton
-                    full
-                    variant="secondary"
-                    label="Поделиться находкой"
-                    data={{
-                      kind: 'loot',
-                      item: reveal.item,
-                      chestName: reveal.chest.name,
-                      isDuplicate: reveal.is_duplicate,
-                      dustGained: reveal.dust_gained,
-                      playerName: me.player.displayName,
-                      academyName: me.config.academyName,
-                      seasonName: me.config.seasonName,
-                      character,
-                      house,
-                      equipped: look,
-                      wandColor,
-                    }}
-                  />
-                )}
-                <Button
-                  size={nextChest || canEquip ? 'md' : 'lg'}
-                  full
-                  variant={nextChest ? 'secondary' : 'primary'}
-                  onClick={() => setReveal(null)}
-                >
-                  Закрыть
-                </Button>
+                </div>
+                <p className="card-note">В копилке: {reveal.dust} Магической пыли</p>
               </div>
-              <p className="card-note">В копилке: {reveal.dust} Магической пыли</p>
             </div>
           );
         })()}

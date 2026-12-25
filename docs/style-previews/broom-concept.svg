@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="720" viewBox="0 0 1000 720" fill="none">
+  <defs>
+    <linearGradient id="wood" x1="258" y1="526" x2="748" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4E2418"/>
+      <stop offset=".18" stop-color="#8B4A2A"/>
+      <stop offset=".42" stop-color="#D19A5A"/>
+      <stop offset=".57" stop-color="#70402B"/>
+      <stop offset=".77" stop-color="#B8753D"/>
+      <stop offset="1" stop-color="#E0B477"/>
+    </linearGradient>
+    <linearGradient id="woodLight" x1="294" y1="482" x2="731" y2="135" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0C889" stop-opacity=".05"/>
+      <stop offset=".48" stop-color="#FFE2A5" stop-opacity=".72"/>
+      <stop offset=".54" stop-color="#492317" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#FFE5B5" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="223" y1="496" x2="345" y2="610" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF0B7"/>
+      <stop offset=".25" stop-color="#B77A2E"/>
+      <stop offset=".48" stop-color="#F3D28A"/>
+      <stop offset=".72" stop-color="#80501F"/>
+      <stop offset="1" stop-color="#E6B75E"/>
+    </linearGradient>
+    <linearGradient id="bristle" x1="115" y1="585" x2="290" y2="493" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34251D"/>
+      <stop offset=".23" stop-color="#80603C"/>
+      <stop offset=".48" stop-color="#C9A06A"/>
+      <stop offset=".7" stop-color="#735136"/>
+      <stop offset="1" stop-color="#D9B77D"/>
+    </linearGradient>
+    <radialGradient id="crystal" cx="0" cy="0" r="1" gradientTransform="matrix(1 31 -22 1 761 112)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5FFF2"/>
+      <stop offset=".34" stop-color="#A7F2DE"/>
+      <stop offset="1" stop-color="#3EAE9E"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 96 -96 0 760 118)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A8F5DF" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#7AE8CC" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="646" y="13" width="228" height="226" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <filter id="shadow" x="110" y="486" width="218" height="164" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <!-- restrained magical haze -->
+  <circle cx="760" cy="118" r="91" fill="url(#glow)"/>
+  <circle cx="760" cy="118" r="48" fill="#91F0D8" fill-opacity=".26" filter="url(#softGlow)"/>
+  <ellipse cx="227" cy="610" rx="89" ry="17" fill="#0C1020" fill-opacity=".22" filter="url(#shadow)"/>
+
+  <!-- broom tail: individually tapered, hand-bound twigs -->
+  <g stroke="url(#bristle)" stroke-linecap="round">
+    <path d="M253 499C210 503 159 523 116 560" stroke-width="13"/>
+    <path d="M251 503C208 515 169 547 131 593" stroke-width="11"/>
+    <path d="M250 505C214 529 185 568 157 615" stroke-width="10"/>
+    <path d="M252 507C223 542 203 583 187 628" stroke-width="9"/>
+    <path d="M255 508C236 549 227 591 220 634" stroke-width="9"/>
+    <path d="M258 508C250 550 249 592 250 628" stroke-width="8"/>
+    <path d="M260 507C266 544 273 579 283 612" stroke-width="8"/>
+    <path d="M263 505C281 538 296 567 313 590" stroke-width="8"/>
+    <path d="M265 503C294 527 318 548 341 563" stroke-width="8"/>
+    <path d="M251 500C203 492 159 497 122 515" stroke-width="8"/>
+    <path d="M255 502C214 506 178 523 143 548" stroke-width="6"/>
+    <path d="M259 504C230 519 207 542 181 571" stroke-width="5"/>
+    <path d="M264 504C285 521 307 536 333 544" stroke-width="5"/>
+    <path d="M256 508C242 557 238 600 238 642" stroke-width="4"/>
+    <path d="M248 504C194 536 166 579 145 630" stroke-width="4"/>
+  </g>
+  <g stroke="#F0D5A2" stroke-linecap="round" opacity=".52">
+    <path d="M127 559L185 516" stroke-width="2"/>
+    <path d="M146 587L210 521" stroke-width="1.7"/>
+    <path d="M188 620L237 518" stroke-width="1.5"/>
+    <path d="M280 604L264 513" stroke-width="1.5"/>
+    <path d="M319 579L269 508" stroke-width="1.5"/>
+  </g>
+
+  <!-- carved ash shaft -->
+  <path d="M245 509L720 95Q731 85 741 96L754 111Q761 120 751 130L274 547Q263 557 253 546L240 530Q233 520 245 509Z" fill="#26160F" fill-opacity=".45" transform="translate(0 7)"/>
+  <path d="M245 501L720 87Q731 77 741 88L754 103Q761 112 751 122L274 539Q263 549 253 538L240 522Q233 512 245 501Z" fill="url(#wood)" stroke="#4E2D1D" stroke-width="3"/>
+  <path d="M249 506L723 92Q732 84 739 93L747 102L268 527Q261 533 255 526L247 516Q243 511 249 506Z" fill="url(#woodLight)"/>
+  <path d="M286 493C370 417 456 341 535 273" stroke="#F4D6A0" stroke-opacity=".62" stroke-width="3" stroke-linecap="round"/>
+  <path d="M551 260C612 206 671 154 720 112" stroke="#3B1D13" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M329 482C366 452 395 428 421 404M456 373C485 347 511 324 532 306" stroke="#F5D39A" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- subtle carved spiral near the grip -->
+  <path d="M568 243C582 251 597 250 608 238C619 226 631 226 640 233C650 241 660 238 669 227" stroke="#442719" stroke-width="5" stroke-linecap="round" opacity=".72"/>
+  <path d="M571 238C583 245 596 244 607 232C618 220 631 220 641 227C651 234 661 232 670 220" stroke="#E8BE79" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <path d="M607 211L616 222M619 201L628 212M631 191L640 202M643 181L652 192" stroke="#EBC784" stroke-width="2.3" stroke-linecap="round" opacity=".68"/>
+
+  <!-- brass bindings at the broom head -->
+  <g transform="rotate(-41 262 521)">
+    <rect x="239" y="485" width="22" height="76" rx="8" fill="url(#brass)" stroke="#70451F" stroke-width="3"/>
+    <path d="M244 492V554M251 489V557" stroke="#FFF0C3" stroke-opacity=".68" stroke-width="2"/>
+    <path d="M241 501H259M241 544H259" stroke="#6D431F" stroke-opacity=".62" stroke-width="2"/>
+    <circle cx="250" cy="498" r="3" fill="#FFF1C8"/>
+    <circle cx="250" cy="548" r="3" fill="#FFF1C8"/>
+  </g>
+
+  <!-- small, believable crystal pommel -->
+  <path d="M728 84L742 71L756 83L754 105L740 116L726 104Z" fill="url(#brass)" stroke="#70451F" stroke-width="2"/>
+  <path d="M740 73L751 84L749 101L739 111L730 102L731 86Z" fill="url(#crystal)" stroke="#D8FFF0" stroke-opacity=".8" stroke-width="2"/>
+  <path d="M739 77L740 105" stroke="#F5FFF1" stroke-opacity=".8" stroke-width="2"/>
+
+  <!-- tiny motes, kept secondary to the object -->
+  <g fill="#B7F8E4">
+    <circle cx="814" cy="89" r="3"/>
+    <circle cx="790" cy="157" r="2.5"/>
+    <circle cx="704" cy="48" r="2"/>
+    <circle cx="842" cy="134" r="2"/>
+  </g>
+  <g stroke="#C1FFE9" stroke-linecap="round" opacity=".8">
+    <path d="M814 78V100M803 89H825" stroke-width="1.5"/>
+    <path d="M696 79V93M689 86H703" stroke-width="1.2"/>
+    <path d="M827 183V195M821 189H833" stroke-width="1.2"/>
+  </g>
+</svg>

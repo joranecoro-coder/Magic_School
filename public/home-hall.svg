@@ -1,0 +1,304 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050915"/>
+      <stop offset="0.45" stop-color="#0d1630"/>
+      <stop offset="1" stop-color="#080d1e"/>
+    </linearGradient>
+    <pattern id="bricks" width="192" height="104" patternUnits="userSpaceOnUse">
+      <rect width="192" height="104" fill="none"/>
+      <g stroke="#03060f" stroke-opacity="0.55" stroke-width="2">
+        <path d="M0 0H192M0 52H192M0 0V52M96 0V52M48 52V104M144 52V104M0 104H192"/>
+      </g>
+      <g fill="#2b3a63" fill-opacity="0.16">
+        <rect x="3" y="3" width="88" height="8" rx="3"/>
+        <rect x="99" y="3" width="88" height="8" rx="3"/>
+        <rect x="51" y="55" width="88" height="8" rx="3"/>
+        <rect x="147" y="55" width="42" height="8" rx="3"/>
+      </g>
+      <g fill="#020510" fill-opacity="0.22">
+        <rect x="3" y="40" width="88" height="9" rx="3"/>
+        <rect x="99" y="40" width="88" height="9" rx="3"/>
+        <rect x="51" y="92" width="88" height="9" rx="3"/>
+        <rect x="147" y="92" width="42" height="9" rx="3"/>
+      </g>
+    </pattern>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#081433"/>
+      <stop offset="0.42" stop-color="#16336b"/>
+      <stop offset="1" stop-color="#3b5fa6"/>
+    </linearGradient>
+    <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bcd6ff" stop-opacity="0.28"/>
+      <stop offset="0.4" stop-color="#8fb4ff" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#081433" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#11182e"/>
+      <stop offset="0.35" stop-color="#0a1022"/>
+      <stop offset="1" stop-color="#040712"/>
+    </linearGradient>
+    <linearGradient id="floorReflect" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fa4f2" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#7fa4f2" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="windowGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8fb6ff" stop-opacity="0.42"/>
+      <stop offset="0.5" stop-color="#4d76d6" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#4d76d6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="torchGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd489" stop-opacity="0.75"/>
+      <stop offset="0.35" stop-color="#f59b3c" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#f59b3c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="candleGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe4a8" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ffb54d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="column" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#060b18"/>
+      <stop offset="0.28" stop-color="#1c2745"/>
+      <stop offset="0.55" stop-color="#2a385c"/>
+      <stop offset="0.8" stop-color="#141d36"/>
+      <stop offset="1" stop-color="#040812"/>
+    </linearGradient>
+    <linearGradient id="shaft" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#b7d0ff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#b7d0ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="45%" r="72%">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.72" stop-color="#02050e" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#01030a" stop-opacity="0.72"/>
+    </radialGradient>
+    <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="blur18" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="stoneNoise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.62  0 0 0 0 0.82  0 0 0 0.07 0"/>
+    </filter>
+    <g id="windowShape">
+      <path d="M -96 600 L -96 235 Q -96 130 0 62 Q 96 130 96 235 L 96 600 Z"/>
+    </g>
+    <g id="windowArch">
+      <path d="M 0 62 Q -96 130 -96 235 L -96 600 L 96 600 L 96 235 Q 96 130 0 62 Z" fill="none"/>
+    </g>
+    <g id="starsSmall">
+      <circle cx="-52" cy="170" r="1.6" fill="#e8f1ff" opacity="0.9"/>
+      <circle cx="-24" cy="128" r="1.2" fill="#e8f1ff" opacity="0.7"/>
+      <circle cx="28" cy="148" r="1.5" fill="#e8f1ff" opacity="0.85"/>
+      <circle cx="58" cy="200" r="1.2" fill="#e8f1ff" opacity="0.65"/>
+      <circle cx="-64" cy="248" r="1.4" fill="#e8f1ff" opacity="0.6"/>
+      <circle cx="40" cy="270" r="1.1" fill="#e8f1ff" opacity="0.55"/>
+      <circle cx="-10" cy="214" r="1" fill="#e8f1ff" opacity="0.7"/>
+      <circle cx="66" cy="112" r="1.1" fill="#e8f1ff" opacity="0.6"/>
+      <circle cx="-74" cy="120" r="1" fill="#e8f1ff" opacity="0.5"/>
+    </g>
+  </defs>
+
+  <!-- stone wall -->
+  <rect width="1200" height="750" fill="url(#wall)"/>
+  <rect width="1200" height="640" fill="url(#bricks)"/>
+  <rect width="1200" height="640" filter="url(#stoneNoise)" opacity="0.8"/>
+
+  <!-- wall sconce glows -->
+  <circle cx="205" cy="380" r="120" fill="url(#torchGlow)"/>
+  <circle cx="995" cy="380" r="120" fill="url(#torchGlow)"/>
+
+  <!-- windows -->
+  <g id="window-left" transform="translate(340 0)">
+    <ellipse cx="0" cy="330" rx="185" ry="290" fill="url(#windowGlow)"/>
+    <!-- carved stone surround -->
+    <path d="M -120 622 L -120 232 Q -120 112 0 30 Q 120 112 120 232 L 120 622 Z" fill="#1a2440" stroke="#050914" stroke-width="4"/>
+    <path d="M -112 614 L -112 234 Q -112 120 0 44 Q 112 120 112 234 L 112 614 Z" fill="#0b1226" stroke="#34456f" stroke-width="2.5" stroke-opacity="0.7"/>
+    <!-- sky glass -->
+    <g clip-path="path('M -96 600 L -96 235 Q -96 130 0 62 Q 96 130 96 235 L 96 600 Z')">
+      <path d="M -96 600 L -96 235 Q -96 130 0 62 Q 96 130 96 235 L 96 600 Z" fill="url(#sky)"/>
+      <path d="M -96 600 L -96 235 Q -96 130 0 62 Q 96 130 96 235 L 96 600 Z" fill="url(#glassShine)"/>
+      <use href="#starsSmall"/>
+      <circle cx="42" cy="108" r="18" fill="#dfe9ff" opacity="0.16" filter="url(#blur8)"/>
+      <path d="M 32 96 A 15 15 0 1 0 50 118 A 12 12 0 1 1 32 96 Z" fill="#edf3ff" opacity="0.92"/>
+      <path d="M -96 360 Q -20 325 96 360 L 96 372 Q -20 337 -96 372 Z" fill="#040917" opacity="0.35"/>
+      <path d="M -96 470 Q 0 440 96 470 L 96 600 L -96 600 Z" fill="#07122c" opacity="0.42"/>
+      <!-- leaded glass mullions -->
+      <g stroke="#040812" stroke-opacity="0.82" fill="none">
+        <path d="M 0 62 V 600" stroke-width="7"/>
+        <path d="M -50 98 V 600" stroke-width="4" opacity="0.75"/>
+        <path d="M 50 98 V 600" stroke-width="4" opacity="0.75"/>
+        <path d="M -96 250 H 96" stroke-width="5"/>
+        <path d="M -96 388 H 96" stroke-width="4"/>
+        <path d="M -96 508 H 96" stroke-width="4"/>
+      </g>
+      <!-- diamond cames in lower lights -->
+      <g stroke="#0b1630" stroke-opacity="0.55" stroke-width="2">
+        <path d="M -96 508 L -48 456 L 0 508 L -48 560 Z M -48 560 L 0 508 L 48 560 L 0 612" fill="none"/>
+        <path d="M 48 456 L 96 508 L 48 560 L 96 612" fill="none"/>
+      </g>
+    </g>
+    <!-- stone mullions over glass -->
+    <g stroke="#2a3759" stroke-width="6" stroke-linecap="round">
+      <path d="M 0 66 V 600"/>
+    </g>
+    <g stroke="#050914" stroke-width="2.5" opacity="0.8" fill="none">
+      <path d="M 0 64 V 600"/>
+      <path d="M -96 252 H 96"/>
+      <path d="M -96 390 H 96"/>
+    </g>
+    <!-- inner arch frame -->
+    <path d="M -96 600 L -96 235 Q -96 130 0 62 Q 96 130 96 235 L 96 600 Z" fill="none" stroke="#050914" stroke-width="6"/>
+    <path d="M -88 594 L -88 236 Q -88 138 0 74 Q 88 138 88 236 L 88 594 Z" fill="none" stroke="#6079ad" stroke-opacity="0.4" stroke-width="2"/>
+    <!-- sill -->
+    <path d="M -124 614 H 124 L 112 636 H -112 Z" fill="#243253" stroke="#050914" stroke-width="3"/>
+    <path d="M -116 616 H 116" stroke="#6f86b5" stroke-opacity="0.4" stroke-width="2"/>
+  </g>
+
+  <g id="window-right" transform="translate(860 0)">
+    <ellipse cx="0" cy="330" rx="185" ry="290" fill="url(#windowGlow)"/>
+    <path d="M -120 622 L -120 232 Q -120 112 0 30 Q 120 112 120 232 L 120 622 Z" fill="#1a2440" stroke="#050914" stroke-width="4"/>
+    <path d="M -112 614 L -112 234 Q -112 120 0 44 Q 112 120 112 234 L 112 614 Z" fill="#0b1226" stroke="#34456f" stroke-width="2.5" stroke-opacity="0.7"/>
+    <g clip-path="path('M -96 600 L -96 235 Q -96 130 0 62 Q 96 130 96 235 L 96 600 Z')">
+      <path d="M -96 600 L -96 235 Q -96 130 0 62 Q 96 130 96 235 L 96 600 Z" fill="url(#sky)"/>
+      <path d="M -96 600 L -96 235 Q -96 130 0 62 Q 96 130 96 235 L 96 600 Z" fill="url(#glassShine)"/>
+      <use href="#starsSmall" transform="translate(4 12)"/>
+      <circle cx="-34" cy="132" r="22" fill="#cfe0ff" opacity="0.13" filter="url(#blur8)"/>
+      <circle cx="-34" cy="132" r="2" fill="#f4f8ff"/>
+      <path d="M -96 360 Q 0 328 96 352 L 96 364 Q 0 340 -96 372 Z" fill="#040917" opacity="0.3"/>
+      <path d="M -96 470 Q 0 440 96 470 L 96 600 L -96 600 Z" fill="#07122c" opacity="0.42"/>
+      <g stroke="#040812" stroke-opacity="0.82" fill="none">
+        <path d="M 0 62 V 600" stroke-width="7"/>
+        <path d="M -50 98 V 600" stroke-width="4" opacity="0.75"/>
+        <path d="M 50 98 V 600" stroke-width="4" opacity="0.75"/>
+        <path d="M -96 250 H 96" stroke-width="5"/>
+        <path d="M -96 388 H 96" stroke-width="4"/>
+        <path d="M -96 508 H 96" stroke-width="4"/>
+      </g>
+      <g stroke="#0b1630" stroke-opacity="0.55" stroke-width="2">
+        <path d="M -96 508 L -48 456 L 0 508 L -48 560 Z M -48 560 L 0 508 L 48 560 L 0 612" fill="none"/>
+        <path d="M 48 456 L 96 508 L 48 560 L 96 612" fill="none"/>
+      </g>
+    </g>
+    <g stroke="#2a3759" stroke-width="6" stroke-linecap="round">
+      <path d="M 0 66 V 600"/>
+    </g>
+    <g stroke="#050914" stroke-width="2.5" opacity="0.8" fill="none">
+      <path d="M 0 64 V 600"/>
+      <path d="M -96 252 H 96"/>
+      <path d="M -96 390 H 96"/>
+    </g>
+    <path d="M -96 600 L -96 235 Q -96 130 0 62 Q 96 130 96 235 L 96 600 Z" fill="none" stroke="#050914" stroke-width="6"/>
+    <path d="M -88 594 L -88 236 Q -88 138 0 74 Q 88 138 88 236 L 88 594 Z" fill="none" stroke="#6079ad" stroke-opacity="0.4" stroke-width="2"/>
+    <path d="M -124 614 H 124 L 112 636 H -112 Z" fill="#243253" stroke="#050914" stroke-width="3"/>
+    <path d="M -116 616 H 116" stroke="#6f86b5" stroke-opacity="0.4" stroke-width="2"/>
+  </g>
+
+  <!-- engaged stone columns -->
+  <g id="column-left-outer">
+    <rect x="168" y="0" width="58" height="640" fill="url(#column)"/>
+    <rect x="160" y="0" width="74" height="58" fill="#1b2642" stroke="#040812" stroke-width="3"/>
+    <path d="M 160 58 H 234 L 224 76 H 170 Z" fill="#2a385c" stroke="#040812" stroke-width="2.5"/>
+    <g stroke="#040812" stroke-opacity="0.5" stroke-width="2">
+      <path d="M 197 76 V 640"/>
+      <path d="M 168 180 H 226 M 168 310 H 226 M 168 450 H 226"/>
+    </g>
+    <path d="M 168 0 V 640" stroke="#5a70a2" stroke-opacity="0.25" stroke-width="2"/>
+  </g>
+  <g id="column-right-outer">
+    <rect x="974" y="0" width="58" height="640" fill="url(#column)"/>
+    <rect x="966" y="0" width="74" height="58" fill="#1b2642" stroke="#040812" stroke-width="3"/>
+    <path d="M 966 58 H 1040 L 1030 76 H 976 Z" fill="#2a385c" stroke="#040812" stroke-width="2.5"/>
+    <g stroke="#040812" stroke-opacity="0.5" stroke-width="2">
+      <path d="M 1003 76 V 640"/>
+      <path d="M 974 180 H 1032 M 974 310 H 1032 M 974 450 H 1032"/>
+    </g>
+    <path d="M 974 0 V 640" stroke="#5a70a2" stroke-opacity="0.25" stroke-width="2"/>
+  </g>
+  <!-- central pier pilasters (mostly behind character) -->
+  <g opacity="0.9">
+    <rect x="470" y="0" width="44" height="640" fill="url(#column)"/>
+    <rect x="686" y="0" width="44" height="640" fill="url(#column)"/>
+    <path d="M 470 120 H 514 L 506 140 H 478 Z M 686 120 H 730 L 722 140 H 694 Z" fill="#223055" stroke="#040812" stroke-width="2"/>
+    <path d="M 470 100 H 514 M 686 100 H 730" stroke="#687fb1" stroke-opacity="0.22" stroke-width="2"/>
+  </g>
+
+  <!-- light shafts from windows -->
+  <g opacity="0.55">
+    <path d="M 268 200 L 396 200 L 520 640 L 120 640 Z" fill="url(#shaft)"/>
+    <path d="M 804 200 L 932 200 L 1080 640 L 680 640 Z" fill="url(#shaft)"/>
+  </g>
+
+  <!-- wall sconces -->
+  <g id="sconce-left">
+    <rect x="192" y="398" width="26" height="10" rx="4" fill="#1b2133" stroke="#040812" stroke-width="2"/>
+    <path d="M 205 398 L 197 366 L 213 366 Z" fill="#2b2f3d" stroke="#040812" stroke-width="2"/>
+    <rect x="199" y="350" width="12" height="24" rx="3" fill="#e8d9b0" opacity="0.85"/>
+    <path d="M 205 330 Q 194 348 205 356 Q 216 348 205 330 Z" fill="#ffbf5e" filter="url(#blur8)" opacity="0.9"/>
+    <path d="M 205 334 Q 198 345 205 350 Q 212 345 205 334 Z" fill="#ffe9b0"/>
+    <circle cx="205" cy="344" r="24" fill="url(#torchGlow)"/>
+  </g>
+  <g id="sconce-right">
+    <rect x="982" y="398" width="26" height="10" rx="4" fill="#1b2133" stroke="#040812" stroke-width="2"/>
+    <path d="M 995 398 L 987 366 L 1003 366 Z" fill="#2b2f3d" stroke="#040812" stroke-width="2"/>
+    <rect x="989" y="350" width="12" height="24" rx="3" fill="#e8d9b0" opacity="0.85"/>
+    <path d="M 995 330 Q 984 348 995 356 Q 1006 348 995 330 Z" fill="#ffbf5e" filter="url(#blur8)" opacity="0.9"/>
+    <path d="M 995 334 Q 988 345 995 350 Q 1002 345 995 334 Z" fill="#ffe9b0"/>
+    <circle cx="995" cy="344" r="24" fill="url(#torchGlow)"/>
+  </g>
+
+  <!-- floating candles -->
+  <g id="candles">
+    <g transform="translate(252 118)">
+      <circle cy="8" r="26" fill="url(#candleGlow)"/>
+      <rect x="-4" y="2" width="8" height="26" rx="2" fill="#efe2bd"/>
+      <path d="M 0 -10 Q -5 0 0 5 Q 5 0 0 -10 Z" fill="#ffd98e"/>
+    </g>
+    <g transform="translate(430 90) scale(0.85)">
+      <circle cy="8" r="26" fill="url(#candleGlow)"/>
+      <rect x="-4" y="2" width="8" height="26" rx="2" fill="#efe2bd"/>
+      <path d="M 0 -10 Q -5 0 0 5 Q 5 0 0 -10 Z" fill="#ffd98e"/>
+    </g>
+    <g transform="translate(772 96) scale(0.9)">
+      <circle cy="8" r="26" fill="url(#candleGlow)"/>
+      <rect x="-4" y="2" width="8" height="26" rx="2" fill="#efe2bd"/>
+      <path d="M 0 -10 Q -5 0 0 5 Q 5 0 0 -10 Z" fill="#ffd98e"/>
+    </g>
+    <g transform="translate(948 124) scale(0.8)">
+      <circle cy="8" r="26" fill="url(#candleGlow)"/>
+      <rect x="-4" y="2" width="8" height="26" rx="2" fill="#efe2bd"/>
+      <path d="M 0 -10 Q -5 0 0 5 Q 5 0 0 -10 Z" fill="#ffd98e"/>
+    </g>
+    <g transform="translate(536 150) scale(0.7)">
+      <circle cy="8" r="26" fill="url(#candleGlow)"/>
+      <rect x="-4" y="2" width="8" height="26" rx="2" fill="#efe2bd"/>
+      <path d="M 0 -10 Q -5 0 0 5 Q 5 0 0 -10 Z" fill="#ffd98e"/>
+    </g>
+    <g transform="translate(672 138) scale(0.75)">
+      <circle cy="8" r="26" fill="url(#candleGlow)"/>
+      <rect x="-4" y="2" width="8" height="26" rx="2" fill="#efe2bd"/>
+      <path d="M 0 -10 Q -5 0 0 5 Q 5 0 0 -10 Z" fill="#ffd98e"/>
+    </g>
+  </g>
+
+  <!-- floor -->
+  <rect x="0" y="640" width="1200" height="110" fill="url(#floor)"/>
+  <path d="M 0 640 H 1200" stroke="#040812" stroke-width="5"/>
+  <path d="M 0 646 H 1200" stroke="#6379a8" stroke-opacity="0.22" stroke-width="2"/>
+  <!-- floor perspective joints -->
+  <g stroke="#03060f" stroke-opacity="0.55" stroke-width="2">
+    <path d="M 0 676 H 1200"/>
+    <path d="M 0 718 H 1200"/>
+    <path d="M 600 640 L 420 750 M 600 640 L 780 750 M 600 640 L 120 750 M 600 640 L 1080 750"/>
+  </g>
+  <!-- light pools on floor -->
+  <path d="M 250 646 H 430 L 520 750 H 140 Z" fill="url(#floorReflect)" opacity="0.85"/>
+  <path d="M 770 646 H 950 L 1080 750 H 680 Z" fill="url(#floorReflect)" opacity="0.85"/>
+  <ellipse cx="205" cy="646" rx="90" ry="12" fill="#ffb85c" opacity="0.16" filter="url(#blur8)"/>
+  <ellipse cx="995" cy="646" rx="90" ry="12" fill="#ffb85c" opacity="0.16" filter="url(#blur8)"/>
+
+  <!-- dark vignette -->
+  <rect width="1200" height="750" fill="url(#vignette)"/>
+</svg>

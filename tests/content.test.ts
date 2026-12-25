@@ -8,7 +8,7 @@ describe('контент', () => {
     expect(content.houses.map((h) => h.slug)).toEqual(['vspolokh', 'korney', 'zerkala', 'tumana']);
     expect(content.houses.map((h) => h.name)).toEqual(['Арденор', 'Терранор', 'Астровин', 'Морвейн']);
     expect(content.houses.map((h) => h.symbol)).toEqual(['lion', 'badger', 'raven', 'snake']);
-    expect(content.wands).toHaveLength(8);
+    expect(content.wands).toHaveLength(22);
     expect(content.characters).toHaveLength(12);
     const portraits = content.characters.filter((c) => c.portrait);
     expect(portraits.map((c) => c.id)).toEqual([

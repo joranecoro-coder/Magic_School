@@ -37,6 +37,7 @@ export function ProfilePage() {
               house={house}
               equipped={equipped}
               wandColor={starterWand?.color}
+              wandId={starterWand?.id}
               size={186}
               ariaLabel={`${player.displayName} из дома ${house?.name ?? 'академии'}`}
             />

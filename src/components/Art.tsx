@@ -207,7 +207,7 @@ export function GameCrest({
   return (
     <img
       src={`/game-crests/${assetByHouse[houseSlug]}.webp`}
-      width={Math.round((size * 896) / 1152)}
+      width={Math.round((size * 1264) / 1680)}
       height={size}
       className={cx('game-crest', className)}
       alt={`Герб дома ${houseName}`}
@@ -297,6 +297,20 @@ const WAND_ASSETS: Record<string, string> = {
   'ash-star': 'ash-star',
   'birch-sun': 'birch-sun',
   'maple-bell': 'maple-bell',
+  'thorn-herald': 'thorn-herald',
+  'hazel-coal': 'hazel-coal',
+  'copper-zenith': 'copper-zenith',
+  'birch-sprout': 'birch-sprout',
+  'oak-hearth': 'oak-hearth',
+  'ebony-dusk': 'ebony-dusk',
+  'elder-swan': 'elder-swan',
+  'silver-quill': 'silver-quill',
+  'night-whisper': 'night-whisper',
+  'oak-song': 'oak-song',
+  'crimson-bud': 'crimson-bud',
+  'silver-shard': 'silver-shard',
+  'crimson-feather': 'crimson-feather',
+  'hazel-cage': 'hazel-cage',
   'wand-birch': 'birch-sun',
   'wand-emerald': 'wand-emerald',
   'wand-sunfeather': 'wand-sunfeather',
@@ -315,8 +329,12 @@ const WAND_ASSETS: Record<string, string> = {
   'wand-mythic-sun': 'wand-sunfeather',
 };
 
+export function wandAssetName(id?: string): string | undefined {
+  return id ? WAND_ASSETS[id] : undefined;
+}
+
 export function wandAssetPath(id?: string): string | undefined {
-  const asset = id ? WAND_ASSETS[id] : undefined;
+  const asset = wandAssetName(id);
   return asset ? `/wands/${asset}.webp` : undefined;
 }
 
@@ -691,9 +709,35 @@ export function ItemTile({
 
 // ---------- Сундуки ----------
 
+const CHEST_ASSETS: Record<string, string> = {
+  travel: 'travel',
+  forged: 'forged',
+  star: 'star',
+};
+
+export function chestAssetPath(id?: string): string | undefined {
+  const asset = id ? CHEST_ASSETS[id] : undefined;
+  return asset ? `/chests/${asset}.webp` : undefined;
+}
+
 export function ChestArt({ chest, size = 92, className }: { chest: Pick<Chest, 'id' | 'accent'>; size?: number; className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const fancy = chest.id !== 'travel';
+  const assetPath = chestAssetPath(chest.id);
+  if (assetPath) {
+    return (
+      <img
+        src={assetPath}
+        width={size}
+        height={size}
+        className={cx('chest-art chest-art--asset', className)}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
   return (
     <svg width={size} height={Math.round(size * 0.86)} viewBox="0 0 120 104" className={cx('chest-art', className)} aria-hidden="true">
       <defs>

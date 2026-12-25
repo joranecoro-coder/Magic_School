@@ -551,6 +551,12 @@
   aspect-ratio: 896 / 1152;
 }
 
+.wardrobe-stage__char[data-portrait-kind='tall'] {
+  width: min(100%, calc((100svh - 375px) * 0.5)) !important;
+  height: auto !important;
+  aspect-ratio: 384 / 768;
+}
+
 .wardrobe-stage__char > .student-portrait {
   width: 100%;
   height: 100%;

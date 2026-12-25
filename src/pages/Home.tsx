@@ -160,10 +160,7 @@ export function HomePage() {
         <div className="home-hero__stage">
           {house && (
             <div className="home-hero__hall" aria-hidden="true">
-              <div className="home-hero__window">
-                <span className="home-hero__window-glass" />
-                <GameCrest house={house} size={166} className="home-hero__crest" />
-              </div>
+              <div className="home-hero__hall-wall" />
               <div className="home-hero__wall-plaque">
                 <GameCrest house={house} size={104} className="home-hero__plaque-crest" />
               </div>
@@ -175,6 +172,7 @@ export function HomePage() {
               house={house}
               equipped={equipped}
               wandColor={starterWand?.color}
+              wandId={starterWand?.id}
               size={222}
               className="home-hero__char"
               ariaLabel={`${player.displayName} из дома ${house?.name ?? 'академии'}`}

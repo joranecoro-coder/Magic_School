@@ -6,12 +6,19 @@ import { getWebApp, haptic, isTelegramEnvironment } from '../lib/telegram';
 import { useToast } from './Toast';
 import { Button, Modal } from './Ui';
 
-async function loadPortraitDataUrl(portrait?: string): Promise<string | undefined> {
+async function loadPortraitDataUrl(portrait?: string, houseSlug?: string): Promise<string | undefined> {
   if (!portrait) return undefined;
-  const response = await fetch(`/students/${encodeURIComponent(portrait)}.webp`);
-  if (!response.ok) throw new Error('Портрет не найден');
-  const blob = await response.blob();
-  return await blobToDataUrl(blob);
+  const isPair = portrait === 'boy' || portrait === 'girl';
+  const houseKey = houseSlug && ['vspolokh', 'korney', 'zerkala', 'tumana'].includes(houseSlug) ? houseSlug : null;
+  const candidates = [
+    ...(isPair && houseKey ? [`/students/${houseKey}/${encodeURIComponent(portrait)}.webp`] : []),
+    `/students/${encodeURIComponent(portrait)}.webp`,
+  ];
+  for (const url of candidates) {
+    const response = await fetch(url);
+    if (response.ok) return await blobToDataUrl(await response.blob());
+  }
+  throw new Error('Портрет не найден');
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -43,7 +50,7 @@ export default function ShareCardModal({ open, onClose, data }: { open: boolean;
 
     void (async () => {
       try {
-        const portraitDataUrl = await loadPortraitDataUrl(data.character?.portrait);
+        const portraitDataUrl = await loadPortraitDataUrl(data.character?.portrait, data.house?.slug);
         if (cancelled) return;
         const { buildShareSvg, svgToPng } = await import('../lib/share');
         if (cancelled) return;

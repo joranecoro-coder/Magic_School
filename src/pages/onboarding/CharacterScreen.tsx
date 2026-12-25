@@ -58,6 +58,7 @@ export function CharacterScreen() {
           house={me.house}
           wandColor={me?.starterWand?.color}
           wandId={me?.starterWand?.id}
+          baseWand
           size={210}
           className="char-stage__char"
           ariaLabel={`Твой образ — ${me.player.displayName}`}

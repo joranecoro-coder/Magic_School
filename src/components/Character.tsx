@@ -31,6 +31,8 @@ interface CharacterProps {
   casting?: boolean;
   /** Показывать палочку в руке в спокойной стойке (гардероб). */
   showWand?: boolean;
+  /** Показать базовую палочку из портрета (экран выбора персонажа), даже если палочка уже выбрана. */
+  baseWand?: boolean;
   /** Подпись для скринридеров; в декоративных местах можно отключить. */
   ariaLabel?: string;
 }
@@ -45,6 +47,62 @@ export function CharacterVisual(props: CharacterProps) {
   const portraitMatchesHouse = !character.houseSlug || character.houseSlug === house?.slug;
   if (character.portrait && portraitMatchesHouse) {
     const height = Math.round((size * 1152) / 896);
+    const isPairPortrait = character.portrait === 'boy' || character.portrait === 'girl';
+    if (isPairPortrait) {
+      // Новые персонажи: пропорция 1:2. Сохраняем прежнюю высоту показа, чтобы не ломать сцены.
+      const width = Math.round(height / 2);
+      const houseSlug = house?.slug && ['vspolokh', 'korney', 'zerkala', 'tumana'].includes(house.slug) ? house.slug : null;
+      const portraitBase = houseSlug ? `/students/${houseSlug}/${character.portrait}` : `/students/${character.portrait}`;
+      const artifact = equipped?.artifact ?? null;
+      const broom = equipped?.broom ?? null;
+      const pet = equipped?.pet ?? null;
+      return (
+        <span
+          className={cx(
+            'student-portrait-frame',
+            animated && 'student-portrait-frame--animated',
+            casting && 'student-portrait-frame--casting',
+            className,
+          )}
+          data-portrait-kind="tall"
+          style={{ width, height }}
+        >
+          {broom && (
+            <svg className="student-portrait__broom" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+              <PortraitBroom broom={broom} />
+            </svg>
+          )}
+          <img
+            src={`${portraitBase}.webp`}
+            width={width}
+            height={height}
+            className={cx('student-portrait', animated && 'student-portrait--animated')}
+            alt={ariaLabel ?? 'Твой образ'}
+            loading="lazy"
+            decoding="async"
+          />
+          {pet && (
+            <svg className="student-portrait__pet" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <radialGradient id={`pet-glow-${uid}`} cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0.5" />
+                  <stop offset="100%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <PetArt pet={pet} uid={uid} animated={false} />
+            </svg>
+          )}
+          {artifact && (
+            <svg className="student-portrait__artifact" viewBox="0 0 320 380" aria-hidden="true">
+              <g transform="translate(232 224) scale(1.45)">
+                <ArtifactGlyphPaths item={artifact} />
+              </g>
+            </svg>
+          )}
+          <span className="student-portrait__spark" aria-hidden="true" />
+        </span>
+      );
+    }
     const wandPath = wandAssetPath(props.wandId);
     const artifact = equipped?.artifact ?? null;
     const broom = equipped?.broom ?? null;

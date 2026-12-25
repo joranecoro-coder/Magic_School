@@ -1666,6 +1666,385 @@
   box-shadow: 0 0 52px -4px rgba(240, 185, 90, 0.9);
 }
 
+/* ===== Сундук открывается и выпускает карточку находки ===== */
+
+.chest-art--asset {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.42));
+}
+
+.reveal-reveal {
+  gap: 10px;
+}
+
+.loot-scene {
+  position: relative;
+  width: 100%;
+  height: 382px;
+  margin: -4px 0 0;
+}
+
+.loot-scene__glow {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: -12px;
+  width: min(380px, 100%);
+  height: 310px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--loot-accent, #e8b86a) 44%, transparent), transparent 68%);
+  filter: blur(6px);
+  opacity: 0.55;
+  transform: translateX(-50%);
+  animation: lootGlowPulse 2.6s ease-in-out 0.7s infinite;
+}
+
+.loot-scene__rays {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 67%;
+  width: 390px;
+  height: 390px;
+  margin: -195px 0 0 -195px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--loot-accent, #e8b86a) 46%, transparent) 0 5deg,
+    transparent 5deg 19deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0 26%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 0 26%, transparent 66%);
+  opacity: 0;
+  pointer-events: none;
+  animation: lootRays 1.3s ease 0.54s both;
+}
+
+.loot-scene__chest {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 110px);
+  bottom: 0;
+  width: 220px;
+  height: 220px;
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.55));
+  animation: lootChestIn 1.18s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.loot-chest__base,
+.loot-chest__lid {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.loot-chest__base {
+  z-index: 1;
+  clip-path: polygon(0 var(--seam-l, 43%), 100% var(--seam-r, 43%), 100% 100%, 0 100%);
+}
+
+.loot-chest__lid {
+  z-index: 3;
+  clip-path: polygon(0 0, 100% 0, 100% var(--seam-r, 43%), 0 var(--seam-l, 43%));
+  transform-origin: 50% 100%;
+  animation: lootLidOpen 1.18s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.loot-scene--travel .loot-chest__base,
+.loot-scene--travel .loot-chest__lid {
+  --seam-l: 43%;
+  --seam-r: 44%;
+}
+
+.loot-scene--forged .loot-chest__base,
+.loot-scene--forged .loot-chest__lid {
+  --seam-l: 45%;
+  --seam-r: 43.5%;
+}
+
+.loot-scene--star .loot-chest__base,
+.loot-scene--star .loot-chest__lid {
+  --seam-l: 40%;
+  --seam-r: 39.5%;
+}
+
+.loot-chest__core {
+  position: absolute;
+  z-index: 2;
+  left: 16%;
+  right: 16%;
+  top: 29%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 58%, #fff8e6 0%, var(--loot-accent, #e8b86a) 24%, transparent 70%);
+  filter: blur(4px);
+  opacity: 0;
+  transform-origin: 50% 60%;
+  animation: lootCore 0.95s ease 0.54s both;
+}
+
+.loot-chest__fallback {
+  margin: 14px auto 0;
+}
+
+.loot-scene__sparks {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 64%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.loot-scene__sparks span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--spark-size, 6px);
+  height: var(--spark-size, 6px);
+  margin: calc(var(--spark-size, 6px) / -2);
+  border-radius: 50%;
+  background: #fff8e6;
+  box-shadow:
+    0 0 10px 2px var(--loot-accent, #e8b86a),
+    0 0 18px 4px color-mix(in srgb, var(--loot-accent, #e8b86a) 50%, transparent);
+  opacity: 0;
+  animation: lootSpark 0.95s cubic-bezier(0.15, 0.8, 0.3, 1) calc(0.6s + var(--spark-delay, 0s)) both;
+}
+
+.loot-card {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: min(100%, 286px);
+  padding: 12px 14px 12px;
+  border: 1px solid color-mix(in srgb, var(--loot-accent, #e8b86a) 58%, #ffffff 22%);
+  border-radius: 24px;
+  background:
+    radial-gradient(70% 60% at 50% 20%, color-mix(in srgb, var(--loot-accent, #e8b86a) 32%, transparent), transparent 72%),
+    linear-gradient(155deg, color-mix(in srgb, var(--loot-accent, #e8b86a) 20%, #18224e), #0a1028 78%);
+  box-shadow:
+    0 24px 44px -22px rgba(0, 0, 0, 0.95),
+    0 0 38px -12px var(--loot-accent, #e8b86a),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  text-align: center;
+  opacity: 0;
+  animation: lootCardFly 0.82s cubic-bezier(0.2, 0.9, 0.25, 1) 0.68s both;
+}
+
+.loot-card__eyebrow {
+  font-size: 10px;
+  color: var(--gold-2);
+}
+
+.loot-card__art {
+  margin: 1px 0;
+}
+
+.loot-card__art .item-tile {
+  animation: lootTilePulse 2.4s ease-in-out 1.5s infinite;
+}
+
+.loot-card .display {
+  margin: 0;
+  font-size: clamp(20px, 5.6vw, 26px);
+  line-height: 1.04;
+}
+
+.loot-card .reveal-card__chips {
+  gap: 5px;
+}
+
+.loot-card .pill {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.reveal-reveal__details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  animation: lootDetailsIn 0.45s ease 1.32s both;
+}
+
+@keyframes lootChestIn {
+  0% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.8) rotate(-2deg);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02) rotate(1.5deg);
+  }
+  24% {
+    transform: translateY(-2px) scale(1.03) rotate(-2deg);
+  }
+  34% {
+    transform: translateY(0) scale(1.02) rotate(2deg);
+  }
+  44% {
+    transform: translateY(-1px) scale(1.03) rotate(-1.6deg);
+  }
+  54% {
+    transform: translateY(0) scale(1.04) rotate(1.2deg);
+  }
+  62% {
+    transform: translateY(2px) scale(1.07) rotate(0deg);
+  }
+  76% {
+    transform: translateY(10px) scale(0.97) rotate(0deg);
+  }
+  90% {
+    transform: translateY(8px) scale(1.005) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(9px) scale(0.97) rotate(0deg);
+  }
+}
+
+@keyframes lootLidOpen {
+  0%,
+  52% {
+    transform: translateY(0) rotate(0deg) scaleY(1);
+  }
+  64% {
+    transform: translateY(-28px) rotate(-4deg) scaleY(1.04);
+  }
+  80% {
+    transform: translateY(-17px) rotate(-2.4deg) scaleY(1);
+  }
+  100% {
+    transform: translateY(-21px) rotate(-3deg) scaleY(1);
+  }
+}
+
+@keyframes lootCore {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  70% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes lootRays {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-20deg);
+  }
+  30% {
+    opacity: 0.95;
+    transform: scale(1.05) rotate(8deg);
+  }
+  70% {
+    opacity: 0.6;
+    transform: scale(1.14) rotate(20deg);
+  }
+  100% {
+    opacity: 0.34;
+    transform: scale(1.18) rotate(26deg);
+  }
+}
+
+@keyframes lootGlowPulse {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: translateX(-50%) scale(0.96);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+
+@keyframes lootCardFly {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 128px) scale(0.16) rotate(-12deg);
+  }
+  16% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.05) rotate(3deg);
+  }
+  72% {
+    transform: translate(-50%, 4px) scale(0.98) rotate(-1.5deg);
+  }
+  88% {
+    transform: translate(-50%, -1px) scale(1.015) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes lootSpark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(calc(var(--spark-x, 0px) * 0.22), calc(var(--spark-y, -80px) * 0.22)) scale(1.15);
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-x, 0px), var(--spark-y, -80px)) scale(0.3);
+  }
+}
+
+@keyframes lootDetailsIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lootTilePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
 /* Попап палочки в гардеробе */
 .wand-modal {
   max-width: 420px;
@@ -1916,74 +2295,52 @@
   pointer-events: none;
 }
 
-.home-hero__window {
+.home-hero__hall-wall {
   position: absolute;
-  top: 3%;
-  right: 3%;
-  width: 43%;
-  height: 91%;
-  overflow: hidden;
-  clip-path: polygon(0 100%, 0 25%, 7% 15%, 50% 0, 93% 15%, 100% 25%, 100% 100%);
-  border: 0;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 26px, rgba(5, 9, 24, 0.62) 26px 30px),
-    repeating-linear-gradient(90deg, transparent 0 25px, rgba(5, 9, 24, 0.62) 25px 29px),
-    radial-gradient(62% 70% at 50% 38%, color-mix(in srgb, var(--house-soft, #e8b86a) 30%, transparent), transparent 68%),
-    linear-gradient(160deg, color-mix(in srgb, var(--house, #e8b86a) 46%, #172452), #081027 76%);
-  box-shadow: inset 0 0 0 4px rgba(225, 184, 107, 0.58), inset 0 0 28px rgba(0, 0, 0, 0.55);
-  opacity: 0.75;
+  inset: 0;
+  background: url('/home-hall.svg') center / cover no-repeat;
 }
 
-.home-hero__window::before {
+.home-hero__hall-wall::before {
   content: '';
   position: absolute;
-  z-index: 2;
   inset: 0;
   background:
-    linear-gradient(112deg, rgba(255,255,255,.2), transparent 28% 70%, rgba(255,255,255,.06)),
-    radial-gradient(60% 48% at 50% 35%, color-mix(in srgb, var(--house-soft, #e8b86a) 24%, transparent), transparent 72%);
+    radial-gradient(58% 68% at 50% 88%, color-mix(in srgb, var(--house, #e8b86a) 30%, transparent), transparent 72%),
+    linear-gradient(180deg, rgba(3, 6, 16, 0.34) 0%, transparent 24% 72%, rgba(3, 6, 16, 0.52) 100%);
 }
 
-.home-hero__window-glass {
+.home-hero__hall-wall::after {
+  content: '';
   position: absolute;
-  inset: 5px;
-  border: 1px solid color-mix(in srgb, var(--house-soft, #e8b86a) 55%, transparent);
-  clip-path: polygon(0 100%, 0 25%, 7% 15%, 50% 0, 93% 15%, 100% 25%, 100% 100%);
-}
-
-.home-hero__crest {
-  position: absolute;
-  z-index: 1;
-  top: 11%;
-  left: 50%;
-  width: auto;
-  height: 76%;
-  transform: translateX(-50%);
-  opacity: 0.82;
-  filter: saturate(1.22) brightness(1.08) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+  inset: 0;
+  background: radial-gradient(115% 100% at 50% 42%, transparent 48%, rgba(2, 5, 14, 0.5) 100%);
 }
 
 .home-hero__wall-plaque {
   position: absolute;
-  top: 19%;
-  left: 4%;
-  width: 27%;
-  height: 59%;
+  z-index: 1;
+  top: 4%;
+  left: 50%;
+  width: clamp(74px, 19%, 100px);
+  aspect-ratio: 1264 / 1680;
   display: grid;
   place-items: center;
-  border: 2px solid color-mix(in srgb, var(--house-soft, #e8b86a) 72%, #5e3e1b);
-  border-radius: 24px 24px 42px 42px;
+  padding: 3px;
+  border: 1.5px solid color-mix(in srgb, var(--house-soft, #e8b86a) 72%, #5e3e1b);
+  border-radius: 16px 16px 30px 30px;
   background:
     radial-gradient(70% 60% at 50% 36%, color-mix(in srgb, var(--house, #e8b86a) 30%, transparent), transparent 74%),
-    linear-gradient(145deg, #161b36, #090d20 78%);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38), inset 0 0 0 5px rgba(226, 180, 90, 0.1);
-  opacity: 0.76;
+    linear-gradient(145deg, rgba(18, 23, 46, 0.92), rgba(8, 12, 28, 0.94) 78%);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 4px rgba(226, 180, 90, 0.09);
+  opacity: 0.95;
+  transform: translateX(-50%);
 }
 
 .home-hero__plaque-crest {
-  width: 84%;
-  height: 84%;
-  filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.55));
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55));
 }
 
 .home-hero__char {
@@ -2467,7 +2824,8 @@
   pointer-events: none;
 }
 
-.home-hero__char {
+.home-hero__char,
+.home-hero__stage > .home-hero__char {
   position: absolute;
   left: 50%;
   bottom: 0;
@@ -2673,6 +3031,11 @@
   .home-hero {
     gap: 6px;
     padding: 8px;
+  }
+
+  .home-hero__wall-plaque {
+    top: 2%;
+    width: clamp(62px, 16%, 82px);
   }
 
   .home-hero__plate {
