@@ -566,6 +566,118 @@
   bottom: 8px;
   left: 10px;
   right: 10px;
+  z-index: 3;
+}
+
+/* Предметы в сцене гардероба: метла в левом углу, артефакт у ног, питомец справа внизу */
+.wardrobe-prop {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wardrobe-prop .item-glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wardrobe-prop--broom {
+  z-index: 0;
+  left: 1%;
+  bottom: 13%;
+  height: 64%;
+  aspect-ratio: 1 / 2;
+  opacity: 0.96;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.5));
+  transform: rotate(-2deg);
+  transform-origin: 50% 100%;
+}
+
+.wardrobe-prop--broom svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wardrobe-prop--artifact {
+  left: 20%;
+  bottom: 14.5%;
+  width: clamp(44px, 14%, 62px);
+  aspect-ratio: 1;
+  color: #f4ecdf;
+  filter:
+    drop-shadow(0 7px 9px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 14px color-mix(in srgb, var(--prop-color, #e8b86a) 55%, transparent));
+}
+
+.wardrobe-prop--artifact::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 6%;
+  right: 6%;
+  bottom: -8px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.62), transparent 72%);
+  filter: blur(2px);
+}
+
+.wardrobe-prop--pet {
+  right: 3%;
+  bottom: 13%;
+  width: clamp(54px, 17%, 78px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  color: #f4ecdf;
+  filter:
+    drop-shadow(0 7px 9px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--prop-color, #e8b86a) 45%, transparent));
+}
+
+.wardrobe-prop--pet .item-glyph {
+  position: relative;
+  z-index: 1;
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: -2px;
+  animation: wardrobePetFloat 3.8s ease-in-out infinite;
+}
+
+.wardrobe-prop__cushion {
+  position: absolute;
+  z-index: 0;
+  bottom: -8px;
+  width: 88%;
+  height: 17px;
+  border: 1px solid color-mix(in srgb, var(--prop-color, #e8b86a) 48%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 32%, color-mix(in srgb, var(--prop-color, #e8b86a) 36%, #2c2345), #120d22 76%);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+@keyframes wardrobePetFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-height: 700px) {
+  .wardrobe-prop--artifact {
+    bottom: 13%;
+  }
+
+  .wardrobe-prop--pet {
+    bottom: 11%;
+  }
 }
 
 .wardrobe-stage .char-stage__name strong {

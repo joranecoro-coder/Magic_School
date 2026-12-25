@@ -35,6 +35,8 @@ interface CharacterProps {
   baseWand?: boolean;
   /** Подпись для скринридеров; в декоративных местах можно отключить. */
   ariaLabel?: string;
+  /** Показывать ли надетые предметы поверх портрета (в гардеробе они выносятся в сцену). */
+  showEquipment?: boolean;
 }
 
 /**
@@ -42,7 +44,7 @@ interface CharacterProps {
  * keep the layered SVG rig; selected house portraits use the generated artwork.
  */
 export function CharacterVisual(props: CharacterProps) {
-  const { character, house, equipped, size = 260, className, animated = true, ariaLabel, casting, showWand } = props;
+  const { character, house, equipped, size = 260, className, animated = true, ariaLabel, casting, showWand, showEquipment = true } = props;
   const uid = useMemo(() => `cp${++nextUid}`, []);
   const portraitMatchesHouse = !character.houseSlug || character.houseSlug === house?.slug;
   if (character.portrait && portraitMatchesHouse) {
@@ -67,7 +69,7 @@ export function CharacterVisual(props: CharacterProps) {
           data-portrait-kind="tall"
           style={{ width, height }}
         >
-          {broom && (
+          {showEquipment && broom && (
             <svg className="student-portrait__broom" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
               <PortraitBroom broom={broom} />
             </svg>
@@ -81,7 +83,7 @@ export function CharacterVisual(props: CharacterProps) {
             loading="lazy"
             decoding="async"
           />
-          {pet && (
+          {showEquipment && pet && (
             <svg className="student-portrait__pet" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <radialGradient id={`pet-glow-${uid}`} cx="50%" cy="50%" r="50%">
@@ -92,7 +94,7 @@ export function CharacterVisual(props: CharacterProps) {
               <PetArt pet={pet} uid={uid} animated={false} />
             </svg>
           )}
-          {artifact && (
+          {showEquipment && artifact && (
             <svg className="student-portrait__artifact" viewBox="0 0 320 380" aria-hidden="true">
               <g transform="translate(232 224) scale(1.45)">
                 <ArtifactGlyphPaths item={artifact} />

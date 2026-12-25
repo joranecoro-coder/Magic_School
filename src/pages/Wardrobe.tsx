@@ -18,7 +18,7 @@ import { api, ApiError, errorMessage } from '../lib/api';
 import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
 import { haptic, isTelegramEnvironment, openInvoice } from '../lib/telegram';
-import { ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemTile, WandArt } from '../components/Art';
+import { ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemGlyph, ItemTile, WandArt } from '../components/Art';
 import { CharacterVisual } from '../components/Character';
 import { ShareCardButton } from '../components/ShareCard';
 import { ResetCountdown } from '../components/Countdown';
@@ -332,6 +332,7 @@ export function WardrobePage() {
                   wandColor={wandColor}
                   wandId={wandId}
                   showWand
+                  showEquipment={false}
                   size={360}
                   className="char-stage__char wardrobe-stage__char"
                   ariaLabel={`${me.player.displayName} в своём образе`}
@@ -340,6 +341,30 @@ export function WardrobePage() {
                 <GameCrest house={house} size={150} className="char-stage__char" />
               ) : (
                 <HouseCrest size={150} className="char-stage__char" />
+              )}
+              {equipped.broom && (
+                <div className="wardrobe-prop wardrobe-prop--broom" aria-hidden="true">
+                  <SceneBroom broom={equipped.broom} />
+                </div>
+              )}
+              {equipped.artifact && (
+                <div
+                  className="wardrobe-prop wardrobe-prop--artifact"
+                  style={vars({ '--prop-color': equipped.artifact.color ?? accent })}
+                  aria-hidden="true"
+                >
+                  <ItemGlyph item={equipped.artifact} />
+                </div>
+              )}
+              {equipped.pet && (
+                <div
+                  className="wardrobe-prop wardrobe-prop--pet"
+                  style={vars({ '--prop-color': equipped.pet.color ?? accent })}
+                  aria-hidden="true"
+                >
+                  <span className="wardrobe-prop__cushion" />
+                  <ItemGlyph item={equipped.pet} />
+                </div>
               )}
               <div className="char-stage__caption">
                 <span className="char-stage__name">
@@ -768,6 +793,35 @@ export function WardrobePage() {
         })()}
       </Modal>
     </div>
+  );
+}
+
+function SceneBroom({ broom }: { broom: Item }) {
+  const wood = broom.color ?? '#9A6A3E';
+  const trim = broom.trim ?? '#D9C7A3';
+  return (
+    <svg viewBox="0 0 150 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <g transform="rotate(9 75 150)">
+        <rect x="68" y="14" width="10" height="192" rx="5" fill={wood} />
+        <rect x="70.5" y="18" width="3" height="184" rx="1.5" fill="#fff" opacity="0.22" />
+        <rect x="65" y="6" width="16" height="14" rx="6" fill={wood} />
+        <rect x="71" y="8" width="4" height="10" rx="2" fill={trim} opacity="0.65" />
+        <rect x="61" y="196" width="24" height="18" rx="6" fill={trim} />
+        <path d="M64 201 H82 M64 207 H82" stroke={wood} strokeWidth="1.8" opacity="0.5" strokeLinecap="round" />
+        <path
+          d="M67 212 C46 240 39 274 44 294 C57 281 67 273 75 268 C83 274 94 282 106 294 C111 272 102 240 83 212 Z"
+          fill={trim}
+        />
+        <path
+          d="M68 216 C59 244 55 270 58 287 M75 218 V287 M82 216 C91 244 95 270 92 287 M89 216 C97 239 101 260 99 278"
+          fill="none"
+          stroke={wood}
+          strokeWidth="1.7"
+          opacity="0.42"
+          strokeLinecap="round"
+        />
+      </g>
+    </svg>
   );
 }
 
