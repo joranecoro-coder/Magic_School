@@ -289,15 +289,15 @@
   },
   {
     "id": "pet-gold-griffin",
-    "name": "Золотой грифончик",
+    "name": "Полуночный кот",
     "type": "pet",
     "rarity": "elite",
     "lootable": true,
-    "color": "#F2C14E",
-    "trim": "#FFF0B8",
-    "glyph": "griffin",
-    "variant": 3,
-    "flavor": "Грифончик не отдаст то, что считает своим. А своим он считает тебя."
+    "color": "#343B72",
+    "trim": "#F0D48A",
+    "glyph": "cat",
+    "variant": 2,
+    "flavor": "Он появляется там, где уже почти решился уйти."
   },
   {
     "id": "pet-phoenix",
@@ -313,15 +313,15 @@
   },
   {
     "id": "pet-star-ray",
-    "name": "Полуночный кот",
+    "name": "Туманный лис",
     "type": "pet",
     "rarity": "mythic",
     "lootable": true,
-    "color": "#343B72",
-    "trim": "#F0D48A",
-    "glyph": "cat",
+    "color": "#8B86C9",
+    "trim": "#E8E2FF",
+    "glyph": "fox",
     "variant": 2,
-    "flavor": "Он появляется там, где уже почти решился уйти."
+    "flavor": "Туманный лис не оставляет следов — только тёплое место рядом."
   },
   {
     "id": "grimoire-primer",
