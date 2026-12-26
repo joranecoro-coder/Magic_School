@@ -193,7 +193,7 @@
   },
   {
     "id": "artifact-mythic-crown",
-    "name": "Венец звёздного часа",
+    "name": "Моховик времени",
     "type": "artifact",
     "rarity": "mythic",
     "lootable": true,
@@ -201,11 +201,11 @@
     "trim": "#F0D48A",
     "glyph": "crown",
     "variant": 1,
-    "flavor": "Час, когда небо склоняется к тебе."
+    "flavor": "Он помнит все рассветы — даже те, что ещё не наступили."
   },
   {
     "id": "artifact-mythic-eye",
-    "name": "Око бездонного неба",
+    "name": "Камень жизни",
     "type": "artifact",
     "rarity": "mythic",
     "lootable": true,
@@ -213,7 +213,7 @@
     "trim": "#8EE7FF",
     "glyph": "eye",
     "variant": 3,
-    "flavor": "Бездна тоже умеет смотреть с нежностью."
+    "flavor": "Дар смерти, который не решились забрать обратно."
   },
   {
     "id": "pet-paper-crane",
