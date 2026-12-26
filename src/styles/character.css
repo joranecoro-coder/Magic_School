@@ -635,12 +635,19 @@
   z-index: 3;
   left: 25%;
   bottom: 12%;
-  width: clamp(44px, 13%, 58px);
+  width: clamp(50px, 15%, 68px);
   aspect-ratio: 1;
   color: #f4ecdf;
   filter:
     drop-shadow(0 7px 9px rgba(0, 0, 0, 0.55))
     drop-shadow(0 0 14px color-mix(in srgb, var(--prop-color, #e8b86a) 55%, transparent));
+}
+
+.wardrobe-prop--artifact .artifact-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .wardrobe-prop--artifact::after {

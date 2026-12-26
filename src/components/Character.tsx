@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Character as CharacterModel, EquipmentSlot, House, Item } from '@shared/types';
-import { ArtifactGlyphPaths, broomAssetPath, PetGlyphPaths, wandAssetPath } from './Art';
+import { ArtifactGlyphPaths, artifactAssetPath, broomAssetPath, PetGlyphPaths, wandAssetPath } from './Art';
 import { cx } from './Ui';
 
 /**
@@ -108,9 +108,13 @@ export function CharacterVisual(props: CharacterProps) {
           )}
           {showEquipment && artifact && (
             <svg className="student-portrait__artifact" viewBox="0 0 320 380" aria-hidden="true">
-              <g transform="translate(232 224) scale(1.45)">
-                <ArtifactGlyphPaths item={artifact} />
-              </g>
+              {artifactAssetPath(artifact.id) ? (
+                <image href={artifactAssetPath(artifact.id)} x="220" y="206" width="96" height="96" preserveAspectRatio="xMidYMid meet" />
+              ) : (
+                <g transform="translate(232 224) scale(1.45)">
+                  <ArtifactGlyphPaths item={artifact} />
+                </g>
+              )}
             </svg>
           )}
           <span className="student-portrait__spark" aria-hidden="true" />
@@ -177,9 +181,13 @@ export function CharacterVisual(props: CharacterProps) {
         )}
         {artifact && (
           <svg className="student-portrait__artifact" viewBox="0 0 320 380" aria-hidden="true">
-            <g transform="translate(232 224) scale(1.45)">
-              <ArtifactGlyphPaths item={artifact} />
-            </g>
+            {artifactAssetPath(artifact.id) ? (
+              <image href={artifactAssetPath(artifact.id)} x="220" y="206" width="96" height="96" preserveAspectRatio="xMidYMid meet" />
+            ) : (
+              <g transform="translate(232 224) scale(1.45)">
+                <ArtifactGlyphPaths item={artifact} />
+              </g>
+            )}
           </svg>
         )}
         <span className="student-portrait__spark" aria-hidden="true" />
@@ -416,11 +424,13 @@ export function Character({
 
       {/* Питомец и артефакт */}
       {pet && <PetArt pet={pet} uid={uid} animated={animated} />}
-      {artifact && (
+      {artifact && (artifactAssetPath(artifact.id) ? (
+        <image href={artifactAssetPath(artifact.id)} x="222" y="218" width="96" height="96" preserveAspectRatio="xMidYMid meet" />
+      ) : (
         <g transform="translate(238 236) scale(1.35)">
           <ArtifactGlyphPaths item={artifact} />
         </g>
-      )}
+      ))}
     </svg>
   );
 }

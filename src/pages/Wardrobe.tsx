@@ -20,7 +20,7 @@ import { api, ApiError, errorMessage } from '../lib/api';
 import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
 import { haptic, isTelegramEnvironment, openInvoice } from '../lib/telegram';
-import { broomAssetPath, ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemGlyph, ItemTile, WandArt } from '../components/Art';
+import { ArtifactArt, broomAssetPath, ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemGlyph, ItemTile, WandArt } from '../components/Art';
 import { CharacterVisual } from '../components/Character';
 import { ShareCardButton } from '../components/ShareCard';
 import { ResetCountdown } from '../components/Countdown';
@@ -375,7 +375,7 @@ export function WardrobePage() {
                   style={vars({ '--prop-color': equipped.artifact.color ?? accent })}
                   aria-hidden="true"
                 >
-                  <ItemGlyph item={equipped.artifact} />
+                  <ArtifactArt item={equipped.artifact} />
                 </div>
               )}
               {equipped.pet && (

@@ -360,6 +360,23 @@ export function broomAssetPath(id?: string): string | undefined {
   return asset ? `/brooms/${asset}.webp` : undefined;
 }
 
+// Растровые иллюстрации артефактов (прозрачный WebP). Если картинки нет — рисуем SVG-глиф.
+const ARTIFACT_ASSETS: Record<string, string> = {
+  'artifact-compass': 'midnight-compass',
+  'artifact-lantern': 'firefly-lantern',
+  'artifact-inkwell': 'guiding-yarn',
+  'artifact-bell': 'talisman-bell',
+};
+
+export function artifactAssetName(id?: string): string | undefined {
+  return id ? ARTIFACT_ASSETS[id] : undefined;
+}
+
+export function artifactAssetPath(id?: string): string | undefined {
+  const asset = artifactAssetName(id);
+  return asset ? `/artifacts/${asset}.webp` : undefined;
+}
+
 export function WandArt({
   wand,
   size = 132,
@@ -886,17 +903,28 @@ export function ItemTile({
 }) {
   const wandAsset = item.type === 'wand' ? wandAssetPath(item.id) : undefined;
   const broomAsset = item.type === 'broom' ? broomAssetPath(item.id) : undefined;
+  const artifactAsset = item.type === 'artifact' ? artifactAssetPath(item.id) : undefined;
   return (
     <div className={cx('item-tile', `item-tile--${item.rarity}`, `item-tile--${size}`, className)}>
       {wandAsset ? (
         <img className="item-tile__wand" src={wandAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       ) : broomAsset ? (
         <img className="item-tile__broom" src={broomAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      ) : artifactAsset ? (
+        <img className="item-tile__artifact" src={artifactAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       ) : (
         <ItemGlyph item={item as ItemGlyphItem} />
       )}
     </div>
   );
+}
+
+export function ArtifactArt({ item, className }: { item: ItemGlyphItem; className?: string }) {
+  const asset = artifactAssetPath(item.id);
+  if (asset) {
+    return <img className={cx('artifact-art', className)} src={asset} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
+  }
+  return <ItemGlyph item={item} className={className} />;
 }
 
 // ---------- Сундуки ----------
