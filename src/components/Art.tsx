@@ -352,7 +352,7 @@ export function broomAssetName(id?: string): string | undefined {
 
 export function broomAssetPath(id?: string): string | undefined {
   const asset = broomAssetName(id);
-  return asset ? `/brooms/${asset}.png` : undefined;
+  return asset ? `/brooms/${asset}.webp` : undefined;
 }
 
 export function WandArt({
