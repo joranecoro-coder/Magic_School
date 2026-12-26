@@ -338,12 +338,17 @@ export function wandAssetPath(id?: string): string | undefined {
   return asset ? `/wands/${asset}.webp` : undefined;
 }
 
-// Растровые иллюстрации мётел (прозрачный PNG). Если картинки нет — рисуем SVG-глиф.
+// Растровые иллюстрации мётел (прозрачный WebP). Если картинки нет — рисуем SVG-глиф.
 const BROOM_ASSETS: Record<string, string> = {
   'broom-starter': 'heather-twig',
   'broom-herald': 'herald-of-dawn',
   'broom-common-ash': 'ash-spark',
   'broom-common-reed': 'reed-wind',
+  'broom-azure': 'azure-whirlwind',
+  'broom-jade': 'jade-draft',
+  'broom-silver': 'silver-flourish',
+  'broom-starfall': 'starfall',
+  'broom-void': 'dark-comet',
 };
 
 export function broomAssetName(id?: string): string | undefined {
