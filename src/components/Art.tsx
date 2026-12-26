@@ -388,6 +388,11 @@ const PET_ASSETS: Record<string, string> = {
   'pet-heather-toad': 'heather-toad',
   'pet-common-moth': 'pocket-dormouse',
   'pet-common-turtle': 'garden-turtle',
+  'pet-ink-weaver': 'ink-weaver',
+  'pet-amber-owl': 'amber-owl',
+  'pet-gold-griffin': 'midnight-cat',
+  'pet-phoenix': 'aurora-phoenix',
+  'pet-star-ray': 'mist-fox',
 };
 
 export function petAssetPath(id?: string): string | undefined {
