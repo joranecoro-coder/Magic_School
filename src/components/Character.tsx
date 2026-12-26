@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Character as CharacterModel, EquipmentSlot, House, Item } from '@shared/types';
-import { ArtifactGlyphPaths, artifactAssetPath, broomAssetPath, PetGlyphPaths, wandAssetPath } from './Art';
+import { ArtifactGlyphPaths, artifactAssetPath, broomAssetPath, PetGlyphPaths, petAssetPath, wandAssetPath } from './Art';
 import { cx } from './Ui';
 
 /**
@@ -97,13 +97,19 @@ export function CharacterVisual(props: CharacterProps) {
           />
           {showEquipment && pet && (
             <svg className="student-portrait__pet" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
-              <defs>
-                <radialGradient id={`pet-glow-${uid}`} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0.5" />
-                  <stop offset="100%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <PetArt pet={pet} uid={uid} animated={false} />
+              {petAssetPath(pet.id) ? (
+                <image href={petAssetPath(pet.id)} x="236" y="92" width="88" height="88" preserveAspectRatio="xMidYMid meet" />
+              ) : (
+                <>
+                  <defs>
+                    <radialGradient id={`pet-glow-${uid}`} cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0.5" />
+                      <stop offset="100%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <PetArt pet={pet} uid={uid} animated={false} />
+                </>
+              )}
             </svg>
           )}
           {showEquipment && artifact && (
@@ -170,13 +176,19 @@ export function CharacterVisual(props: CharacterProps) {
         )}
         {pet && (
           <svg className="student-portrait__pet" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <radialGradient id={`pet-glow-${uid}`} cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0.5" />
-                <stop offset="100%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <PetArt pet={pet} uid={uid} animated={false} />
+            {petAssetPath(pet.id) ? (
+              <image href={petAssetPath(pet.id)} x="236" y="92" width="88" height="88" preserveAspectRatio="xMidYMid meet" />
+            ) : (
+              <>
+                <defs>
+                  <radialGradient id={`pet-glow-${uid}`} cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0.5" />
+                    <stop offset="100%" stopColor={pet.color ?? '#f4e6c8'} stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <PetArt pet={pet} uid={uid} animated={false} />
+              </>
+            )}
           </svg>
         )}
         {artifact && (
@@ -423,7 +435,11 @@ export function Character({
       </g>
 
       {/* Питомец и артефакт */}
-      {pet && <PetArt pet={pet} uid={uid} animated={animated} />}
+      {pet && (petAssetPath(pet.id) ? (
+        <image href={petAssetPath(pet.id)} x="236" y="92" width="88" height="88" preserveAspectRatio="xMidYMid meet" />
+      ) : (
+        <PetArt pet={pet} uid={uid} animated={animated} />
+      ))}
       {artifact && (artifactAssetPath(artifact.id) ? (
         <image href={artifactAssetPath(artifact.id)} x="222" y="218" width="96" height="96" preserveAspectRatio="xMidYMid meet" />
       ) : (

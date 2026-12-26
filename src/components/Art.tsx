@@ -382,6 +382,19 @@ export function artifactAssetPath(id?: string): string | undefined {
   return asset ? `/artifacts/${asset}.webp` : undefined;
 }
 
+// Растровые иллюстрации питомцев (прозрачный WebP). Если картинки нет — рисуем SVG-глиф.
+const PET_ASSETS: Record<string, string> = {
+  'pet-paper-crane': 'paper-crane',
+  'pet-heather-toad': 'heather-toad',
+  'pet-common-moth': 'pocket-dormouse',
+  'pet-common-turtle': 'garden-turtle',
+};
+
+export function petAssetPath(id?: string): string | undefined {
+  const asset = id ? PET_ASSETS[id] : undefined;
+  return asset ? `/pets/${asset}.webp` : undefined;
+}
+
 export function WandArt({
   wand,
   size = 132,
@@ -943,6 +956,7 @@ export function ItemTile({
   const wandAsset = item.type === 'wand' ? wandAssetPath(item.id) : undefined;
   const broomAsset = item.type === 'broom' ? broomAssetPath(item.id) : undefined;
   const artifactAsset = item.type === 'artifact' ? artifactAssetPath(item.id) : undefined;
+  const petAsset = item.type === 'pet' ? petAssetPath(item.id) : undefined;
   return (
     <div className={cx('item-tile', `item-tile--${item.rarity}`, `item-tile--${size}`, className)}>
       {wandAsset ? (
@@ -951,6 +965,8 @@ export function ItemTile({
         <img className="item-tile__broom" src={broomAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       ) : artifactAsset ? (
         <img className="item-tile__artifact" src={artifactAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      ) : petAsset ? (
+        <img className="item-tile__pet" src={petAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       ) : (
         <ItemGlyph item={item as ItemGlyphItem} />
       )}
@@ -962,6 +978,14 @@ export function ArtifactArt({ item, className }: { item: ItemGlyphItem; classNam
   const asset = artifactAssetPath(item.id);
   if (asset) {
     return <img className={cx('artifact-art', className)} src={asset} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
+  }
+  return <ItemGlyph item={item} className={className} />;
+}
+
+export function PetItemArt({ item, className }: { item: ItemGlyphItem; className?: string }) {
+  const asset = petAssetPath(item.id);
+  if (asset) {
+    return <img className={cx('pet-art', className)} src={asset} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
   }
   return <ItemGlyph item={item} className={className} />;
 }

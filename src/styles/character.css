@@ -678,11 +678,15 @@
     drop-shadow(0 0 12px color-mix(in srgb, var(--prop-color, #e8b86a) 45%, transparent));
 }
 
-.wardrobe-prop--pet .item-glyph {
+.wardrobe-prop--pet .item-glyph,
+.wardrobe-prop--pet .pet-art {
   position: relative;
   z-index: 1;
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: 1;
+  object-fit: contain;
   margin-bottom: -2px;
   animation: wardrobePetFloat 3.8s ease-in-out infinite;
 }
