@@ -221,7 +221,7 @@ export interface HouseArmsProps {
  * щит с фигурами и девизная лента. Оригинальный рисунок, классическая структура.
  */
 export function HouseArms({ house, colors, symbol, latinMotto, size = 320, className, style, variant = '' }: HouseArmsProps) {
-  const c: HouseColors = house?.colors ?? colors ?? { primary: '#C8433F', soft: '#F4C15D', deep: '#3A151C' };
+  const c: HouseColors = house?.colors ?? colors ?? { primary: '#90302E', soft: '#B08B43', deep: '#2A0F14' };
   const s: House['symbol'] = house?.symbol ?? symbol ?? 'lion';
   const motto = latinMotto ?? house?.latinMotto ?? '';
   const art = ART[s];

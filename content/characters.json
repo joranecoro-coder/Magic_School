@@ -53,7 +53,7 @@
     "skin": "#E8C4A5",
     "hair": "#D4A45F",
     "eyes": "#4E7A5A",
-    "accent": "#C8433F",
+    "accent": "#90302E",
     "hairStyle": "short",
     "order": 5
   },
@@ -67,7 +67,7 @@
     "skin": "#8A5740",
     "hair": "#211716",
     "eyes": "#5B8F5E",
-    "accent": "#F4C15D",
+    "accent": "#B08B43",
     "hairStyle": "curly",
     "order": 6
   },
@@ -81,7 +81,7 @@
     "skin": "#B77A58",
     "hair": "#2B211B",
     "eyes": "#5D4A37",
-    "accent": "#D79A3E",
+    "accent": "#9B6F2D",
     "hairStyle": "short",
     "order": 7
   },
@@ -95,7 +95,7 @@
     "skin": "#F0CCB0",
     "hair": "#30252B",
     "eyes": "#584B3E",
-    "accent": "#F3D58A",
+    "accent": "#AF9A63",
     "hairStyle": "short",
     "order": 8
   },
@@ -109,7 +109,7 @@
     "skin": "#E9C0A2",
     "hair": "#2C2526",
     "eyes": "#718DAA",
-    "accent": "#4B7FE0",
+    "accent": "#365BA2",
     "hairStyle": "short",
     "order": 9
   },
@@ -123,7 +123,7 @@
     "skin": "#F1D3BC",
     "hair": "#30232F",
     "eyes": "#4C7BB8",
-    "accent": "#E3C48A",
+    "accent": "#A38D63",
     "hairStyle": "short",
     "order": 10
   },
@@ -137,7 +137,7 @@
     "skin": "#B77A58",
     "hair": "#241B18",
     "eyes": "#53665F",
-    "accent": "#2E9B74",
+    "accent": "#217053",
     "hairStyle": "short",
     "order": 11
   },
@@ -151,7 +151,7 @@
     "skin": "#71412F",
     "hair": "#191311",
     "eyes": "#513A2D",
-    "accent": "#B9DCCF",
+    "accent": "#869E95",
     "hairStyle": "curly",
     "order": 12
   }
