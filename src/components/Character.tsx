@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Character as CharacterModel, EquipmentSlot, House, Item } from '@shared/types';
-import { ArtifactGlyphPaths, artifactAssetPath, broomAssetPath, PetGlyphPaths, petAssetPath, wandAssetPath } from './Art';
+import { ArtifactGlyphPaths, artifactAssetPath, broomAssetPath, ItemGlyph, PetGlyphPaths, petAssetPath, wandAssetPath } from './Art';
 import { cx } from './Ui';
 
 /**
@@ -59,6 +59,7 @@ export function CharacterVisual(props: CharacterProps) {
       const broom = equipped?.broom ?? null;
       const broomPath = broom ? broomAssetPath(broom.id) : undefined;
       const pet = equipped?.pet ?? null;
+      const grimoire = equipped?.grimoire ?? null;
       return (
         <span
           className={cx(
@@ -123,6 +124,11 @@ export function CharacterVisual(props: CharacterProps) {
               )}
             </svg>
           )}
+          {showEquipment && grimoire && (
+            <span className="student-portrait__grimoire" aria-hidden="true">
+              <ItemGlyph item={grimoire} />
+            </span>
+          )}
           <span className="student-portrait__spark" aria-hidden="true" />
         </span>
       );
@@ -132,6 +138,7 @@ export function CharacterVisual(props: CharacterProps) {
     const broom = equipped?.broom ?? null;
     const broomPath = broom ? broomAssetPath(broom.id) : undefined;
     const pet = equipped?.pet ?? null;
+    const grimoire = equipped?.grimoire ?? null;
     return (
       <span
         className={cx(
@@ -201,6 +208,11 @@ export function CharacterVisual(props: CharacterProps) {
               </g>
             )}
           </svg>
+        )}
+        {grimoire && (
+          <span className="student-portrait__grimoire" aria-hidden="true">
+            <ItemGlyph item={grimoire} />
+          </span>
         )}
         <span className="student-portrait__spark" aria-hidden="true" />
       </span>

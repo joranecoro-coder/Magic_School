@@ -48,7 +48,7 @@ interface ChestRow {
 }
 
 const equipSchema = z.object({
-  slot: z.enum(['broom', 'artifact', 'pet']),
+  slot: z.enum(['broom', 'artifact', 'pet', 'grimoire']),
   itemId: z.string().min(1).max(80).nullable(),
 });
 
@@ -143,6 +143,7 @@ export function buildCollection(ctx: AppContext, playerId: number): CollectionRe
     broom: equipped.broom?.id ?? null,
     artifact: equipped.artifact?.id ?? null,
     pet: equipped.pet?.id ?? null,
+    grimoire: equipped.grimoire?.id ?? null,
   };
   const progress = Object.fromEntries(
     RARITY_ORDER.map((rarity: Rarity) => {
@@ -178,6 +179,7 @@ export function buildWardrobe(ctx: AppContext, playerId: number): WardrobeRespon
     broom: equipped.broom?.id ?? null,
     artifact: equipped.artifact?.id ?? null,
     pet: equipped.pet?.id ?? null,
+    grimoire: equipped.grimoire?.id ?? null,
   };
   const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, playerId);
 
@@ -431,6 +433,7 @@ export function registerWardrobeRoutes(app: FastifyInstance, ctx: AppContext): v
           broom: equipped.broom?.id ?? null,
           artifact: equipped.artifact?.id ?? null,
           pet: equipped.pet?.id ?? null,
+          grimoire: equipped.grimoire?.id ?? null,
         },
         equipped,
         multiplier: coefficientHundredths / 100,

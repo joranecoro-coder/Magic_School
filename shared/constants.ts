@@ -26,14 +26,15 @@ export const SLOT_LABELS: Record<EquipmentSlot, string> = {
   broom: 'Метла',
   artifact: 'Артефакт',
   pet: 'Питомец',
+  grimoire: 'Книга',
 };
 
 /** Слоты образа в гардеробе. Палочка одна на игрока и в слоты не входит. */
-export const SLOT_ORDER: EquipmentSlot[] = ['broom', 'artifact', 'pet'];
+export const SLOT_ORDER: EquipmentSlot[] = ['broom', 'artifact', 'pet', 'grimoire'];
 
 /**
  * Итоговый множитель игрока: база 1.00 + бонусы надетых предметов
- * (обычный +0.05, элитный +0.10, мифический +0.15), максимум 1.45.
+ * (обычный +0.05, элитный +0.10, мифический +0.15), максимум 1.60.
  * Возвращает сотые доли, чтобы не терять точность.
  */
 export function equipmentCoefficientHundredths(equipped: Partial<Record<EquipmentSlot, { rarity: Rarity } | null>>): number {

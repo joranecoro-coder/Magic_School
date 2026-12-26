@@ -4,7 +4,7 @@ import type { AppContent } from '../content';
 import type { Db } from '../db';
 
 export function isEquipmentSlot(type: ItemType): type is EquipmentSlot {
-  return type === 'broom' || type === 'artifact' || type === 'pet';
+  return type === 'broom' || type === 'artifact' || type === 'pet' || type === 'grimoire';
 }
 
 export interface EquipmentRow {
@@ -13,7 +13,7 @@ export interface EquipmentRow {
 }
 
 export function emptyEquipment(): Record<EquipmentSlot, string | null> {
-  return { broom: null, artifact: null, pet: null };
+  return { broom: null, artifact: null, pet: null, grimoire: null };
 }
 
 export function readEquipment(db: Db, playerId: number): Record<EquipmentSlot, string | null> {
@@ -73,6 +73,7 @@ export function resolveEquipped(
     broom: valid('broom'),
     artifact: valid('artifact'),
     pet: valid('pet'),
+    grimoire: valid('grimoire'),
   };
 }
 

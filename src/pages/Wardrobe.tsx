@@ -20,7 +20,7 @@ import { api, ApiError, errorMessage } from '../lib/api';
 import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
 import { haptic, isTelegramEnvironment, openInvoice } from '../lib/telegram';
-import { ArtifactArt, broomAssetPath, ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemTile, PetItemArt, WandArt } from '../components/Art';
+import { ArtifactArt, broomAssetPath, ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemGlyph, ItemTile, PetItemArt, WandArt } from '../components/Art';
 import { CharacterVisual } from '../components/Character';
 import { ShareCardButton } from '../components/ShareCard';
 import { ResetCountdown } from '../components/Countdown';
@@ -28,7 +28,7 @@ import { useToast } from '../components/Toast';
 import { Button, Card, EmptyState, ErrorState, Modal, RarityChip, ScreenLoader, SectionTitle, cx, vars } from '../components/Ui';
 
 const LEFT_SLOTS: EquipmentSlot[] = ['broom', 'artifact'];
-const RIGHT_SLOTS: EquipmentSlot[] = ['pet'];
+const RIGHT_SLOTS: EquipmentSlot[] = ['pet', 'grimoire'];
 const RARITY_SECTION_LABELS: Record<Rarity, string> = {
   common: 'Обычные',
   elite: 'Элитные',
@@ -45,7 +45,7 @@ const COLLECTION_TYPE_TITLES: Record<(typeof COLLECTION_TYPES)[number], string> 
 };
 
 function isEquippableType(type: ItemType): type is EquipmentSlot {
-  return type === 'broom' || type === 'artifact' || type === 'pet';
+  return type === 'broom' || type === 'artifact' || type === 'pet' || type === 'grimoire';
 }
 
 function bonusLabel(rarity: Rarity): string {
@@ -287,7 +287,7 @@ export function WardrobePage() {
             ? 'Три сундука: открывай за Магическую пыль, Telegram Stars или бесплатно за друзей.'
             : section === 'collection'
               ? 'Все 36 предметов: 4 типа — мётлы, артефакты, питомцы и гримуары. В каждом по 4 обычных, 3 элитных и 2 мифических. Нажми на предмет, чтобы открыть карточку.'
-              : 'Используй открытые метлу, артефакт и питомца. Множитель очков растёт от каждого предмета в образе.'}
+              : 'Используй открытые метлу, артефакт, питомца и книгу. Множитель очков растёт от каждого предмета в образе.'}
         </p>
       </div>
 
@@ -386,6 +386,15 @@ export function WardrobePage() {
                 >
                   <span className="wardrobe-prop__cushion" />
                   <PetItemArt item={equipped.pet} />
+                </div>
+              )}
+              {equipped.grimoire && (
+                <div
+                  className="wardrobe-prop wardrobe-prop--grimoire"
+                  style={vars({ '--prop-color': equipped.grimoire.color ?? accent })}
+                  aria-hidden="true"
+                >
+                  <ItemGlyph item={equipped.grimoire} />
                 </div>
               )}
               <div className="char-stage__caption">
@@ -655,7 +664,7 @@ export function WardrobePage() {
               <h2 id="slot-picker-title" className="display">{SLOT_LABELS[pickerSlot]}</h2>
               <p className="card-note">
                 {pickerItems.length > 0
-                  ? 'Выбери открытый предмет — он сразу появится на ученике.'
+                  ? 'Выбери открытый предмет — он сразу появится рядом с учеником.'
                   : 'Открой предмет этой категории из сундука, чтобы использовать его.'}
               </p>
             </div>
@@ -742,8 +751,8 @@ export function WardrobePage() {
             <p className="card-note collection-popup__hint">
               {detailItem.type === 'grimoire'
                 ? detailItem.is_unlocked
-                  ? 'Гримуары хранятся в вечной коллекции и не занимают слот образа.'
-                  : 'Гримуар можно открыть из сундука — он останется в коллекции навсегда и не займёт слот образа.'
+                  ? 'Открытую книгу можно применить в гардеробе — она останется в коллекции навсегда.'
+                  : 'Гримуар можно открыть из сундука — он останется в коллекции навсегда, и его можно будет применить в гардеробе.'
                 : detailItem.is_unlocked
                   ? 'Открытый предмет можно надеть в гардеробе — он останется в коллекции навсегда.'
                   : 'Открой предмет из сундука — он останется в коллекции навсегда.'}

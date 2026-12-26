@@ -691,6 +691,41 @@
   animation: wardrobePetFloat 3.8s ease-in-out infinite;
 }
 
+.wardrobe-prop--grimoire {
+  z-index: 3;
+  right: 3%;
+  bottom: 34%;
+  width: clamp(46px, 14%, 64px);
+  aspect-ratio: 1;
+  color: #f4ecdf;
+  filter:
+    drop-shadow(0 7px 9px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--prop-color, #e8b86a) 45%, transparent));
+}
+
+.wardrobe-prop--grimoire .item-glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.student-portrait__grimoire {
+  position: absolute;
+  z-index: 5;
+  right: 1%;
+  top: 53%;
+  width: 21%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+}
+
+.student-portrait__grimoire .item-glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .wardrobe-prop__cushion {
   position: absolute;
   z-index: 0;
