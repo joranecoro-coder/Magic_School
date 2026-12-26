@@ -398,8 +398,8 @@ svg {
 .item-tile--xl { width: 116px; height: 116px; border-radius: 30px; border-width: 1.5px; }
 
 .item-tile--common { --tile-deep: #161b30; color: #e7eaf3; background: linear-gradient(150deg, #5d6682, #262c47); }
-.item-tile--elite { --tile-deep: #2a1252; color: #f1e2ff; background: linear-gradient(150deg, #a55cf0, #3c1c6e); box-shadow: 0 0 26px -10px rgba(165, 92, 240, 0.75); }
-.item-tile--mythic { --tile-deep: #5a320c; color: #fff3d6; background: linear-gradient(150deg, #f0b95a, #7a4512); box-shadow: 0 0 28px -10px rgba(240, 185, 90, 0.9); }
+.item-tile--elite { --tile-deep: #171A36; color: #e6e9ff; background: linear-gradient(150deg, #5E669E, #262B52); box-shadow: 0 0 26px -10px rgba(94, 102, 158, 0.35); }
+.item-tile--mythic { --tile-deep: #33230F; color: #fff3d6; background: linear-gradient(150deg, #A9864E, #4E351B); box-shadow: 0 0 28px -10px rgba(169, 134, 78, 0.32); }
 
 /* ===== Прогресс и точки ===== */
 
