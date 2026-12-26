@@ -709,7 +709,7 @@ export function WardrobePage() {
         </div>
       </Modal>
 
-      {/* Карточка предмета коллекции: крупный арт, тип, редкость, описание и статус */}
+      {/* Карточка предмета коллекции: крупный арт, тип, редкость, цитата и статус */}
       <Modal
         open={detailItem !== null}
         onClose={() => setDetailItem(null)}
@@ -738,7 +738,6 @@ export function WardrobePage() {
                 {detailItem.is_unlocked ? 'В коллекции' : 'Закрыт'}
               </span>
             </div>
-            <p className="collection-popup__desc">{detailItem.description}</p>
             <p className="collection-popup__flavor">«{detailItem.flavor}»</p>
             <p className="card-note collection-popup__hint">
               {detailItem.type === 'grimoire'
@@ -816,7 +815,6 @@ export function WardrobePage() {
                 </div>
               </div>
               <div className="reveal-reveal__details">
-                <p className="reveal-card__desc">{reveal.item.description}</p>
                 <p className="reveal-card__flavor">«{reveal.item.flavor}»</p>
                 {reveal.is_duplicate ? (
                   <div className="pill pill--gold reveal-card__result">

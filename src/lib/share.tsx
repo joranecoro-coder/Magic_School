@@ -73,6 +73,7 @@ function Lines({
   weight = 700,
   anchor = 'start',
   opacity = 1,
+  italic = false,
 }: {
   text: string;
   x: number;
@@ -86,10 +87,21 @@ function Lines({
   weight?: number;
   anchor?: 'start' | 'middle';
   opacity?: number;
+  italic?: boolean;
 }) {
   const lines = wrap(text, maxChars, maxLines);
   return (
-    <text x={x} y={y} fontFamily={font} fontSize={size} fontWeight={weight} fill={fill} textAnchor={anchor} opacity={opacity}>
+    <text
+      x={x}
+      y={y}
+      fontFamily={font}
+      fontSize={size}
+      fontWeight={weight}
+      fontStyle={italic ? 'italic' : undefined}
+      fill={fill}
+      textAnchor={anchor}
+      opacity={opacity}
+    >
       {lines.map((line, index) => (
         <tspan key={index} x={x} dy={index === 0 ? 0 : lineHeight}>
           {line}
@@ -379,7 +391,19 @@ function PanelContent({ data, accent, soft }: { data: ShareCardData; accent: str
         <text x="108" y="1024" fontFamily={BODY} fontSize="17" fontWeight="700" letterSpacing="2.4" fill={GOLD}>
           {RARITY_META[data.item.rarity].label.toUpperCase()} · {ITEM_TYPE_LABELS[data.item.type].toUpperCase()}
         </text>
-        <Lines text={data.item.description} x={108} y={1070} size={27} lineHeight={35} maxChars={40} maxLines={2} fill={INK} font={BODY} weight={500} />
+        <Lines
+          text={`«${data.item.flavor}»`}
+          x={108}
+          y={1068}
+          size={28}
+          lineHeight={36}
+          maxChars={42}
+          maxLines={2}
+          fill={soft}
+          font={DISPLAY}
+          weight={600}
+          italic
+        />
         <text x="108" y="1172" fontFamily={DISPLAY} fontSize="27" fontStyle="italic" fontWeight="600" fill={soft}>
           {data.isDuplicate ? `Дубликат превращён в +${data.dustGained} пыли` : `Новая находка · ${data.chestName}`}
         </text>

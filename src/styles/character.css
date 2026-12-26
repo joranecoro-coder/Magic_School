@@ -595,10 +595,10 @@
 }
 
 .wardrobe-prop--broom {
-  z-index: 0;
+  z-index: 2;
   left: 1%;
-  bottom: 13%;
-  height: 64%;
+  bottom: 12%;
+  height: 58%;
   aspect-ratio: 1 / 2;
   opacity: 0.96;
   filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.5));
@@ -614,12 +614,12 @@
 }
 
 .wardrobe-prop--broom-art {
-  left: -1%;
-  bottom: 10%;
-  width: 47%;
+  left: 0;
+  bottom: 11%;
+  width: 40%;
   height: auto;
   aspect-ratio: 1;
-  transform: rotate(-4deg);
+  transform: rotate(-7deg);
   transform-origin: 50% 100%;
 }
 
@@ -632,9 +632,10 @@
 }
 
 .wardrobe-prop--artifact {
-  left: 20%;
-  bottom: 14.5%;
-  width: clamp(44px, 14%, 62px);
+  z-index: 3;
+  left: 25%;
+  bottom: 12%;
+  width: clamp(44px, 13%, 58px);
   aspect-ratio: 1;
   color: #f4ecdf;
   filter:
@@ -656,9 +657,10 @@
 }
 
 .wardrobe-prop--pet {
-  right: 3%;
-  bottom: 13%;
-  width: clamp(54px, 17%, 78px);
+  z-index: 3;
+  right: 2%;
+  bottom: 12%;
+  width: clamp(56px, 17%, 78px);
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -95,7 +95,6 @@ const itemSchema = z.object({
   trim: z.string().min(4).optional(),
   glyph: z.string().min(2).optional(),
   variant: z.number().int().min(1).max(9).optional(),
-  description: z.string().min(10),
   flavor: z.string().min(5),
 });
 

@@ -78,7 +78,6 @@ export interface Item {
   glyph?: string;
   /** Вариант 1–4 для подбора силуэта. */
   variant?: number;
-  description: string;
   flavor: string;
 }
 
