@@ -366,6 +366,11 @@ const ARTIFACT_ASSETS: Record<string, string> = {
   'artifact-lantern': 'firefly-lantern',
   'artifact-inkwell': 'guiding-yarn',
   'artifact-bell': 'talisman-bell',
+  'artifact-sextant': 'sea-sextant',
+  'artifact-key': 'warm-doors-key',
+  'artifact-feather': 'fair-wind-feather',
+  'artifact-mythic-crown': 'midnight-hourglass',
+  'artifact-mythic-eye': 'new-breath-stone',
 };
 
 export function artifactAssetName(id?: string): string | undefined {

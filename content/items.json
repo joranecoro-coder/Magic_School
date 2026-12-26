@@ -205,7 +205,7 @@
   },
   {
     "id": "artifact-mythic-eye",
-    "name": "Камень нового вздоха",
+    "name": "Камень нового вдоха",
     "type": "artifact",
     "rarity": "mythic",
     "lootable": true,
