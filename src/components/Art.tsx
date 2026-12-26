@@ -406,6 +406,11 @@ const GRIMOIRE_ASSETS: Record<string, string> = {
   'grimoire-herbs': 'herbs',
   'grimoire-household': 'household',
   'grimoire-potions': 'potions',
+  'grimoire-bestiary': 'bestiary',
+  'grimoire-transfiguration': 'transfiguration',
+  'grimoire-astronomy': 'astronomy',
+  'grimoire-chronicle': 'chronicle',
+  'grimoire-tales': 'tales',
 };
 
 export function grimoireAssetPath(id?: string): string | undefined {
