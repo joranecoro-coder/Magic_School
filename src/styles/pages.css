@@ -2193,12 +2193,18 @@
   display: grid;
   place-items: center;
   width: 100%;
-  padding: 16px 0;
+  padding: 20px 0;
   border: 1px solid var(--line);
   border-radius: 22px;
   background:
     radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, var(--loot-accent, #e8b86a) 26%, transparent), transparent 72%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(4, 8, 22, 0.4));
+}
+
+.collection-popup__art .item-tile {
+  width: min(58vw, 232px);
+  height: min(58vw, 232px);
+  border-radius: 42px;
 }
 
 .collection-popup.is-locked .collection-popup__art .item-tile {
