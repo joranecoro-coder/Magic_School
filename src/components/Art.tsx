@@ -875,6 +875,22 @@ export function PetGlyphPaths({ item }: { item: ItemGlyphItem }) {
       </>
     );
   }
+  if (glyph === 'cat') {
+    return (
+      <>
+        <path d="M9 18 L12 5 L21 12 Q24 11 27 12 L36 5 L39 18 Q43 24 41 32 Q38 42 24 44 Q10 42 7 32 Q5 24 9 18 Z" fill="currentColor" />
+        <path d="M11 8 L14 15 L18 13 Z M37 8 L34 15 L30 13 Z" fill={accent} />
+        <circle cx="17.5" cy="25" r="3.2" fill={accent} />
+        <circle cx="30.5" cy="25" r="3.2" fill={accent} />
+        <ellipse cx="17.5" cy="25" rx="1" ry="2.4" fill="var(--tile-deep, #0b1026)" />
+        <ellipse cx="30.5" cy="25" rx="1" ry="2.4" fill="var(--tile-deep, #0b1026)" />
+        <path d="M24 30 L20.5 34 H27.5 Z" fill={accent} />
+        <path d="M7 22 L2 20 M7 27 L2 28 M41 22 L46 20 M41 27 L46 28" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M16 36 Q24 40 32 36" fill="none" stroke={accent} strokeWidth="1.4" opacity="0.75" strokeLinecap="round" />
+        <path d={fourPointStar(24, 10, 3)} fill={accent} />
+      </>
+    );
+  }
   if (glyph === 'ray') {
     return (
       <>

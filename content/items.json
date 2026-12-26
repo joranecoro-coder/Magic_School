@@ -313,15 +313,15 @@
   },
   {
     "id": "pet-star-ray",
-    "name": "Звёздный скат",
+    "name": "Полуночный кот",
     "type": "pet",
     "rarity": "mythic",
     "lootable": true,
-    "color": "#8EA4F2",
-    "trim": "#E4EBFF",
-    "glyph": "ray",
+    "color": "#343B72",
+    "trim": "#F0D48A",
+    "glyph": "cat",
     "variant": 2,
-    "flavor": "О нём поют ветра над башнями."
+    "flavor": "Он появляется там, где уже почти решился уйти."
   },
   {
     "id": "grimoire-primer",
