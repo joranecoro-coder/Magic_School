@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Character as CharacterModel, EquipmentSlot, House, Item } from '@shared/types';
-import { ArtifactGlyphPaths, artifactAssetPath, broomAssetPath, ItemGlyph, PetGlyphPaths, petAssetPath, wandAssetPath } from './Art';
+import { ArtifactGlyphPaths, artifactAssetPath, broomAssetPath, GrimoireArt, PetGlyphPaths, petAssetPath, wandAssetPath } from './Art';
 import { cx } from './Ui';
 
 /**
@@ -126,7 +126,7 @@ export function CharacterVisual(props: CharacterProps) {
           )}
           {showEquipment && grimoire && (
             <span className="student-portrait__grimoire" aria-hidden="true">
-              <ItemGlyph item={grimoire} />
+              <GrimoireArt item={grimoire} />
             </span>
           )}
           <span className="student-portrait__spark" aria-hidden="true" />
@@ -211,7 +211,7 @@ export function CharacterVisual(props: CharacterProps) {
         )}
         {grimoire && (
           <span className="student-portrait__grimoire" aria-hidden="true">
-            <ItemGlyph item={grimoire} />
+            <GrimoireArt item={grimoire} />
           </span>
         )}
         <span className="student-portrait__spark" aria-hidden="true" />

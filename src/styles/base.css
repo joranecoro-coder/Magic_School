@@ -402,6 +402,14 @@ svg {
   filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.38));
 }
 
+.item-tile__grimoire {
+  display: block;
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.38));
+}
+
 .wand-art--asset {
   display: block;
   object-fit: contain;

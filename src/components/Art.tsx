@@ -400,6 +400,19 @@ export function petAssetPath(id?: string): string | undefined {
   return asset ? `/pets/${asset}.webp` : undefined;
 }
 
+// Растровые иллюстрации гримуаров (прозрачный WebP). Если картинки нет — рисуем SVG-глиф.
+const GRIMOIRE_ASSETS: Record<string, string> = {
+  'grimoire-primer': 'primer',
+  'grimoire-herbs': 'herbs',
+  'grimoire-household': 'household',
+  'grimoire-potions': 'potions',
+};
+
+export function grimoireAssetPath(id?: string): string | undefined {
+  const asset = id ? GRIMOIRE_ASSETS[id] : undefined;
+  return asset ? `/grimoires/${asset}.webp` : undefined;
+}
+
 export function WandArt({
   wand,
   size = 132,
@@ -962,6 +975,7 @@ export function ItemTile({
   const broomAsset = item.type === 'broom' ? broomAssetPath(item.id) : undefined;
   const artifactAsset = item.type === 'artifact' ? artifactAssetPath(item.id) : undefined;
   const petAsset = item.type === 'pet' ? petAssetPath(item.id) : undefined;
+  const grimoireAsset = item.type === 'grimoire' ? grimoireAssetPath(item.id) : undefined;
   return (
     <div className={cx('item-tile', `item-tile--${item.rarity}`, `item-tile--${size}`, className)}>
       {wandAsset ? (
@@ -972,6 +986,8 @@ export function ItemTile({
         <img className="item-tile__artifact" src={artifactAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       ) : petAsset ? (
         <img className="item-tile__pet" src={petAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      ) : grimoireAsset ? (
+        <img className="item-tile__grimoire" src={grimoireAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       ) : (
         <ItemGlyph item={item as ItemGlyphItem} />
       )}
@@ -991,6 +1007,14 @@ export function PetItemArt({ item, className }: { item: ItemGlyphItem; className
   const asset = petAssetPath(item.id);
   if (asset) {
     return <img className={cx('pet-art', className)} src={asset} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
+  }
+  return <ItemGlyph item={item} className={className} />;
+}
+
+export function GrimoireArt({ item, className }: { item: ItemGlyphItem; className?: string }) {
+  const asset = grimoireAssetPath(item.id);
+  if (asset) {
+    return <img className={cx('grimoire-art', className)} src={asset} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
   }
   return <ItemGlyph item={item} className={className} />;
 }

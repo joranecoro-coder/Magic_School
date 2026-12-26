@@ -703,10 +703,13 @@
     drop-shadow(0 0 12px color-mix(in srgb, var(--prop-color, #e8b86a) 45%, transparent));
 }
 
-.wardrobe-prop--grimoire .item-glyph {
+.wardrobe-prop--grimoire .item-glyph,
+.wardrobe-prop--grimoire .grimoire-art {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.4));
 }
 
 .student-portrait__grimoire {
@@ -720,10 +723,12 @@
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
 }
 
-.student-portrait__grimoire .item-glyph {
+.student-portrait__grimoire .item-glyph,
+.student-portrait__grimoire .grimoire-art {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 .wardrobe-prop__cushion {

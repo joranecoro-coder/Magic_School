@@ -20,7 +20,7 @@ import { api, ApiError, errorMessage } from '../lib/api';
 import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
 import { haptic, isTelegramEnvironment, openInvoice } from '../lib/telegram';
-import { ArtifactArt, broomAssetPath, ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemGlyph, ItemTile, PetItemArt, WandArt } from '../components/Art';
+import { ArtifactArt, broomAssetPath, ChestArt, chestAssetPath, GameCrest, GrimoireArt, HouseCrest, ItemTile, PetItemArt, WandArt } from '../components/Art';
 import { CharacterVisual } from '../components/Character';
 import { ShareCardButton } from '../components/ShareCard';
 import { ResetCountdown } from '../components/Countdown';
@@ -394,7 +394,7 @@ export function WardrobePage() {
                   style={vars({ '--prop-color': equipped.grimoire.color ?? accent })}
                   aria-hidden="true"
                 >
-                  <ItemGlyph item={equipped.grimoire} />
+                  <GrimoireArt item={equipped.grimoire} />
                 </div>
               )}
               <div className="char-stage__caption">
