@@ -347,8 +347,8 @@ const BROOM_ASSETS: Record<string, string> = {
   'broom-azure': 'azure-whirlwind',
   'broom-jade': 'jade-draft',
   'broom-silver': 'silver-flourish',
-  'broom-starfall': 'starfall',
-  'broom-void': 'dark-comet',
+  'broom-starfall': 'starfall-v2',
+  'broom-void': 'dark-comet-v2',
 };
 
 export function broomAssetName(id?: string): string | undefined {
