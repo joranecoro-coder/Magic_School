@@ -1063,18 +1063,47 @@
   color: #fff8ea;
 }
 
-.collection-grid {
+/* Колонки по типам: мётлы, артефакты, питомцы, гримуары — сверху вниз */
+.collection-columns {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
+  align-items: start;
+}
+
+.collection-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.collection-column__title {
+  padding: 2px 0 5px;
+  border-bottom: 1px solid var(--line);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+
+.collection-column__items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .collection-item {
   display: flex;
   min-width: 0;
   width: 100%;
+  min-height: 92px;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 4px;
   padding: 7px 4px 8px;
   border: 1px solid var(--line);
@@ -1108,15 +1137,6 @@
   border-radius: 14px;
 }
 
-.collection-item__rarity {
-  font-size: 8px;
-  font-weight: 750;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
 .collection-item__name {
   display: -webkit-box;
   overflow: hidden;
@@ -1137,8 +1157,7 @@
   box-shadow: none;
 }
 
-.collection-item.is-locked .collection-item__name,
-.collection-item.is-locked .collection-item__rarity {
+.collection-item.is-locked .collection-item__name {
   color: var(--faint);
 }
 

@@ -440,34 +440,43 @@ export function WardrobePage() {
               );
             })}
           </div>
-          {COLLECTION_TYPES.map((type) => {
-            const items = collection.items.filter((item) => item.type === type);
-            const unlocked = items.filter((item) => item.is_unlocked).length;
+          {RARITY_ORDER.map((rarity) => {
+            const rarityItems = collection.items.filter((item) => item.rarity === rarity);
+            const progress = collection.progress[rarity];
             return (
-              <section key={type} className="collection-section" aria-label={COLLECTION_TYPE_TITLES[type]}>
+              <section key={rarity} className="collection-section" aria-label={RARITY_SECTION_LABELS[rarity]}>
                 <div className="collection-section__head">
-                  <h2>{COLLECTION_TYPE_TITLES[type]}</h2>
+                  <h2>{RARITY_SECTION_LABELS[rarity]}</h2>
                   <span className="pill">
-                    {unlocked} / {items.length}
+                    {progress.unlocked} / {progress.total}
                   </span>
                 </div>
-                <div className="collection-grid">
-                  {items.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={cx('collection-item', !item.is_unlocked && 'is-locked')}
-                      onClick={() => {
-                        haptic('select');
-                        setDetailItem(item);
-                      }}
-                      aria-label={`${item.name} — ${RARITY_META[item.rarity].label.toLowerCase()}, ${ITEM_TYPE_LABELS[item.type].toLowerCase()}, ${item.is_unlocked ? 'открыт' : 'закрыт'}. Открыть карточку`}
-                    >
-                      <ItemTile item={item} size="md" />
-                      <span className="collection-item__rarity">{RARITY_META[item.rarity].label}</span>
-                      <span className="collection-item__name">{item.name}</span>
-                    </button>
-                  ))}
+                <div className="collection-columns">
+                  {COLLECTION_TYPES.map((type) => {
+                    const items = rarityItems.filter((item) => item.type === type);
+                    return (
+                      <div key={type} className="collection-column" aria-label={COLLECTION_TYPE_TITLES[type]}>
+                        <div className="collection-column__title">{COLLECTION_TYPE_TITLES[type]}</div>
+                        <div className="collection-column__items">
+                          {items.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              className={cx('collection-item', !item.is_unlocked && 'is-locked')}
+                              onClick={() => {
+                                haptic('select');
+                                setDetailItem(item);
+                              }}
+                              aria-label={`${item.name} — ${RARITY_META[item.rarity].label.toLowerCase()}, ${ITEM_TYPE_LABELS[item.type].toLowerCase()}, ${item.is_unlocked ? 'открыт' : 'закрыт'}. Открыть карточку`}
+                            >
+                              <ItemTile item={item} size="md" />
+                              <span className="collection-item__name">{item.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
             );
