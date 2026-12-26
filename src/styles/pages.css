@@ -2421,7 +2421,26 @@
 .home-hero__hall-wall {
   position: absolute;
   inset: 0;
-  background: url('/home-hall.svg') center / cover no-repeat;
+  background: url('/home-room-common.webp') center / cover no-repeat;
+}
+
+.home-hero__hall-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--house, #e8b86a);
+  -webkit-mask: url('/home-room-fabric-mask.webp') center / cover no-repeat;
+  mask: url('/home-room-fabric-mask.webp') center / cover no-repeat;
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@supports (mix-blend-mode: color) {
+  .home-hero__hall-tint {
+    mix-blend-mode: color;
+    opacity: 0.85;
+  }
 }
 
 .home-hero__hall-wall::before {

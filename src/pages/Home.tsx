@@ -161,6 +161,7 @@ export function HomePage() {
           {house && (
             <div className="home-hero__hall" aria-hidden="true">
               <div className="home-hero__hall-wall" />
+              <div className="home-hero__hall-tint" />
               <div className="home-hero__wall-plaque">
                 <GameCrest house={house} size={104} className="home-hero__plaque-crest" />
               </div>
