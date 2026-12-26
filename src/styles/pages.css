@@ -3168,7 +3168,7 @@
   bottom: 0;
   z-index: 1;
   width: auto;
-  height: 100%;
+  height: min(64%, calc(100% - 160px));
   max-width: 100%;
   transform: translateX(-50%);
   filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.5));
@@ -3177,8 +3177,8 @@
 /* Inline width/height портрета не должен перебивать высоту сцены на низких окнах Telegram Desktop. */
 .home-hero__stage > .home-hero__char.student-portrait-frame {
   width: auto !important;
-  height: 100% !important;
-  max-height: 100%;
+  height: min(64%, calc(100% - 160px)) !important;
+  max-height: 64%;
   aspect-ratio: 896 / 1152;
 }
 
@@ -3189,8 +3189,8 @@
 @media (max-width: 540px) {
   .home-hero__stage > .home-hero__char,
   .home-hero__stage > .home-hero__char.student-portrait-frame {
-    height: 80% !important;
-    max-height: 80%;
+    height: min(58%, calc(100% - 150px)) !important;
+    max-height: 58%;
   }
 }
 
