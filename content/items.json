@@ -133,15 +133,15 @@
   },
   {
     "id": "artifact-inkwell",
-    "name": "Чернильница первокурсника",
+    "name": "Клубок путеводных нитей",
     "type": "artifact",
     "rarity": "common",
     "lootable": true,
-    "color": "#4F5B8C",
-    "trim": "#D6B77A",
-    "glyph": "inkwell",
+    "color": "#B98B5E",
+    "trim": "#58C8BA",
+    "glyph": "yarn",
     "variant": 3,
-    "flavor": "Первая клякса — тоже начало пути."
+    "flavor": "Тянется туда, где тебя ждут… или где спрятали домашку."
   },
   {
     "id": "artifact-bell",

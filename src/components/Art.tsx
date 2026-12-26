@@ -456,6 +456,24 @@ export function ArtifactGlyphPaths({ item }: { item: ItemGlyphItem }) {
       </>
     );
   }
+  if (glyph === 'yarn') {
+    return (
+      <>
+        <circle cx="23" cy="27" r="14.5" fill={accent} />
+        <path
+          d="M11 22 Q23 13 35 22 M9.5 29 Q23 20 36.5 29 M12.5 35.5 Q23 28 33.5 35.5 M18 13.5 Q27 25 18.5 39.5 M28 13 Q19 25 28.5 39.5"
+          fill="none"
+          stroke="#F2D8A4"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+        <path d="M34 32 Q43 31 41.5 20 Q40 12 35 15" fill="none" stroke="#E8C98A" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="42" cy="19" r="3.4" fill={trim} />
+        <circle cx="40.8" cy="17.8" r="1.1" fill="#fff" opacity="0.75" />
+      </>
+    );
+  }
   if (glyph === 'bell') {
     return (
       <>
