@@ -193,7 +193,7 @@
   },
   {
     "id": "artifact-mythic-crown",
-    "name": "Моховик времени",
+    "name": "Песочные часы полуночи",
     "type": "artifact",
     "rarity": "mythic",
     "lootable": true,
@@ -201,7 +201,7 @@
     "trim": "#F0D48A",
     "glyph": "crown",
     "variant": 1,
-    "flavor": "Он помнит все рассветы — даже те, что ещё не наступили."
+    "flavor": "Пока в них течёт песок, Полуночный Колокол ещё не прозвенел."
   },
   {
     "id": "artifact-mythic-eye",
