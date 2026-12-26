@@ -10,7 +10,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { cx, vars } from './Ui';
 
 const TABS = [
-  { to: '/', label: 'Школа', icon: Compass, end: true },
+  { to: '/', label: 'Гостиная', icon: Compass, end: true },
   { to: '/story', label: 'Задания', icon: GraduationCap, end: false },
   { to: '/house', label: 'Кубок школы', icon: Trophy, end: false },
   { to: '/wardrobe', label: 'Гардероб', icon: Sparkles, end: false },

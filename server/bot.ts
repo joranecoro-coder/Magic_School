@@ -1,3 +1,4 @@
+import { academyGenitiveName, botHelpText, botWelcomeStudyLine } from '../shared/rules';
 import type { AppContext } from './context';
 import { completeChestPayment, validatePreCheckout } from './game/payments';
 
@@ -54,11 +55,11 @@ export async function callTelegram<T = TelegramApiResult>(
 
 export function welcomeText(academyName: string): string {
   return [
-    `✉️ Тебе письмо из «${academyName}».`,
+    `✉️ Тебе письмо из «${academyGenitiveName(academyName)}».`,
     '',
     'Внутри — испытание палочки, распределение Компасом Призвания и твой дом.',
-    'Каждый день — два задания: зельеварение и астрология. За них дают очки факультету и Магическую пыль.',
-    'Сундуки приносят мётлы, артефакты и питомцев в вечную коллекцию, а надетые предметы увеличивают множитель очков.',
+    botWelcomeStudyLine(),
+    'Сундуки приносят мётлы, артефакты, питомцев и гримуары в вечную коллекцию, а надетые предметы увеличивают множитель очков.',
     '',
     'Нажми «Открыть академию» — магия начинается с первого шага.',
   ].join('\n');
@@ -126,7 +127,7 @@ export async function handleTelegramUpdate(ctx: AppContext, update: TelegramUpda
   if (text.startsWith('/help')) {
     await callTelegram(ctx.botToken, 'sendMessage', {
       chat_id: chatId,
-      text: 'Нажми «Открыть академию» в меню или отправь /start, чтобы войти в академию. Внутри — два ежедневных задания, сундуки, вечная коллекция, гардероб и Кубок школы.',
+      text: botHelpText(),
     });
   }
 }

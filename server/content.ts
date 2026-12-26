@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
+import { SPELL_FIGURE_HEIGHT, SPELL_FIGURE_WIDTH } from '../shared/constants';
+import { STUDY_SUBJECT_TITLES } from '../shared/rules';
+import { sampleSpellPath } from './game/spells';
 import type {
   Character,
   Chest,
@@ -117,7 +120,6 @@ const configSchema = z.object({
   timezone: z.string().min(2),
   studyCooldownHours: z.number().int().positive(),
   studyRewardPoints: z.number().int().positive(),
-  dailyTaskDustReward: z.number().int().positive(),
   welcomeChestId: z.string().min(2),
   dustChests: z
     .array(
@@ -188,7 +190,6 @@ const studySchema = z.object({
     boardSize: z.number().int().min(3).max(12),
     showMs: z.number().int().min(1000).max(30000),
     collectSec: z.number().int().min(5).max(120),
-    stirSec: z.number().int().min(5).max(60),
     recipes: z
       .array(z.object({ id: z.string().min(1), name: z.string().min(2), description: z.string().min(5) }))
       .min(1),
@@ -212,6 +213,25 @@ const studySchema = z.object({
     showMsPerStar: z.number().int().min(100).max(2000),
     baseTimeSec: z.number().int().min(5).max(90),
     secondsPerStar: z.number().int().min(1).max(5),
+  }),
+  spells: z.object({
+    title: z.string().min(2),
+    subtitle: z.string().min(2),
+    showMs: z.number().int().min(1000).max(10_000),
+    traceSec: z.number().int().min(5).max(60),
+    tolerance: z.number().min(5).max(80),
+    minCoverage: z.number().min(0.5).max(1),
+    maxStrayRatio: z.number().min(0).max(1),
+    figures: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          name: z.string().min(2),
+          path: z.string().min(10),
+        }),
+      )
+      .min(4)
+      .max(30),
   }),
 });
 
@@ -394,6 +414,11 @@ export function loadContent(explicitDir?: string): AppContent {
     }
   }
   // Занятия.
+  for (const [subject, title] of Object.entries(STUDY_SUBJECT_TITLES)) {
+    if (study[subject as keyof typeof STUDY_SUBJECT_TITLES].title !== title) {
+      issues.push(`study.json: название задания «${subject}» должно совпадать с правилами — «${title}»`);
+    }
+  }
   const ingredientIds = new Set<string>();
   for (const ingredient of study.potion.ingredients) {
     if (ingredientIds.has(ingredient.id)) issues.push(`study.json: повторяется id ингредиента «${ingredient.id}»`);
@@ -410,6 +435,24 @@ export function loadContent(explicitDir?: string): AppContent {
   }
   if (study.astrology.sequenceLength > study.astrology.starCount) {
     issues.push('study.json: длина последовательности астрологии не может быть больше числа звёзд');
+  }
+  const spellFigureIds = new Set<string>();
+  for (const figure of study.spells.figures) {
+    if (spellFigureIds.has(figure.id)) issues.push(`study.json: повторяется id фигуры заклятий «${figure.id}»`);
+    spellFigureIds.add(figure.id);
+    try {
+      const sampled = sampleSpellPath(figure.path);
+      if (sampled.points.length < 20) {
+        issues.push(`study.json: фигура «${figure.id}» слишком короткая`);
+      }
+      if (sampled.points.some(([x, y]) => x < 0 || x > SPELL_FIGURE_WIDTH || y < 0 || y > SPELL_FIGURE_HEIGHT)) {
+        issues.push(
+          `study.json: фигура «${figure.id}» выходит за пределы ${SPELL_FIGURE_WIDTH}×${SPELL_FIGURE_HEIGHT}`,
+        );
+      }
+    } catch (error) {
+      issues.push(`study.json: фигура «${figure.id}» — ${(error as Error).message}`);
+    }
   }
 
   // Проверка тестов палочки и распределения.

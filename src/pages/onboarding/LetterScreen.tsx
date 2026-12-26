@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Feather } from 'lucide-react';
+import { academyGenitiveName, letterStudyRuleText } from '@shared/rules';
 import { api, errorMessage } from '../../lib/api';
 import { useInvalidate, useMe, queryKeys } from '../../lib/queries';
 import { haptic } from '../../lib/telegram';
-import { CastleSilhouette, PaperCraneArt, WaxSeal } from '../../components/Art';
+import { CastleSilhouette, WaxSeal } from '../../components/Art';
 import { Button, cx } from '../../components/Ui';
 import { useToast } from '../../components/Toast';
 import { OnboardingHeader } from './Steps';
@@ -17,6 +18,7 @@ export function LetterScreen() {
   const [revealed, setRevealed] = useState(false);
   const name = me?.player.firstName ?? 'друг';
   const academy = me?.config.academyName ?? 'Академия Полуночного Колокола';
+  const academyFrom = academyGenitiveName(academy);
 
   const readMutation = useMutation({
     mutationFn: api.readLetter,
@@ -44,8 +46,8 @@ export function LetterScreen() {
       <OnboardingHeader step={1} />
 
       <div className="letter-hero">
-        <PaperCraneArt size={96} className="letter-hero__crane" />
-        <span className="eyebrow">Письмо из академии</span>
+        <img src="/pets/paper-crane.webp" alt="" className="letter-hero__crane" width={96} height={96} loading="eager" />
+        <span className="eyebrow">Письмо из «{academyFrom}»</span>
         <h1 className="display">Тебе письмо, {name}</h1>
       </div>
 
@@ -53,10 +55,7 @@ export function LetterScreen() {
         <>
           <div className="letter-closed">
             <div className="letter-envelope" aria-hidden="true">
-              <span className="letter-envelope__sheet" />
-              <span className="letter-envelope__body" />
-              <span className="letter-envelope__flap" />
-              <WaxSeal size={64} className="letter-envelope__seal" />
+              <img src="/letter-envelope.webp" alt="" className="letter-envelope__image" width={640} height={484} loading="eager" />
             </div>
             <p className="lead lead--center">
               Письмо запечатано воском. Нажми «Открыть письмо», чтобы прочитать его.
@@ -87,13 +86,12 @@ export function LetterScreen() {
               потом Компас Призвания, потом твой характер.
             </p>
             <p>
-              Каждый день тебя ждут два задания — зельеварение и астрология: за них дают очки факультету и Магическую пыль.
-              В сундуках ты найдёшь мётлы, артефакты и питомцев для вечной коллекции, а в конце недели факультеты сразятся
-              за Кубок школы.
+              {letterStudyRuleText()} В сундуках ты найдёшь мётлы, артефакты, питомцев и гримуары для вечной коллекции, а в
+              конце недели факультеты сразятся за Кубок школы.
             </p>
             <p className="parchment__sign">
               Магистр Аурелия Вейн
-              <span>ректор {academy}</span>
+              <span>ректор {academyFrom}</span>
             </p>
           </article>
 

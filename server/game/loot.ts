@@ -1,6 +1,8 @@
 import type { Chest, ChestRarityOdds, ChestView, Item, Rarity } from '../../shared/types';
-import { RARITY_META, RARITY_ORDER } from '../../shared/constants';
+import { RARITY_META, RARITY_ORDER, UNOWNED_ITEM_WEIGHT_MULTIPLIER } from '../../shared/constants';
 import type { AppContent } from '../content';
+
+const NO_OWNED_ITEMS: ReadonlySet<string> = new Set();
 
 export interface ChestRollResult {
   itemId: string;
@@ -49,6 +51,7 @@ export function rollChest(
   content: Pick<AppContent, 'items' | 'itemById'>,
   randomRarity: number,
   randomItem: number = randomRarity,
+  ownedItemIds: ReadonlySet<string> = NO_OWNED_ITEMS,
 ): ChestRollResult {
   const safeCounter = Math.max(0, counter);
   const forcedByPity = Boolean(chest.pity && safeCounter + 1 >= chest.pity.every);
@@ -61,8 +64,11 @@ export function rollChest(
   }
   const pool = content.items.filter((item) => item.rarity === rarity);
   if (pool.length === 0) throw new Error(`Нет предметов редкости ${rarity}`);
-  const clampedItem = Math.min(Math.max(randomItem, 0), 0.999999999999);
-  const item = pool[Math.floor(clampedItem * pool.length)]!;
+  const candidates = pool.map((item) => ({
+    item,
+    weight: ownedItemIds.has(item.id) ? 1 : UNOWNED_ITEM_WEIGHT_MULTIPLIER,
+  }));
+  const item = pickWeighted(candidates, randomItem).item;
   const counterAfter = chest.pity ? (rarity === chest.pity.rarity ? 0 : safeCounter + 1) : 0;
   return {
     itemId: item.id,

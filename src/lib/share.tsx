@@ -158,7 +158,17 @@ function ShareItemGlyph({ type, color }: { type: Item['type']; color: string }) 
   }
 }
 
-export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; portraitDataUrl?: string }) {
+export function ShareCard({
+  data,
+  portraitDataUrl,
+  crestDataUrl,
+  itemDataUrl,
+}: {
+  data: ShareCardData;
+  portraitDataUrl?: string;
+  crestDataUrl?: string;
+  itemDataUrl?: string;
+}) {
   const house = data.kind === 'sorting' ? data.house : data.house;
   const accent =
     house?.colors.primary ??
@@ -185,23 +195,9 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
   } else if (data.kind === 'sorting') {
     title = data.character?.portrait ? data.playerName : `Факультет ${data.house.name}`;
     subtitle = data.character?.portrait ? `Твой образ · ученик факультета ${data.house.name}` : data.house.motto;
-    badge = (
-      <g transform="translate(846 118)">
-        <circle cx="80" cy="80" r="84" fill={data.house.colors.primary} fillOpacity="0.14" />
-        <HouseCrestMini house={data.house} size={160} />
-      </g>
-    );
   } else if (data.kind === 'loot') {
     title = data.item.name;
     subtitle = `${RARITY_META[data.item.rarity].adjective} · ${data.chestName}`;
-    badge = (
-      <g transform="translate(838 132)">
-        <circle cx="80" cy="80" r="80" fill={data.item.color ?? accent} fillOpacity="0.12" stroke={data.item.color ?? accent} strokeOpacity="0.45" strokeWidth="2" />
-        <g transform="translate(18 18) scale(1.05)">
-          <ShareItemGlyph type={data.item.type} color={data.item.color ?? soft} />
-        </g>
-      </g>
-    );
   }
 
   const equipped = { ...(data.equipped ?? {}) };
@@ -235,6 +231,12 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
           <stop offset="55%" stopColor="#e8b86a" />
           <stop offset="100%" stopColor="#b8843c" />
         </linearGradient>
+        <filter id="share-crest-shadow" x="-35%" y="-35%" width="170%" height="170%">
+          <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#000000" floodOpacity="0.5" />
+        </filter>
+        <filter id="share-item-shadow" x="-35%" y="-35%" width="170%" height="170%">
+          <feDropShadow dx="0" dy="12" stdDeviation="12" floodColor="#000000" floodOpacity="0.55" />
+        </filter>
       </defs>
 
       <rect width={W} height={H} fill="url(#share-bg)" />
@@ -289,7 +291,38 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
       {/* Сцена с персонажем */}
       <ellipse cx="540" cy="700" rx="318" ry="300" fill={accent} fillOpacity="0.1" />
       <ellipse cx="540" cy="700" rx="318" ry="300" fill="none" stroke={accent} strokeOpacity="0.24" strokeWidth="1.5" />
-      {data.character ? (
+      {data.kind === 'sorting' && crestDataUrl && (
+        <image
+          href={crestDataUrl}
+          x={data.character ? 384 : 352}
+          y={data.character ? 462 : 448}
+          width={data.character ? 312 : 376}
+          height={data.character ? 416 : 500}
+          preserveAspectRatio="xMidYMid meet"
+          opacity={data.character ? 0.4 : 1}
+          filter="url(#share-crest-shadow)"
+        />
+      )}
+      {data.kind === 'loot' ? (
+        itemDataUrl ? (
+          <image
+            href={itemDataUrl}
+            x="250"
+            y="430"
+            width="580"
+            height="560"
+            preserveAspectRatio="xMidYMid meet"
+            filter="url(#share-item-shadow)"
+          />
+        ) : (
+          <g transform="translate(540 700)">
+            <circle r="220" fill={data.item.color ?? accent} fillOpacity="0.12" stroke={data.item.color ?? accent} strokeOpacity="0.35" strokeWidth="2" />
+            <g transform="translate(-250 -250) scale(4.15)">
+              <ShareItemGlyph type={data.item.type} color={data.item.color ?? soft} />
+            </g>
+          </g>
+        )
+      ) : data.character ? (
         <g transform="translate(315 410)">
           {data.character.portrait && portraitDataUrl ? (
             <image
@@ -319,6 +352,10 @@ export function ShareCard({ data, portraitDataUrl }: { data: ShareCardData; port
           <g transform="translate(-276 -276) scale(4.6)">
             <ShareItemGlyph type="wand" color={data.wand.color} />
           </g>
+        </g>
+      ) : data.kind === 'sorting' && !crestDataUrl ? (
+        <g transform="translate(340 500)">
+          <HouseCrestMini house={data.house} size={400} />
         </g>
       ) : null}
 
@@ -436,8 +473,20 @@ function HouseCrestMini({ house, size }: { house: House; size: number }) {
   );
 }
 
-export function buildShareSvg(data: ShareCardData, portraitDataUrl?: string): string {
-  const markup = renderToStaticMarkup(<ShareCard data={data} portraitDataUrl={portraitDataUrl} />);
+export function buildShareSvg(
+  data: ShareCardData,
+  portraitDataUrl?: string,
+  crestDataUrl?: string,
+  itemDataUrl?: string,
+): string {
+  const markup = renderToStaticMarkup(
+    <ShareCard
+      data={data}
+      portraitDataUrl={portraitDataUrl}
+      crestDataUrl={crestDataUrl}
+      itemDataUrl={itemDataUrl}
+    />,
+  );
   return `<?xml version="1.0" encoding="UTF-8"?>${markup}`;
 }
 

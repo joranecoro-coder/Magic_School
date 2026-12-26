@@ -2,12 +2,23 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronRight, Gift, GraduationCap, Sparkles, Trophy } from 'lucide-react';
+import { DAILY_VISIT_DAYS, STUDY_SUBJECTS } from '@shared/constants';
+import { dailyVisitNote, studyHomeMeta } from '@shared/rules';
 import type { GrantedChest } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
 import { formatDayShort, withCount } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
 import { haptic } from '../lib/telegram';
-import { ChestArt, GameCrest, HouseCrest } from '../components/Art';
+import {
+  ArtifactArt,
+  ChestArt,
+  GameCrest,
+  GrimoireArt,
+  HouseCrest,
+  ItemGlyph,
+  PetItemArt,
+  broomAssetPath,
+} from '../components/Art';
 import { ResetCountdown } from '../components/Countdown';
 import { CharacterVisual } from '../components/Character';
 import { useToast } from '../components/Toast';
@@ -19,7 +30,7 @@ const CHEST_ACCENTS: Record<string, string> = {
   star: '#8EA4F2',
 };
 
-/** Главная «Школа»: ученик на фоне герба, ежедневный вход и задания. */
+/** Главная «Гостиная»: ученик в комнате, ежедневный вход и задания. */
 export function HomePage() {
   const { data: me } = useMe();
   const navigate = useNavigate();
@@ -112,6 +123,31 @@ export function HomePage() {
   const dustWord = player.dust === 1 ? 'пылинка' : player.dust > 1 && player.dust < 5 ? 'пылинки' : 'пыли';
   const shortChestName = (chestId: string) => (chestId === 'forged' ? 'Кованый' : chestId === 'star' ? 'Звёздный' : 'Дорожный');
   const extraUnopened = Math.max(0, home.unopenedChestsCount - (home.hasWelcomeChest ? 1 : 0));
+  const chestOrder = ['travel', 'forged', 'star'];
+  const chestsForGuide = [...home.chests].sort((a, b) => chestOrder.indexOf(a.id) - chestOrder.indexOf(b.id));
+  const showChestGuide = visit.cycle === 1 && visit.streakDay === 1;
+  const chestSourceNote = (chestId: string): string => {
+    const dustOffer = me.config.dustChests.find((offer) => offer.chestId === chestId);
+    const starsOffer = me.config.starsChests.find((offer) => offer.chestId === chestId);
+    if (chestId === 'travel') {
+      return `Дни 1–3 и 5 входа${dustOffer ? ` · ${dustOffer.price} пыли` : ''}`;
+    }
+    if (chestId === 'forged') {
+      const parts = ['Дни 4 и 6 входа'];
+      if (dustOffer) {
+        parts.push(`${dustOffer.price} пыли${dustOffer.cooldownHours ? ` раз в ${dustOffer.cooldownHours} ч` : ''}`);
+      }
+      if (starsOffer) parts.push(`${starsOffer.price} ⭐`);
+      parts.push(`бесплатно за ${me.config.referral.activePerChest} активных друзей`);
+      return parts.join(' · ');
+    }
+    if (chestId === 'star') {
+      const parts = ['День 7 входа'];
+      if (starsOffer) parts.push(`${starsOffer.price} ⭐`);
+      return parts.join(' · ');
+    }
+    return '';
+  };
 
   return (
     <div className="home" style={vars({ '--house': house?.colors.primary ?? '#e8b86a', '--house-soft': house?.colors.soft ?? '#f6d9a4' })}>
@@ -143,15 +179,15 @@ export function HomePage() {
           <button
             type="button"
             className={cx('home-visit-corner', !visit.claimedToday && 'is-ready')}
-            aria-label={`Награды за вход: день ${visit.streakDay} из 7`}
-            title="Награды за вход"
+            aria-label={`Награды за вход: ${visit.cycle > 1 ? `круг ${visit.cycle}, ` : ''}день ${visit.streakDay} из ${DAILY_VISIT_DAYS}`}
+            title={visit.cycle > 1 ? `Награды за вход · круг ${visit.cycle}` : 'Награды за вход'}
             onClick={() => {
               haptic('select');
               setVisitOpen(true);
             }}
           >
             <Gift size={15} />
-            <span>{visit.streakDay}/7</span>
+            <span>{visit.streakDay}/{DAILY_VISIT_DAYS}</span>
           </button>
         </div>
       </div>
@@ -167,6 +203,50 @@ export function HomePage() {
               </div>
             </div>
           )}
+          {character && (
+            <div className="home-room-props" aria-hidden="true">
+              {equipped.broom && (
+                <div className="home-room-prop home-room-prop--broom">
+                  {broomAssetPath(equipped.broom.id) ? (
+                    <img
+                      className="home-room-prop__image"
+                      src={broomAssetPath(equipped.broom.id)}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <ItemGlyph item={equipped.broom} className="home-room-prop__image" />
+                  )}
+                </div>
+              )}
+              {equipped.grimoire && (
+                <div
+                  className="home-room-prop home-room-prop--grimoire"
+                  style={vars({ '--prop-color': equipped.grimoire.color ?? house?.colors.primary ?? '#e8b86a' })}
+                >
+                  <GrimoireArt item={equipped.grimoire} className="home-room-prop__image" />
+                </div>
+              )}
+              {equipped.pet && (
+                <div
+                  className="home-room-prop home-room-prop--pet"
+                  style={vars({ '--prop-color': equipped.pet.color ?? house?.colors.primary ?? '#e8b86a' })}
+                >
+                  <span className="home-room-prop__cushion" />
+                  <PetItemArt item={equipped.pet} className="home-room-prop__pet-image" />
+                </div>
+              )}
+              {equipped.artifact && (
+                <div
+                  className="home-room-prop home-room-prop--artifact"
+                  style={vars({ '--prop-color': equipped.artifact.color ?? house?.colors.primary ?? '#e8b86a' })}
+                >
+                  <ArtifactArt item={equipped.artifact} className="home-room-prop__image" />
+                </div>
+              )}
+            </div>
+          )}
           {character ? (
             <CharacterVisual
               character={character}
@@ -175,6 +255,7 @@ export function HomePage() {
               wandColor={starterWand?.color}
               wandId={starterWand?.id}
               size={222}
+              showEquipment={false}
               className="home-hero__char"
               ariaLabel={`${player.displayName} из дома ${house?.name ?? 'академии'}`}
             />
@@ -220,11 +301,11 @@ export function HomePage() {
           <GraduationCap size={24} />
         </span>
         <span className="home-study__body">
-          <span className="eyebrow">Задания · 2 задания</span>
-          <strong className="home-study__title">Приступить к заданиям</strong>
-          <span className="home-study__meta">
-            {config.studyRewardPoints} × множитель очков и {config.dailyTaskDustReward} × множитель пыли · обновление через {config.studyCooldownHours} ч
+          <span className="eyebrow">
+            Задания · {withCount(STUDY_SUBJECTS.length, 'задание', 'задания', 'заданий')}
           </span>
+          <strong className="home-study__title">Приступить к заданиям</strong>
+          <span className="home-study__meta">{studyHomeMeta(config)}</span>
         </span>
         <ChevronRight size={20} className="home-study__arrow" />
       </Link>
@@ -232,7 +313,7 @@ export function HomePage() {
       <Modal open={visitOpen} onClose={() => setVisitOpen(false)} labelledBy="visit-intro-title" className="visit-intro-modal">
         <div className="visit-intro">
           <span className="eyebrow">
-            <Gift size={14} /> Ежедневный вход · день {visit.streakDay} из 7
+            <Gift size={14} /> Ежедневный вход · {visit.cycle > 1 ? `круг ${visit.cycle} · ` : ''}день {visit.streakDay} из {DAILY_VISIT_DAYS}
           </span>
           <h2 id="visit-intro-title" className="display">
             {visit.claimedToday ? 'Сегодня уже получено' : 'Забери награду за вход'}
@@ -279,9 +360,7 @@ export function HomePage() {
               <p className="visit-intro__status">
                 Сегодня: <b>+{visit.points} очков</b> и «{visit.chestName}».
               </p>
-              <p className="card-note visit-intro__note">
-                На 4-й и 6-й день — «Кованый сундук», на 7-й — «Звёздный». Пропустишь день — серия начнётся заново.
-              </p>
+              <p className="card-note visit-intro__note">{dailyVisitNote()}</p>
               <Button size="lg" full loading={claimVisit.isPending} disabled={claimVisit.isPending} onClick={() => claimVisit.mutate()}>
                 Забрать +{visit.points} очков и сундук
               </Button>
@@ -320,6 +399,26 @@ export function HomePage() {
               </div>
             ))}
           </div>
+          {showChestGuide && chestsForGuide.length > 0 && (
+            <div className="chest-guide">
+              <div className="chest-guide__head">
+                <strong>Какие бывают сундуки</strong>
+                <span>Все находки остаются в коллекции навсегда</span>
+              </div>
+              <div className="chest-guide__list">
+                {chestsForGuide.map((chest) => (
+                  <div key={chest.id} className="chest-guide__row" style={vars({ '--chest': chest.accent })}>
+                    <ChestArt chest={chest} size={46} />
+                    <div className="chest-guide__body">
+                      <strong>{chest.name}</strong>
+                      <span>{chest.description}</span>
+                      <em>{chestSourceNote(chest.id)}</em>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="card-text">Проверьте закрытые сундуки в гардеробе и заберите находку.</p>
           <Button
             size="lg"

@@ -321,7 +321,7 @@ describe('API: новая система сундуков, коллекции и
     const ready = await completeOnboarding(t);
     t.ctx.db.prepare('UPDATE players SET dust = 100000 WHERE id = ?').run(ready.player.id);
 
-    // 0.78: редкость common (вес 4080 из 4800), среди 16 обычных предметов — индекс 12, гримуар-букварь.
+    // 0.78: редкость common (вес 3840 из 4800), среди 16 обычных предметов — индекс 12, гримуар-букварь.
     t.setRng(0.78);
     const opened = await t.post<OpenChestResponse>('/api/chest/open', { chestId: 'travel', method: 'dust' });
     expect(opened.status).toBe(200);
@@ -371,18 +371,18 @@ describe('API: новая система сундуков, коллекции и
 
     const wardrobe0 = await t.get<WardrobeResponse>('/api/wardrobe');
     expect(wardrobe0.body.chests.find((chest) => chest.id === 'travel')?.rarityOdds).toEqual([
-      { rarity: 'common', percent: 85 },
-      { rarity: 'elite', percent: 14 },
-      { rarity: 'mythic', percent: 1 },
+      { rarity: 'common', percent: 80 },
+      { rarity: 'elite', percent: 17 },
+      { rarity: 'mythic', percent: 3 },
     ]);
     expect(wardrobe0.body.chests.find((chest) => chest.id === 'forged')?.rarityOdds).toEqual([
       { rarity: 'common', percent: 50 },
-      { rarity: 'elite', percent: 40 },
-      { rarity: 'mythic', percent: 10 },
+      { rarity: 'elite', percent: 35 },
+      { rarity: 'mythic', percent: 15 },
     ]);
     expect(wardrobe0.body.chests.find((chest) => chest.id === 'star')?.rarityOdds).toEqual([
-      { rarity: 'elite', percent: 70 },
-      { rarity: 'mythic', percent: 30 },
+      { rarity: 'elite', percent: 60 },
+      { rarity: 'mythic', percent: 40 },
     ]);
 
     // Дубликат common (вся редкость уже в коллекции).
@@ -673,13 +673,18 @@ describe('API: новая система сундуков, коллекции и
     expect(webhook.statusCode).toBe(401);
   });
 
-  it('ежедневный вход: +25…+175 очков, сундуки на 5-й и 7-й день, сброс в новую неделю и при пропуске', async () => {
+  it('ежедневный вход: личная серия без сброса в новую неделю, стабильный круг после 7-го дня, один пропуск прощается, два подряд сбрасывают', async () => {
     const t = await makeApp();
+    // Начинаем в среду: серия не зависит от календарной недели.
+    t.setNow(new Date('2026-12-16T09:00:00Z'));
     const ready = await completeOnboarding(t);
     const home0 = await t.get<HomeResponse>('/api/home');
+    expect(home0.body.chests.map((chest) => chest.id)).toEqual(['travel', 'forged', 'star']);
+    expect(home0.body.chests.every((chest) => chest.description.length > 10)).toBe(true);
     expect(home0.body.dailyVisit).toMatchObject({
       claimedToday: false,
       streakDay: 1,
+      cycle: 1,
       points: 25,
       chestId: 'travel',
     });
@@ -716,17 +721,18 @@ describe('API: новая система сундуков, коллекции и
     expect(repeat.status).toBe(409);
     expect(repeat.body.error.code).toBe('ALREADY_CLAIMED');
 
-    t.setNow(new Date('2026-12-15T09:00:00Z'));
+    t.setNow(new Date('2026-12-17T09:00:00Z'));
     const day2 = await t.post<{ streakDay: number; pointsAwarded: number; chestsGranted: { chestId: string }[] }>('/api/home/visit');
     expect(day2.body).toMatchObject({ streakDay: 2, pointsAwarded: 50 });
     expect(day2.body.chestsGranted.map((chest) => chest.chestId)).toEqual(['travel']);
 
     const expected = [
-      { day: '2026-12-16', streakDay: 3, pointsAwarded: 75, chest: 'travel' },
-      { day: '2026-12-17', streakDay: 4, pointsAwarded: 100, chest: 'forged' },
-      { day: '2026-12-18', streakDay: 5, pointsAwarded: 125, chest: 'travel' },
-      { day: '2026-12-19', streakDay: 6, pointsAwarded: 150, chest: 'forged' },
-      { day: '2026-12-20', streakDay: 7, pointsAwarded: 175, chest: 'star' },
+      { day: '2026-12-18', streakDay: 3, pointsAwarded: 75, chest: 'travel' },
+      { day: '2026-12-19', streakDay: 4, pointsAwarded: 100, chest: 'forged' },
+      { day: '2026-12-20', streakDay: 5, pointsAwarded: 125, chest: 'travel' },
+      // Понедельник не сбрасывает личную серию.
+      { day: '2026-12-21', streakDay: 6, pointsAwarded: 150, chest: 'forged' },
+      { day: '2026-12-22', streakDay: 7, pointsAwarded: 175, chest: 'star' },
     ];
     for (const step of expected) {
       t.setNow(new Date(`${step.day}T09:00:00Z`));
@@ -736,20 +742,75 @@ describe('API: новая система сундуков, коллекции и
       expect(claim.body.chestsGranted.map((chest) => chest.chestId)).toEqual([step.chest]);
     }
 
-    // Новая неделя — серия снова с 1-го дня.
-    t.setNow(new Date('2026-12-21T09:00:00Z'));
-    const nextWeekHome = await t.get<HomeResponse>('/api/home');
-    expect(nextWeekHome.body.dailyVisit).toMatchObject({ claimedToday: false, streakDay: 1, points: 25, chestId: 'travel' });
-
-    // Пропуск дня сбрасывает серию.
+    // После 7-го дня начинается второй круг: +100 в обычные дни, +150 в «Кованые», +175 в «Звёздный».
     t.setNow(new Date('2026-12-23T09:00:00Z'));
-    const afterSkip = await t.get<HomeResponse>('/api/home');
-    expect(afterSkip.body.dailyVisit).toMatchObject({ claimedToday: false, streakDay: 1, points: 25 });
+    const nextCycleHome = await t.get<HomeResponse>('/api/home');
+    expect(nextCycleHome.body.dailyVisit).toMatchObject({
+      claimedToday: false,
+      streakDay: 1,
+      cycle: 2,
+      points: 100,
+      chestId: 'travel',
+    });
+    expect(nextCycleHome.body.dailyVisit.schedule.map((day) => [day.day, day.points, day.chestId])).toEqual([
+      [1, 100, 'travel'],
+      [2, 100, 'travel'],
+      [3, 100, 'travel'],
+      [4, 150, 'forged'],
+      [5, 100, 'travel'],
+      [6, 150, 'forged'],
+      [7, 175, 'star'],
+    ]);
+    const nextCycleClaim = await t.post<{ streakDay: number; pointsAwarded: number; chestsGranted: { chestId: string }[] }>('/api/home/visit');
+    expect(nextCycleClaim.body).toMatchObject({ streakDay: 1, pointsAwarded: 100 });
+    expect(nextCycleClaim.body.chestsGranted.map((chest) => chest.chestId)).toEqual(['travel']);
+
+    // Один пропущенный день не сбрасывает серию: 24 декабря пропущено, 25-го продолжается день 2 круга 2.
+    t.setNow(new Date('2026-12-25T09:00:00Z'));
+    const afterOneSkip = await t.get<HomeResponse>('/api/home');
+    expect(afterOneSkip.body.dailyVisit).toMatchObject({ claimedToday: false, streakDay: 2, cycle: 2, points: 100, chestId: 'travel' });
+    const oneSkipClaim = await t.post<{ streakDay: number; pointsAwarded: number }>('/api/home/visit');
+    expect(oneSkipClaim.body).toMatchObject({ streakDay: 2, pointsAwarded: 100 });
+
+    // Два пропущенных подряд (26 и 27 декабря) сбрасывают серию на день 1 первого круга.
+    t.setNow(new Date('2026-12-28T09:00:00Z'));
+    const afterTwoSkips = await t.get<HomeResponse>('/api/home');
+    expect(afterTwoSkips.body.dailyVisit).toMatchObject({ claimedToday: false, streakDay: 1, cycle: 1, points: 25, chestId: 'travel' });
 
     const ledger = t.ctx.db
       .prepare("SELECT delta FROM point_ledger WHERE player_id = ? AND reason = 'daily' AND source_key LIKE 'visit:%' ORDER BY id")
       .all(ready.player.id) as unknown as { delta: number }[];
-    expect(ledger.map((row) => row.delta)).toEqual([25, 50, 75, 100, 125, 150, 175]);
+    expect(ledger.map((row) => row.delta)).toEqual([25, 50, 75, 100, 125, 150, 175, 100, 100]);
+  });
+
+  it('ежедневный вход: серия растёт от первого запуска игры, даже если награду не забирать', async () => {
+    const t = await makeApp();
+    t.setNow(new Date('2026-12-16T09:00:00Z')); // среда
+    await completeOnboarding(t);
+
+    const firstEntry = await t.get<HomeResponse>('/api/home');
+    expect(firstEntry.body.dailyVisit).toMatchObject({ claimedToday: false, streakDay: 1, points: 25 });
+
+    // На следующий день достаточно загрузки приложения (/api/me), без получения награды.
+    t.setNow(new Date('2026-12-17T09:00:00Z'));
+    await t.get<MeResponse>('/api/me');
+    const secondEntry = await t.get<HomeResponse>('/api/home');
+    expect(secondEntry.body.dailyVisit).toMatchObject({ claimedToday: false, streakDay: 2, points: 50 });
+
+    // Награду можно забрать на третий день — это день 3 серии.
+    t.setNow(new Date('2026-12-18T09:00:00Z'));
+    const claim = await t.post<{ streakDay: number; pointsAwarded: number }>('/api/home/visit');
+    expect(claim.body).toMatchObject({ streakDay: 3, pointsAwarded: 75 });
+
+    // Один пропущенный день (19 декабря) серию не сбрасывает: 20-го продолжается день 4.
+    t.setNow(new Date('2026-12-20T09:00:00Z'));
+    const afterOneSkip = await t.get<HomeResponse>('/api/home');
+    expect(afterOneSkip.body.dailyVisit).toMatchObject({ claimedToday: false, streakDay: 4, cycle: 1, points: 100, chestId: 'forged' });
+
+    // Два пропущенных подряд (21 и 22 декабря) сбрасывают серию.
+    t.setNow(new Date('2026-12-23T09:00:00Z'));
+    const afterTwoSkips = await t.get<HomeResponse>('/api/home');
+    expect(afterTwoSkips.body.dailyVisit).toMatchObject({ claimedToday: false, streakDay: 1, cycle: 1, points: 25 });
   });
 
   it('загружает картинку для сторис и отдаёт её по публичной ссылке без авторизации', async () => {
@@ -767,6 +828,52 @@ describe('API: новая система сундуков, коллекции и
     expect(fetched.statusCode).toBe(200);
     expect(fetched.headers['content-type']).toContain('image/png');
     expect(fetched.rawPayload.length).toBe(200);
+  });
+
+  it('результатом испытания палочки и распределения можно поделиться до подтверждения', async () => {
+    const t = await makeApp();
+    const post = <T>(url: string, payload?: unknown) => t.post<T>(url, payload, 'share-test');
+    const get = <T>(url: string) => t.get<T>(url, 'share-test');
+    const dataUrl = `data:image/png;base64,${Buffer.alloc(200, 7).toString('base64')}`;
+
+    await post('/api/onboarding/letter/read');
+    const earlyShare = await post<{ error: { code: string } }>('/api/share/image', { dataUrl });
+    expect(earlyShare.status).toBe(409);
+    expect(earlyShare.body.error.code).toBe('ONBOARDING_NOT_COMPLETE');
+
+    const wandQuiz = await get<{ quiz: PublicQuiz }>('/api/onboarding/wand');
+    const wandResult = await post<WandResultResponse>('/api/onboarding/wand/submit', {
+      answers: answerAll(wandQuiz.body.quiz, 1),
+    });
+    expect(wandResult.status).toBe(200);
+    expect((await get<MeResponse>('/api/me')).body.player.stage).toBe('wand_result');
+
+    const wandShare = await post<{ id: string; url: string }>('/api/share/image', { dataUrl });
+    expect(wandShare.status).toBe(200);
+    expect(wandShare.body.url).toContain('/share/');
+    // Шаринг не подтверждает палочку и не теряет результат испытания.
+    const wandAfterShare = await get<MeResponse>('/api/me');
+    expect(wandAfterShare.body.player.stage).toBe('wand_result');
+    expect((await get<WandResultResponse>('/api/onboarding/wand/result')).body.wand.id).toBe(wandResult.body.wand.id);
+    const telegramAtWand = await post<{ error: { code: string } }>('/api/share/telegram', { dataUrl });
+    expect(telegramAtWand.status).toBe(400);
+    expect(telegramAtWand.body.error.code).toBe('TELEGRAM_UNAVAILABLE');
+
+    await post('/api/onboarding/wand/confirm');
+    const sortingQuiz = await get<{ quiz: PublicQuiz }>('/api/onboarding/sorting');
+    const sortingResult = await post<SortingResultResponse>('/api/onboarding/sorting/submit', {
+      answers: answerAll(sortingQuiz.body.quiz, 1),
+    });
+    expect(sortingResult.status).toBe(200);
+    expect((await get<MeResponse>('/api/me')).body.player.stage).toBe('sorting_result');
+
+    const sortingShare = await post<{ id: string; url: string }>('/api/share/image', { dataUrl });
+    expect(sortingShare.status).toBe(200);
+    expect((await get<MeResponse>('/api/me')).body.player.stage).toBe('sorting_result');
+
+    await post('/api/onboarding/sorting/confirm');
+    const characterShare = await post<{ id: string; url: string }>('/api/share/image', { dataUrl });
+    expect(characterShare.status).toBe(200);
   });
 
   it('Кубок факультетов суммирует все очки учеников, а не считает среднее', async () => {
@@ -878,9 +985,9 @@ describe('API: новая система сундуков, коллекции и
     const t = await makeApp();
     await completeOnboarding(t);
     const tasks = await t.get<DailyTasksResponse>('/api/daily-tasks');
-    expect(tasks.body.tasks).toHaveLength(2);
+    expect(tasks.body.tasks).toHaveLength(3);
+    expect(tasks.body.tasks.map((task) => task.id)).toEqual(['potion', 'astrology', 'spells']);
     expect(tasks.body.cooldownHours).toBe(12);
-    expect(tasks.body.dustReward).toBe(100);
     expect((await t.get('/api/practice/daily')).status).toBe(404);
     expect((await t.get('/api/practice/weekly')).status).toBe(404);
     expect((await t.post('/api/home/visit/intro')).status).toBe(404);

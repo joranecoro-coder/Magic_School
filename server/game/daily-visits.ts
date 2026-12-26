@@ -1,5 +1,13 @@
+import {
+  DAILY_VISIT_CHEST_SCHEDULE,
+  DAILY_VISIT_DAYS,
+  DAILY_VISIT_FORGED_POINTS,
+  DAILY_VISIT_POINT_STEP,
+  DAILY_VISIT_STABLE_POINTS,
+  DAILY_VISIT_STAR_POINTS,
+} from '../../shared/constants';
 import type { DailyVisitDay, DailyVisitState } from '../../shared/types';
-import { addDays, nextDayResetAt, weekInfo } from '../time';
+import { dayNumber, nextDayResetAt, weekInfo } from '../time';
 import type { AppContext } from '../context';
 
 interface VisitRow {
@@ -10,32 +18,35 @@ interface VisitRow {
   chest_id: string;
 }
 
-export function visitPoints(day: number): number {
-  return 25 * Math.min(7, Math.max(1, day));
+interface ActivityDayRow {
+  activity_day: string;
 }
 
 export function visitChestId(day: number): string {
-  if (day >= 7) return 'star';
-  if (day === 4 || day === 6) return 'forged';
-  return 'travel';
+  const index = Math.min(DAILY_VISIT_DAYS, Math.max(1, day)) - 1;
+  return DAILY_VISIT_CHEST_SCHEDULE[index]!;
+}
+
+/** Очки за день круга: первый круг растёт 25…175, дальше — стабильные 100/150/175. */
+export function visitPoints(day: number, cycle = 1): number {
+  const cycleDay = Math.min(DAILY_VISIT_DAYS, Math.max(1, day));
+  if (cycle <= 1) return DAILY_VISIT_POINT_STEP * cycleDay;
+  const chestId = visitChestId(cycleDay);
+  if (chestId === 'star') return DAILY_VISIT_STAR_POINTS;
+  if (chestId === 'forged') return DAILY_VISIT_FORGED_POINTS;
+  return DAILY_VISIT_STABLE_POINTS;
 }
 
 function chestName(ctx: AppContext, chestId: string): string {
   return ctx.content.chestById.get(chestId)?.name ?? chestId;
 }
 
-export function visitSchedule(ctx: AppContext): DailyVisitDay[] {
-  return Array.from({ length: 7 }, (_, index) => {
+export function visitSchedule(ctx: AppContext, cycle = 1): DailyVisitDay[] {
+  return Array.from({ length: DAILY_VISIT_DAYS }, (_, index) => {
     const day = index + 1;
     const chestId = visitChestId(day);
-    return { day, points: visitPoints(day), chestId, chestName: chestName(ctx, chestId) };
+    return { day, points: visitPoints(day, cycle), chestId, chestName: chestName(ctx, chestId) };
   });
-}
-
-function lastVisit(ctx: AppContext, playerId: number): VisitRow | undefined {
-  return ctx.db
-    .prepare('SELECT visit_day, week_key, streak_day, points, chest_id FROM daily_visits WHERE player_id = ? ORDER BY visit_day DESC LIMIT 1')
-    .get(playerId) as VisitRow | undefined;
 }
 
 function todayVisit(ctx: AppContext, playerId: number, day: string): VisitRow | undefined {
@@ -44,46 +55,84 @@ function todayVisit(ctx: AppContext, playerId: number, day: string): VisitRow | 
     .get(playerId, day) as VisitRow | undefined;
 }
 
-function nextStreakDay(last: VisitRow | undefined, today: string, weekKey: string): number {
-  if (!last) return 1;
-  if (last.week_key !== weekKey) return 1;
-  if (addDays(last.visit_day, 1) !== today) return 1;
-  return Math.min(7, Math.max(1, Number(last.streak_day)) + 1);
+export interface VisitProgress {
+  /** Всего дней в текущей серии (для расчёта круга и дня внутри круга). */
+  totalDays: number;
+  /** Номер 7-дневного круга: 1 — первый, 2+ — стабильный. */
+  cycle: number;
+  /** День внутри круга 1..7. */
+  day: number;
+}
+
+/**
+ * Личная серия считается по заходам в игру (`daily_activity`), а не по факту
+ * получения награды. Один пропущенный день серию не сбрасывает (пауза),
+ * два пропущенных подряд — начинают серию с первого дня.
+ * После 7-го дня начинается новый 7-дневный круг со стабильными наградами.
+ */
+function entryProgress(ctx: AppContext, playerId: number, today: string): VisitProgress {
+  const rows = ctx.db
+    .prepare('SELECT activity_day FROM daily_activity WHERE player_id = ? AND activity_day <= ? ORDER BY activity_day DESC')
+    .all(playerId, today) as unknown as ActivityDayRow[];
+
+  // Сегодняшний заход уже засчитан вызывающим кодом; идём по прошлым заходам назад.
+  let totalDays = 1;
+  let previousDay = today;
+  for (const row of rows) {
+    if (row.activity_day === today) continue;
+    const gap = dayNumber(previousDay) - dayNumber(row.activity_day);
+    if (gap === 1 || gap === 2) {
+      totalDays += 1;
+      previousDay = row.activity_day;
+      continue;
+    }
+    if (gap > 2) break;
+  }
+
+  return {
+    totalDays,
+    cycle: Math.floor((totalDays - 1) / DAILY_VISIT_DAYS) + 1,
+    day: ((totalDays - 1) % DAILY_VISIT_DAYS) + 1,
+  };
 }
 
 export function buildDailyVisitState(ctx: AppContext, playerId: number): DailyVisitState {
   const now = ctx.clock();
   const info = weekInfo(now, ctx.content.config.timezone);
+  const progress = entryProgress(ctx, playerId, info.gameDay);
   const today = todayVisit(ctx, playerId, info.gameDay);
   if (today) {
     const chestId = today.chest_id;
     return {
       gameDay: info.gameDay,
       claimedToday: true,
-      streakDay: Number(today.streak_day),
+      streakDay: progress.day,
+      cycle: progress.cycle,
       points: Number(today.points),
       chestId,
       chestName: chestName(ctx, chestId),
       nextAvailableAt: nextDayResetAt(now, ctx.content.config.timezone).toISOString(),
-      schedule: visitSchedule(ctx),
+      schedule: visitSchedule(ctx, progress.cycle),
     };
   }
-  const day = nextStreakDay(lastVisit(ctx, playerId), info.gameDay, info.weekKey);
+  const day = progress.day;
   const chestId = visitChestId(day);
   return {
     gameDay: info.gameDay,
     claimedToday: false,
     streakDay: day,
-    points: visitPoints(day),
+    cycle: progress.cycle,
+    points: visitPoints(day, progress.cycle),
     chestId,
     chestName: chestName(ctx, chestId),
     nextAvailableAt: null,
-    schedule: visitSchedule(ctx),
+    schedule: visitSchedule(ctx, progress.cycle),
   };
 }
 
 export interface ClaimVisitResult {
   streakDay: number;
+  cycle: number;
   pointsAwarded: number;
   chestId: string;
   gameDay: string;
@@ -95,8 +144,16 @@ export interface ClaimVisitResult {
 export function claimDailyVisitRow(ctx: AppContext, playerId: number, houseSlug: string, nowIso: string): ClaimVisitResult {
   const now = ctx.clock();
   const info = weekInfo(now, ctx.content.config.timezone);
-  const day = nextStreakDay(lastVisit(ctx, playerId), info.gameDay, info.weekKey);
-  const points = visitPoints(day);
+  // Страховка, если награду получают в тот же день без предварительного /api/me или /api/home.
+  ctx.db
+    .prepare(
+      `INSERT OR IGNORE INTO daily_activity (player_id, activity_day, week_key, house_slug, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
+    )
+    .run(playerId, info.gameDay, info.weekKey, houseSlug, nowIso);
+  const progress = entryProgress(ctx, playerId, info.gameDay);
+  const day = progress.day;
+  const points = visitPoints(day, progress.cycle);
   const chestId = visitChestId(day);
   ctx.db
     .prepare(
@@ -113,6 +170,7 @@ export function claimDailyVisitRow(ctx: AppContext, playerId: number, houseSlug:
     .run(playerId, houseSlug, points, points * 100, `visit:${info.gameDay}`, info.gameDay, info.weekKey, nowIso);
   return {
     streakDay: day,
+    cycle: progress.cycle,
     pointsAwarded: points,
     chestId,
     gameDay: info.gameDay,

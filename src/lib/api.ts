@@ -123,7 +123,10 @@ export const api = {
   getDailyTasks: () => request<DailyTasksResponse>('/daily-tasks'),
   getStudy: () => request<StudyResponse>('/study'),
   startStudy: (subject: StudySubject, taskKey: string) =>
-    request<{ startedAt: string }>(`/study/${subject}/start`, { method: 'POST', body: { taskKey } }),
+    request<{ startedAt: string; remainingMs: number }>(`/study/${subject}/start`, {
+      method: 'POST',
+      body: { taskKey },
+    }),
   submitStudy: (subject: StudySubject, payload: StudySubmission) =>
     request<StudyResult>(`/study/${subject}/submit`, { method: 'POST', body: payload }),
 

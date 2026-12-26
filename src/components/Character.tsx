@@ -35,7 +35,7 @@ interface CharacterProps {
   baseWand?: boolean;
   /** Подпись для скринридеров; в декоративных местах можно отключить. */
   ariaLabel?: string;
-  /** Показывать ли надетые предметы поверх портрета (в гардеробе они выносятся в сцену). */
+  /** Показывать ли надетые предметы поверх портрета (в гардеробе и гостиной они вынесены в сцену). */
   showEquipment?: boolean;
 }
 
@@ -149,7 +149,7 @@ export function CharacterVisual(props: CharacterProps) {
         )}
         style={{ width: size, height }}
       >
-        {broom &&
+        {showEquipment && broom &&
           (broomPath ? (
             <img
               className="student-portrait__broom student-portrait__broom--asset"
@@ -181,7 +181,7 @@ export function CharacterVisual(props: CharacterProps) {
             aria-hidden="true"
           />
         )}
-        {pet && (
+        {showEquipment && pet && (
           <svg className="student-portrait__pet" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
             {petAssetPath(pet.id) ? (
               <image href={petAssetPath(pet.id)} x="236" y="92" width="88" height="88" preserveAspectRatio="xMidYMid meet" />
@@ -198,7 +198,7 @@ export function CharacterVisual(props: CharacterProps) {
             )}
           </svg>
         )}
-        {artifact && (
+        {showEquipment && artifact && (
           <svg className="student-portrait__artifact" viewBox="0 0 320 380" aria-hidden="true">
             {artifactAssetPath(artifact.id) ? (
               <image href={artifactAssetPath(artifact.id)} x="220" y="206" width="96" height="96" preserveAspectRatio="xMidYMid meet" />
@@ -209,7 +209,7 @@ export function CharacterVisual(props: CharacterProps) {
             )}
           </svg>
         )}
-        {grimoire && (
+        {showEquipment && grimoire && (
           <span className="student-portrait__grimoire" aria-hidden="true">
             <GrimoireArt item={grimoire} />
           </span>
@@ -257,6 +257,7 @@ export function Character({
   size = 260,
   className,
   animated = true,
+  showEquipment = true,
   ariaLabel,
 }: CharacterProps) {
   const uid = useMemo(() => `ch${++nextUid}`, []);
@@ -313,7 +314,7 @@ export function Character({
       </defs>
 
       {/* Метла за спиной */}
-      {broom && (
+      {showEquipment && broom && (
         <g transform="translate(258 342) rotate(-10)">
           <g className={anim('broom')}>
             <rect x="-5" y="-236" width="10" height="238" rx="5" fill={`url(#broom-${uid})`} />
@@ -447,12 +448,12 @@ export function Character({
       </g>
 
       {/* Питомец и артефакт */}
-      {pet && (petAssetPath(pet.id) ? (
+      {showEquipment && pet && (petAssetPath(pet.id) ? (
         <image href={petAssetPath(pet.id)} x="236" y="92" width="88" height="88" preserveAspectRatio="xMidYMid meet" />
       ) : (
         <PetArt pet={pet} uid={uid} animated={animated} />
       ))}
-      {artifact && (artifactAssetPath(artifact.id) ? (
+      {showEquipment && artifact && (artifactAssetPath(artifact.id) ? (
         <image href={artifactAssetPath(artifact.id)} x="222" y="218" width="96" height="96" preserveAspectRatio="xMidYMid meet" />
       ) : (
         <g transform="translate(238 236) scale(1.35)">

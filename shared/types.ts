@@ -159,10 +159,8 @@ export interface Config {
   timezone: string;
   /** Через сколько часов после выполнения ежедневное задание снова доступно. */
   studyCooldownHours: number;
-  /** Базовые очки дому за выполнение ежедневного задания (умножаются на коэффициент). */
+  /** Базовые очки за полное ежедневное задание до применения коэффициента экипировки. */
   studyRewardPoints: number;
-  /** Базовая награда Магической пылью за одно ежедневное задание (умножается на коэффициент). */
-  dailyTaskDustReward: number;
   welcomeChestId: string;
   /** Сундуки, которые можно купить за пыль, их цены и недельные лимиты. */
   dustChests: DustChestOffer[];
@@ -334,6 +332,8 @@ export interface DailyVisitState {
   gameDay: string;
   claimedToday: boolean;
   streakDay: number;
+  /** Номер 7-дневного круга: 1 — первый, 2+ — стабильные награды после 7-го дня. */
+  cycle: number;
   points: number;
   chestId: string;
   chestName: string;
@@ -351,6 +351,8 @@ export interface ClaimDailyVisitResponse {
 
 export interface HomeResponse {
   dailyVisit: DailyVisitState;
+  /** Все сундуки академии с шансами — для рассказа о них при первом входе. */
+  chests: ChestView[];
   cup: {
     leaderName: string | null;
     leaderColor: string | null;
@@ -486,7 +488,7 @@ export interface WardrobeResponse {
   dust: number;
   starterWand: Wand;
   equipment: Record<EquipmentSlot, string | null>;
-  /** Итоговый множитель: 1.00 + бонусы надетых вещей (максимум 1.45). */
+  /** Итоговый множитель: 1.00 + бонусы надетых вещей (максимум 1.60). */
   coefficient: number;
   multiplier: number;
   equipped: Record<EquipmentSlot, Item | null>;
@@ -554,7 +556,13 @@ export interface DestroyItemResponse {
 
 // ---------- Занятия ----------
 
-export type StudySubject = 'potion' | 'astrology';
+export type StudySubject = 'potion' | 'astrology' | 'spells';
+
+export interface StudySpellFigure {
+  id: string;
+  name: string;
+  path: string;
+}
 
 export interface StudyIngredient {
   id: string;
@@ -577,7 +585,6 @@ export interface StudyContent {
     boardSize: number;
     showMs: number;
     collectSec: number;
-    stirSec: number;
     recipes: StudyRecipe[];
     ingredients: StudyIngredient[];
   };
@@ -589,6 +596,16 @@ export interface StudyContent {
     showMsPerStar: number;
     baseTimeSec: number;
     secondsPerStar: number;
+  };
+  spells: {
+    title: string;
+    subtitle: string;
+    showMs: number;
+    traceSec: number;
+    tolerance: number;
+    minCoverage: number;
+    maxStrayRatio: number;
+    figures: StudySpellFigure[];
   };
 }
 
@@ -603,7 +620,6 @@ export interface PotionTask extends TimedStudyTask {
   subject: 'potion';
   showMs: number;
   collectSec: number;
-  stirSec: number;
   recipeName: string;
   recipeDescription: string;
   recipe: StudyIngredient[];
@@ -624,7 +640,18 @@ export interface AstrologyTask extends TimedStudyTask {
   sequence: string[];
 }
 
-export type StudyTask = PotionTask | AstrologyTask;
+export interface SpellsTask extends TimedStudyTask {
+  subject: 'spells';
+  showMs: number;
+  traceSec: number;
+  figureId: string;
+  figureName: string;
+  figurePath: string;
+  /** Координаты стартовой точки фигуры в системе SPELL_FIGURE_WIDTH × SPELL_FIGURE_HEIGHT. */
+  figureStart: [number, number];
+}
+
+export type StudyTask = PotionTask | AstrologyTask | SpellsTask;
 
 export interface StudyResult {
   subject: StudySubject;
@@ -641,28 +668,30 @@ export interface StudyResult {
   coefficient?: number;
   /** Очки личного рейтинга с учётом коэффициента (может быть дробным). */
   personalPointsAwarded?: number;
-  /** Начислено Магической пыли за задание. */
-  dustAwarded?: number;
+  attemptNumber: number;
+  attemptsRemaining: number;
+  /** Бонусный «Дорожный» сундук, если этим прохождением закрыты все 3 задания за день. */
+  bonusChest?: GrantedChest;
   note: string;
   gameDay: string;
   weekKey: string;
 }
 
 export interface DailyTaskView {
-  id: 'potion' | 'astrology';
+  id: StudySubject;
   title: string;
   subtitle: string;
   status: 'available' | 'cooldown';
   nextAvailableAt?: string;
   maxPoints: number;
-  dustReward: number;
-  result?: { score: number; maxScore: number; pointsAwarded: number; dustAwarded?: number };
+  attemptNumber: number;
+  attemptsRemaining: number;
+  result?: { score: number; maxScore: number; pointsAwarded: number };
 }
 
 export interface DailyTasksResponse {
   cooldownHours: number;
   basePoints: number;
-  dustReward: number;
   multiplier: number;
   tasks: DailyTaskView[];
 }
@@ -674,34 +703,22 @@ export interface StudySubjectState {
   maxPoints: number;
   status: 'available' | 'cooldown';
   nextAvailableAt?: string;
+  attemptNumber: number;
+  attemptsRemaining: number;
   task?: StudyTask;
   result?: StudyResult;
-}
-
-export interface StudyEntryRewardState {
-  points: number;
-  claimedToday: boolean;
 }
 
 export interface StudyResponse {
   cooldownHours: number;
   rewardPoints: number;
-  dustReward: number;
   subjects: StudySubjectState[];
-}
-
-export interface StudyEntryResponse {
-  gameDay: string;
-  granted: boolean;
-  /** Начислено сейчас; 0, если награда за этот игровой день уже получена. */
-  pointsAwarded: number;
-  personalPointsAwarded: number;
-  chestsGranted: GrantedChest[];
 }
 
 export type StudySubmission =
   | { taskKey: string; input: string[]; elapsedMs: number }
-  | { taskKey: string; collected: string[]; stirred: boolean; elapsedMs: number };
+  | { taskKey: string; collected: string[]; stirred: boolean; elapsedMs: number }
+  | { taskKey: string; stroke: [number, number][]; elapsedMs: number };
 
 // ---------- Покупка сундуков за Telegram Stars ----------
 

@@ -1,14 +1,24 @@
 import type { FastifyInstance } from 'fastify';
 import type { ClaimDailyVisitResponse, HomeResponse } from '../../shared/types';
-import { getPlayerById, grantChests, unopenedChestsCount, type AppContext, type PlayerRow } from '../context';
+import {
+  getPlayerById,
+  grantChests,
+  recordDailyActivity,
+  unopenedChestsCount,
+  type AppContext,
+  type PlayerRow,
+} from '../context';
 import { transaction } from '../db';
 import { conflict } from '../errors';
 import { buildDailyVisitState, claimDailyVisitRow } from '../game/daily-visits';
+import { toChestView } from '../game/loot';
 import { maybeRewardReferrer } from '../game/referrals';
 import { buildHouseCup } from './house';
 import { requireReady, sendMe, route } from './helpers';
 
 export function buildHome(ctx: AppContext, player: PlayerRow): HomeResponse {
+  // Первый запуск игры за день засчитывает день личной серии ещё до получения награды.
+  recordDailyActivity(ctx, player);
   const cup = buildHouseCup(ctx, player);
   const leader = cup.houses.find((house) => house.rank === 1) ?? cup.houses[0];
   const ownHouse = cup.houses.find((house) => house.isPlayerHouse);
@@ -18,6 +28,7 @@ export function buildHome(ctx: AppContext, player: PlayerRow): HomeResponse {
 
   return {
     dailyVisit: buildDailyVisitState(ctx, player.id),
+    chests: ctx.content.chests.map((chest) => toChestView(chest, ctx.content.itemById)),
     cup: {
       leaderName: leader?.name ?? null,
       leaderColor: leader?.colors.primary ?? null,
@@ -56,6 +67,7 @@ export function registerMiscRoutes(app: FastifyInstance, ctx: AppContext): void 
     return transaction(ctx.db, () => {
       const fresh = getPlayerById(ctx.db, req.player.id) ?? req.player;
       if (!fresh.house_slug) throw conflict('NO_HOUSE', 'Сначала пройдите распределение');
+      recordDailyActivity(ctx, fresh);
       const state = buildDailyVisitState(ctx, fresh.id);
       if (state.claimedToday) throw conflict('ALREADY_CLAIMED', 'Награда за сегодня уже получена');
       const claimed = claimDailyVisitRow(ctx, fresh.id, fresh.house_slug, nowIso);
@@ -67,7 +79,10 @@ export function registerMiscRoutes(app: FastifyInstance, ctx: AppContext): void 
           {
             chestId: claimed.chestId,
             sourceKey: `visit:${claimed.gameDay}`,
-            sourceLabel: `Ежедневный вход · день ${claimed.streakDay}`,
+            sourceLabel:
+              claimed.cycle > 1
+                ? `Ежедневный вход · круг ${claimed.cycle} · день ${claimed.streakDay}`
+                : `Ежедневный вход · день ${claimed.streakDay}`,
           },
         ],
         nowIso,

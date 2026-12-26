@@ -324,7 +324,12 @@ function openChestForPlayer(ctx: AppContext, playerId: number, body: OpenChestBo
       .prepare('SELECT counter FROM chest_pity WHERE player_id = ? AND chest_id = ?')
       .get(playerId, chest.id) as { counter: number } | undefined;
     const counterBefore = Number(pityRow?.counter ?? 0);
-    const roll = rollChest(chest, counterBefore, ctx.content, ctx.rng(), ctx.rng());
+    const ownedItemIds = new Set(
+      (
+        ctx.db.prepare('SELECT item_id FROM user_collection WHERE player_id = ?').all(playerId) as unknown as { item_id: string }[]
+      ).map((row) => row.item_id),
+    );
+    const roll = rollChest(chest, counterBefore, ctx.content, ctx.rng(), ctx.rng(), ownedItemIds);
     const item = ctx.content.itemById.get(roll.itemId);
     if (!item) throw new Error(`Сундук ${chest.id} ссылается на неизвестный предмет ${roll.itemId}`);
 

@@ -1,4 +1,4 @@
-import { equipmentCoefficientHundredths, personalPointsHundredths, SLOT_ORDER } from '../../shared/constants';
+import { equipmentCoefficientHundredths, SLOT_ORDER } from '../../shared/constants';
 import type { EquipmentSlot, Item, ItemType } from '../../shared/types';
 import type { AppContent } from '../content';
 import type { Db } from '../db';
@@ -84,30 +84,4 @@ export function equippedCoefficientHundredths(
   playerId: number,
 ): number {
   return equipmentCoefficientHundredths(resolveEquipped(content, db, playerId));
-}
-
-/** Личные очки в сотых от базовых очков дома с учётом множителя. */
-export function personalAwardHundredths(basePoints: number, coefficientHundredths: number): number {
-  return personalPointsHundredths(basePoints, coefficientHundredths);
-}
-
-/**
- * Награда за одно ежедневное задание: 100 × множитель очков факультету
- * и фиксированное количество пыли. Возвращает значения в целых очках/пыли.
- */
-export function dailyTaskReward(
-  content: AppContent,
-  db: Db,
-  playerId: number,
-  basePoints = content.config.studyRewardPoints,
-  dustReward = content.config.dailyTaskDustReward,
-): { coefficientHundredths: number; pointsAwarded: number; personalHundredths: number; dustAwarded: number } {
-  const coefficientHundredths = equippedCoefficientHundredths(content, db, playerId);
-  const pointsAwarded = Math.round((basePoints * coefficientHundredths) / 100);
-  return {
-    coefficientHundredths,
-    pointsAwarded,
-    personalHundredths: pointsAwarded * 100,
-    dustAwarded: dustReward,
-  };
 }

@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Check, Clock, FlaskConical, GraduationCap, Sparkles, Star } from 'lucide-react';
+import { Check, Clock, FlaskConical, Gift, GraduationCap, Sparkles, Star } from 'lucide-react';
 import type {
   PotionTask,
   StudyIngredient,
   AstrologyTask,
+  SpellsTask,
   StudySubject,
   StudySubmission,
   StudyTask,
 } from '@shared/types';
+import {
+  MAX_STUDY_ATTEMPTS,
+  SPELL_FIGURE_HEIGHT,
+  SPELL_FIGURE_WIDTH,
+  STUDY_SUBJECTS,
+} from '@shared/constants';
 import { api, errorMessage } from '../lib/api';
 import { formatPoints, plural } from '../lib/format';
 import { queryKeys, useInvalidate } from '../lib/queries';
@@ -22,15 +29,21 @@ import { Button, Card, ErrorState, ScreenLoader, cx, vars } from '../components/
 const SUBJECT_ICONS: Record<StudySubject, typeof FlaskConical> = {
   potion: FlaskConical,
   astrology: Star,
+  spells: Sparkles,
 };
 
 const SUBJECT_TINTS: Record<StudySubject, string> = {
   potion: '#7AD6C8',
   astrology: '#F6D27A',
+  spells: '#B9A3FF',
 };
 
+/** Длительность анимации котла и запас, чтобы не упереться в серверный лимит во время неё. */
+const STIR_ANIMATION_MS = 1400;
+const STIR_SAFETY_MS = 500;
+
 function isStudySubject(value: string | undefined): value is StudySubject {
-  return value === 'potion' || value === 'astrology';
+  return value !== undefined && (STUDY_SUBJECTS as string[]).includes(value);
 }
 
 export function StudyGamePage() {
@@ -52,7 +65,17 @@ export function StudyGamePage() {
     onSuccess: async (response) => {
       setResult(response);
       haptic(response.pointsAwarded > 0 ? 'success' : 'warning');
-      await invalidate(queryKeys.study, queryKeys.dailyTasks, queryKeys.me, queryKeys.home, queryKeys.houseCup);
+      if (response.bonusChest) {
+        toast.show(`Все 3 задания за день выполнены! Бонус: «${response.bonusChest.name}»`, 'success');
+      }
+      await invalidate(
+        queryKeys.study,
+        queryKeys.dailyTasks,
+        queryKeys.me,
+        queryKeys.home,
+        queryKeys.wardrobe,
+        queryKeys.houseCup,
+      );
     },
     onError: async (error) => {
       haptic('error');
@@ -84,6 +107,12 @@ export function StudyGamePage() {
   const submitPayload = (payload: StudySubmission) => {
     if (!submit.isPending) submit.mutate(payload);
   };
+  const retryAttempt = async () => {
+    const refreshed = await studyQuery.refetch();
+    if (!refreshed.data) return;
+    setResult(null);
+    setRound((value) => value + 1);
+  };
 
   return (
     <div className="study-game-page" style={vars({ '--subject': tint })}>
@@ -106,11 +135,13 @@ export function StudyGamePage() {
           result={finalResult}
           tint={tint}
           nextAvailableAt={nextAvailableAt}
+          onRetry={retryAttempt}
         />
       ) : task ? (
         <div key={`${task.taskKey}:${round}`} className="study-game">
           {task.subject === 'potion' && <PotionGame task={task} submitting={submit.isPending} onComplete={submitPayload} />}
           {task.subject === 'astrology' && <AstrologyGame task={task} submitting={submit.isPending} onComplete={submitPayload} />}
+          {task.subject === 'spells' && <SpellsGame task={task} submitting={submit.isPending} onComplete={submitPayload} />}
         </div>
       ) : (
         <ErrorState message="Задание не найдено. Попробуй открыть занятие заново." onRetry={() => void studyQuery.refetch()} />
@@ -124,14 +155,15 @@ function StudyResultCard({
   result,
   tint,
   nextAvailableAt,
+  onRetry,
 }: {
   stateTitle: string;
   result: NonNullable<Awaited<ReturnType<typeof api.submitStudy>>>;
   tint: string;
   nextAvailableAt?: string;
+  onRetry: () => void;
 }) {
   const success = result.pointsAwarded > 0;
-  const partial = success && result.score < result.maxScore;
   const pointsWord = plural(result.pointsAwarded, 'очко', 'очка', 'очков');
   return (
     <Card className={cx('study-result', success && 'is-success')} style={vars({ '--subject': tint })}>
@@ -148,21 +180,28 @@ function StudyResultCard({
       </div>
       {success ? (
         <p className="study-result__reward">
-          Ты получил <b>{result.pointsAwarded} {pointsWord}</b> и <b>{result.dustAwarded ?? 0} пыли</b>.
+          Ты получил <b>{result.pointsAwarded} {pointsWord} факультету</b>.
         </p>
       ) : (
         <div className="pill pill--accent">
-          <GraduationCap size={14} /> Без очков в этот раз
+          <GraduationCap size={14} /> Не засчитано полностью
         </div>
       )}
-      {partial && (
+      {success && result.attemptNumber > 1 && (
         <div className="pill pill--gold">
-          <Sparkles size={14} /> Частичный успех · 50% награды
+          <Check size={14} /> Полное прохождение · попытка {result.attemptNumber} из {MAX_STUDY_ATTEMPTS}
+        </div>
+      )}
+      {result.bonusChest && (
+        <div className="pill pill--gold">
+          <Gift size={14} /> Все 3 задания за день · бонус «{result.bonusChest.name}»
         </div>
       )}
       <p className="card-text">{result.note}</p>
       <p className="card-note">
-        Верных шагов: {result.correctCount} из {result.totalCount}
+        {result.subject === 'spells'
+          ? `Точность росчерка: ${result.correctCount}%`
+          : `Верных шагов: ${result.correctCount} из ${result.totalCount}`}
         {result.coefficient ? ` · множитель ×${formatPoints(result.coefficient)}` : ''}.
       </p>
       {nextAvailableAt && (
@@ -170,9 +209,15 @@ function StudyResultCard({
           <ResetCountdown resetAt={nextAvailableAt} prefix="Снова через" />
         </p>
       )}
-      <Link to="/story" className="btn btn--primary btn--md btn--full">
-        <span>К заданиям</span>
-      </Link>
+      {result.attemptsRemaining > 0 ? (
+        <Button size="md" full onClick={onRetry}>
+          Повторить · осталось попыток: {result.attemptsRemaining}
+        </Button>
+      ) : (
+        <Link to="/story" className="btn btn--primary btn--md btn--full">
+          <span>К заданиям</span>
+        </Link>
+      )}
     </Card>
   );
 }
@@ -202,6 +247,33 @@ function useCountdown(seconds: number, active: boolean, onExpire: () => void): n
   return left;
 }
 
+/** Обратный отсчёт до общего дедлайна в шкале performance.now(). */
+function useDeadlineCountdown(deadline: number | null, active: boolean, onExpire: () => void): number {
+  const [, setTick] = useState(0);
+  const expireRef = useRef(onExpire);
+  expireRef.current = onExpire;
+  const expiredRef = useRef(false);
+
+  useEffect(() => {
+    expiredRef.current = false;
+    if (!active || deadline === null) return;
+    const update = () => {
+      const remaining = (deadline - performance.now()) / 1000;
+      setTick((value) => (value + 1) % 1_000_000);
+      if (remaining <= 0 && !expiredRef.current) {
+        expiredRef.current = true;
+        expireRef.current();
+      }
+    };
+    update();
+    const id = window.setInterval(update, 100);
+    return () => window.clearInterval(id);
+  }, [active, deadline]);
+
+  if (deadline === null) return 0;
+  return Math.max(0, (deadline - performance.now()) / 1000);
+}
+
 interface GameProps<T extends StudyTask> {
   task: T;
   submitting: boolean;
@@ -221,16 +293,29 @@ function TimerPill({ left }: { left: number }) {
 function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
   const [phase, setPhase] = useState<'show' | 'brew' | 'stir'>('show');
   const [collected, setCollected] = useState<string[]>([]);
+  const [stirring, setStirring] = useState(false);
   const collectedRef = useRef<string[]>([]);
+  const collectionCompleteRef = useRef(false);
   const doneRef = useRef(false);
   const startedAtRef = useRef<number | null>(null);
   const startingRef = useRef(false);
+  const stirringRef = useRef(false);
+  const stirTimerRef = useRef<number | null>(null);
   const [starting, setStarting] = useState(false);
+  const [brewDeadline, setBrewDeadline] = useState<number | null>(null);
+  const [stirDeadline, setStirDeadline] = useState<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (stirTimerRef.current !== null) window.clearTimeout(stirTimerRef.current);
+    },
+    [],
+  );
 
   const finish = (stirred: boolean) => {
     if (doneRef.current) return;
     doneRef.current = true;
-    const elapsedMs = startedAtRef.current === null ? (task.collectSec + task.stirSec) * 1000 : performance.now() - startedAtRef.current;
+    const elapsedMs = startedAtRef.current === null ? task.timeLimitSec * 1000 : performance.now() - startedAtRef.current;
     onComplete({ taskKey: task.taskKey, collected: collectedRef.current, stirred, elapsedMs });
   };
 
@@ -238,20 +323,35 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
     if (phase !== 'show' || startingRef.current) return;
     startingRef.current = true;
     setStarting(true);
+    const requestStartedAt = performance.now();
+    const timeLimitMs = task.timeLimitSec * 1000;
+    let remainingMs = timeLimitMs;
     try {
-      await api.startStudy('potion', task.taskKey);
+      const started = await api.startStudy('potion', task.taskKey);
+      remainingMs = started.remainingMs;
     } catch {
       // Если старт не дошёл, submit покажет ошибку и можно будет попробовать снова.
+      remainingMs = Math.max(0, timeLimitMs - (performance.now() - requestStartedAt));
     }
-    startedAtRef.current = performance.now();
+    const nowPerf = performance.now();
+    const elapsedMs = Math.max(0, timeLimitMs - remainingMs);
+    startedAtRef.current = nowPerf - elapsedMs;
+    setBrewDeadline(nowPerf + Math.max(0, task.collectSec * 1000 - elapsedMs));
+    setStirDeadline(nowPerf + Math.max(0, remainingMs - STIR_ANIMATION_MS - STIR_SAFETY_MS));
     setPhase('brew');
   };
 
   const showLeft = useCountdown(task.showMs / 1000, phase === 'show', () => {
     void beginBrew();
   });
-  const brewLeft = useCountdown(task.collectSec, phase === 'brew' && !submitting, () => finish(false));
-  const stirLeft = useCountdown(task.stirSec, phase === 'stir' && !submitting, () => finish(false));
+  const brewLeft = useDeadlineCountdown(brewDeadline, phase === 'brew' && !submitting, () => {
+    if (!collectionCompleteRef.current) finish(false);
+  });
+  const stirLeft = useDeadlineCountdown(
+    stirDeadline,
+    phase === 'stir' && !submitting && !stirring,
+    () => finish(false),
+  );
 
   const tapIngredient = (ingredient: StudyIngredient) => {
     if (phase !== 'brew' || submitting || doneRef.current) return;
@@ -261,57 +361,23 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
     setCollected(next);
     haptic('select');
     if (next.length === task.recipe.length) {
+      collectionCompleteRef.current = true;
       window.setTimeout(() => {
         if (!doneRef.current) setPhase('stir');
       }, 280);
     }
   };
 
-  // Помешивание: накапливаем угол поворота пальца/мыши по часовой стрелке вокруг котла.
-  const stirRef = useRef<HTMLDivElement>(null);
-  const stirAngleRef = useRef<number | null>(null);
-  const stirProgressRef = useRef(0);
-  const [progress, setProgress] = useState(0);
-
-  const angleAt = (clientX: number, clientY: number): number => {
-    const element = stirRef.current;
-    if (!element) return 0;
-    const rect = element.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
-  };
-
-  const onStirDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (phase !== 'stir' || submitting || doneRef.current) return;
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // Синтетические события могут не поддерживать захват указателя.
-    }
-    stirAngleRef.current = angleAt(event.clientX, event.clientY);
-  };
-
-  const onStirMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (phase !== 'stir' || stirAngleRef.current === null || doneRef.current) return;
-    const nextAngle = angleAt(event.clientX, event.clientY);
-    let delta = nextAngle - stirAngleRef.current;
-    while (delta > 180) delta -= 360;
-    while (delta < -180) delta += 360;
-    stirAngleRef.current = nextAngle;
-    if (delta > 0) {
-      stirProgressRef.current = Math.min(360, stirProgressRef.current + delta);
-      setProgress(stirProgressRef.current);
-      if (stirProgressRef.current >= 360) {
-        stirAngleRef.current = null;
-        haptic('success');
-        window.setTimeout(() => finish(true), 240);
-      }
-    }
-  };
-
-  const onStirEnd = () => {
-    stirAngleRef.current = null;
+  const stirPotion = () => {
+    if (phase !== 'stir' || submitting || doneRef.current || stirringRef.current) return;
+    stirringRef.current = true;
+    setStirring(true);
+    haptic('select');
+    stirTimerRef.current = window.setTimeout(() => {
+      stirTimerRef.current = null;
+      haptic('success');
+      finish(true);
+    }, STIR_ANIMATION_MS);
   };
 
   if (phase === 'show') {
@@ -394,49 +460,28 @@ function PotionGame({ task, submitting, onComplete }: GameProps<PotionTask>) {
   }
 
   const latest = task.board.find((ingredient) => ingredient.id === collected[collected.length - 1]);
-  const circumference = 2 * Math.PI * 88;
   return (
     <Card className="study-stage potion-stage">
       <div className="study-stage__bar">
         <TimerPill left={stirLeft} />
         <span className="study-stage__hint">Помешай зелье</span>
       </div>
-      <p className="study-stage__hint study-stage__hint--center">Проведи пальцем полный круг по часовой стрелке вокруг котла</p>
-      <div
-        ref={stirRef}
-        className="stir-zone"
-        style={vars({ '--stir': latest?.color ?? '#7AD6A4' })}
-        role="slider"
-        aria-label="Помешать зелье по часовой стрелке"
-        aria-valuemin={0}
-        aria-valuemax={360}
-        aria-valuenow={Math.round(progress)}
-        onPointerDown={onStirDown}
-        onPointerMove={onStirMove}
-        onPointerUp={onStirEnd}
-        onPointerCancel={onStirEnd}
-        onLostPointerCapture={onStirEnd}
-      >
-        <svg viewBox="0 0 200 200" className="stir-ring" aria-hidden="true">
-          <circle cx="100" cy="100" r="88" className="stir-ring__track" />
-          <circle
-            cx="100"
-            cy="100"
-            r="88"
-            className="stir-ring__fill"
-            strokeDasharray={`${(progress / 360) * circumference} ${circumference}`}
-            transform="rotate(-90 100 100)"
-          />
-        </svg>
-        <div className="stir-cauldron">
+      <p className="study-stage__hint study-stage__hint--center" aria-live="polite">
+        {stirring ? 'Буль-буль… зелье почти готово!' : 'Нажми кнопку — котёл сам перемешает зелье.'}
+      </p>
+      <div className="potion-stir">
+        <div className={cx('potion-stir__cauldron', stirring && 'is-stirring')}>
           <CauldronArt size={136} liquid={latest?.color ?? '#7AD6A4'} />
         </div>
-        <span className="stir-marker" style={{ transform: `rotate(${progress}deg) translateY(-88px)` }} aria-hidden="true">
-          ✦
-        </span>
-      </div>
-      <div className="stir-progress">
-        <span className="pill pill--accent">{Math.round((progress / 360) * 100)}%</span>
+        <Button
+          variant="accent"
+          full
+          disabled={stirring || submitting}
+          icon={<FlaskConical size={18} />}
+          onClick={stirPotion}
+        >
+          {stirring ? 'Зелье булькает…' : 'Перемешать'}
+        </Button>
       </div>
     </Card>
   );
@@ -449,6 +494,7 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
   const [input, setInput] = useState<string[]>([]);
+  const [playDeadline, setPlayDeadline] = useState<number | null>(null);
   const inputRef = useRef<string[]>([]);
   const startedAtRef = useRef<number | null>(null);
   const doneRef = useRef(false);
@@ -477,12 +523,23 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
       if (sequenceIndex >= task.sequence.length) {
         timer = window.setTimeout(() => {
           if (cancelled) return;
+          const requestStartedAt = performance.now();
+          const timeLimitMs = task.timeLimitSec * 1000;
+          let remainingMs = timeLimitMs;
           void api
             .startStudy('astrology', task.taskKey)
-            .catch(() => undefined)
+            .then((started) => {
+              remainingMs = started.remainingMs;
+            })
+            .catch(() => {
+              remainingMs = Math.max(0, timeLimitMs - (performance.now() - requestStartedAt));
+            })
             .finally(() => {
               if (cancelled) return;
-              startedAtRef.current = performance.now();
+              const nowPerf = performance.now();
+              const elapsedMs = Math.max(0, timeLimitMs - remainingMs);
+              startedAtRef.current = nowPerf - elapsedMs;
+              setPlayDeadline(nowPerf + remainingMs);
               setPhase('play');
             });
         }, 500);
@@ -504,7 +561,7 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
     };
   }, [phase, task.taskKey, task.sequence, task.showMsPerStar]);
 
-  const playLeft = useCountdown(task.timeLimitSec, phase === 'play' && !submitting, () =>
+  const playLeft = useDeadlineCountdown(playDeadline, phase === 'play' && !submitting, () =>
     finish(inputRef.current, task.timeLimitSec * 1000),
   );
 
@@ -522,7 +579,7 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
       finish(next);
     } else if (next.length === totalSteps) {
       haptic('success');
-      window.setTimeout(() => finish(next), 180);
+      finish(next);
     }
   };
 
@@ -593,6 +650,236 @@ function AstrologyGame({ task, submitting, onComplete }: GameProps<AstrologyTask
           Начать
         </Button>
       )}
+    </Card>
+  );
+}
+
+// ---------- 3. Заклятья: повтори фигуру росчерком ----------
+
+type StrokePoint = [number, number];
+const SPELL_MIN_POINT_DISTANCE = 3;
+
+function SpellsGame({ task, submitting, onComplete }: GameProps<SpellsTask>) {
+  const [phase, setPhase] = useState<'ready' | 'show' | 'trace'>('ready');
+  const [stroke, setStroke] = useState<StrokePoint[]>([]);
+  const [playDeadline, setPlayDeadline] = useState<number | null>(null);
+  const [starting, setStarting] = useState(false);
+  const strokeRef = useRef<StrokePoint[]>([]);
+  const pointerIdRef = useRef<number | null>(null);
+  const areaRef = useRef<SVGSVGElement | null>(null);
+  const doneRef = useRef(false);
+  const startingRef = useRef(false);
+  const startedAtRef = useRef<number | null>(null);
+
+  const finish = (points: StrokePoint[]) => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    const elapsedMs =
+      startedAtRef.current === null ? task.timeLimitSec * 1000 : performance.now() - startedAtRef.current;
+    onComplete({ taskKey: task.taskKey, stroke: points, elapsedMs });
+  };
+
+  const beginTrace = async () => {
+    if (phase !== 'show' || startingRef.current) return;
+    startingRef.current = true;
+    setStarting(true);
+    const requestStartedAt = performance.now();
+    const timeLimitMs = task.timeLimitSec * 1000;
+    let remainingMs = timeLimitMs;
+    try {
+      const started = await api.startStudy('spells', task.taskKey);
+      remainingMs = started.remainingMs;
+    } catch {
+      // Если старт не дошёл, submit покажет ошибку и можно будет попробовать снова.
+      remainingMs = Math.max(0, timeLimitMs - (performance.now() - requestStartedAt));
+    }
+    const nowPerf = performance.now();
+    const elapsedMs = Math.max(0, timeLimitMs - remainingMs);
+    startedAtRef.current = nowPerf - elapsedMs;
+    setPlayDeadline(nowPerf + remainingMs);
+    setPhase('trace');
+  };
+
+  const showLeft = useCountdown(task.showMs / 1000, phase === 'show', () => {
+    void beginTrace();
+  });
+  const traceLeft = useDeadlineCountdown(
+    playDeadline,
+    phase === 'trace' && !submitting,
+    () => finish(strokeRef.current),
+  );
+
+  const pointFromEvent = (event: ReactPointerEvent<SVGSVGElement>): StrokePoint => {
+    const rect = areaRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return [0, 0];
+    const x = ((event.clientX - rect.left) / rect.width) * SPELL_FIGURE_WIDTH;
+    const y = ((event.clientY - rect.top) / rect.height) * SPELL_FIGURE_HEIGHT;
+    return [
+      Math.max(0, Math.min(SPELL_FIGURE_WIDTH, x)),
+      Math.max(0, Math.min(SPELL_FIGURE_HEIGHT, y)),
+    ];
+  };
+
+  const resetStroke = () => {
+    pointerIdRef.current = null;
+    strokeRef.current = [];
+    setStroke([]);
+  };
+
+  const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (phase !== 'trace' || submitting || doneRef.current || pointerIdRef.current !== null) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Синтетические события могут не поддерживать захват указателя.
+    }
+    pointerIdRef.current = event.pointerId;
+    const point = pointFromEvent(event);
+    strokeRef.current = [point];
+    setStroke([point]);
+    haptic('select');
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (phase !== 'trace' || submitting || doneRef.current || pointerIdRef.current !== event.pointerId) return;
+    const point = pointFromEvent(event);
+    const previous = strokeRef.current[strokeRef.current.length - 1];
+    if (
+      previous &&
+      Math.hypot(point[0] - previous[0], point[1] - previous[1]) < SPELL_MIN_POINT_DISTANCE
+    ) {
+      return;
+    }
+    const next = [...strokeRef.current, point];
+    strokeRef.current = next;
+    setStroke(next);
+  };
+
+  const onPointerUp = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (pointerIdRef.current !== event.pointerId) return;
+    pointerIdRef.current = null;
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      // Захват мог быть уже снят браузером.
+    }
+    if (phase !== 'trace' || doneRef.current) return;
+    if (strokeRef.current.length < 2) {
+      resetStroke();
+      return;
+    }
+    haptic('select');
+    finish(strokeRef.current);
+  };
+
+  const onPointerCancel = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (pointerIdRef.current === event.pointerId) resetStroke();
+  };
+
+  if (phase === 'ready') {
+    return (
+      <Card className="study-stage spells-stage">
+        <div className="study-stage__bar">
+          <span className="pill pill--gold">
+            <Sparkles size={13} /> {task.figureName}
+          </span>
+          <span className="study-stage__hint">Одна попытка за раз</span>
+        </div>
+        <div className="spells-ready" aria-hidden="true">
+          <span className="spells-ready__sigil">
+            <Sparkles size={48} />
+          </span>
+        </div>
+        <p className="study-stage__hint study-stage__hint--center">
+          Фигура покажется один раз. Запомни её и повтори одним росчерком палочки от золотой точки.
+        </p>
+        <Button
+          size="lg"
+          full
+          onClick={() => {
+            haptic('select');
+            setPhase('show');
+          }}
+          icon={<Sparkles size={17} />}
+        >
+          Показать фигуру
+        </Button>
+      </Card>
+    );
+  }
+
+  if (phase === 'show') {
+    return (
+      <Card className="study-stage spells-stage">
+        <div className="study-stage__bar">
+          <TimerPill left={showLeft} />
+          <span className="study-stage__hint">Запомни фигуру</span>
+        </div>
+        <p className="study-stage__hint study-stage__hint--center">
+          Фигура «{task.figureName}» показывается один раз
+        </p>
+        <div className="spell-board spell-board--show" style={vars({ '--show-ms': `${task.showMs}ms` })}>
+          <svg viewBox={`0 0 ${SPELL_FIGURE_WIDTH} ${SPELL_FIGURE_HEIGHT}`} aria-hidden="true">
+            <path className="spell-figure__path" d={task.figurePath} pathLength={1} />
+            <circle
+              className="spell-start-halo"
+              cx={task.figureStart[0]}
+              cy={task.figureStart[1]}
+              r={15}
+            />
+            <circle
+              className="spell-start-dot"
+              cx={task.figureStart[0]}
+              cy={task.figureStart[1]}
+              r={5.5}
+            />
+          </svg>
+        </div>
+        <p className="study-stage__hint study-stage__hint--center">
+          Смотри, как палочка рисует след. Во время повтора фигуры уже не будет.
+        </p>
+        {starting && <span className="card-note spells-preparing">Готовим поле для росчерка…</span>}
+      </Card>
+    );
+  }
+
+  const trailPoints = stroke.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const lastPoint = stroke[stroke.length - 1];
+
+  return (
+    <Card className="study-stage spells-stage">
+      <div className="study-stage__bar">
+        <TimerPill left={traceLeft} />
+        <span className="study-stage__hint">Повтори фигуру</span>
+      </div>
+      <p className="study-stage__hint study-stage__hint--center" aria-live="polite">
+        Проведи палочкой от золотой точки по фигуре. Отпустишь палец — росчерк завершится.
+      </p>
+      <div className="spell-board spell-board--trace">
+        <svg
+          ref={areaRef}
+          className="spell-canvas"
+          viewBox={`0 0 ${SPELL_FIGURE_WIDTH} ${SPELL_FIGURE_HEIGHT}`}
+          role="group"
+          aria-label="Поле для повтора фигуры росчерком"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+        >
+          <circle className="spell-start-halo" cx={task.figureStart[0]} cy={task.figureStart[1]} r={15} />
+          <circle className="spell-start-dot" cx={task.figureStart[0]} cy={task.figureStart[1]} r={5.5} />
+          {stroke.length > 1 && <polyline className="spell-trail" points={trailPoints} />}
+          {stroke.length === 1 && lastPoint && (
+            <circle className="spell-trail__dot" cx={lastPoint[0]} cy={lastPoint[1]} r={5} />
+          )}
+        </svg>
+      </div>
+      <p className="study-stage__hint study-stage__hint--center">
+        {stroke.length > 1 ? 'Отпусти палец, когда закончишь.' : 'Коснись золотой точки и проведи линию.'}
+      </p>
     </Card>
   );
 }

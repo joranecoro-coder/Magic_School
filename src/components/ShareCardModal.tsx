@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Camera, Download, Loader2, MessageCircle, Phone, Send, Share2, Sparkles } from 'lucide-react';
+import { Camera, Download, Loader2, Send, Share2, Sparkles } from 'lucide-react';
 import { api } from '../lib/api';
 import type { ShareCardData } from '../lib/share';
-import { getWebApp, haptic, isTelegramEnvironment } from '../lib/telegram';
+import {
+  artifactAssetPath,
+  broomAssetPath,
+  grimoireAssetPath,
+  petAssetPath,
+  wandAssetPath,
+} from './Art';
+import { getWebApp, haptic, isTelegramEnvironment, type TelegramWebApp } from '../lib/telegram';
 import { useToast } from './Toast';
-import { Button, Modal } from './Ui';
+import { Button, Modal, cx } from './Ui';
 
 async function loadPortraitDataUrl(portrait?: string, houseSlug?: string): Promise<string | undefined> {
   if (!portrait) return undefined;
@@ -21,6 +28,46 @@ async function loadPortraitDataUrl(portrait?: string, houseSlug?: string): Promi
   throw new Error('Портрет не найден');
 }
 
+const HOUSE_CREST_ASSETS: Record<string, string> = {
+  vspolokh: 'ardenor',
+  korney: 'terranor',
+  zerkala: 'astrovin',
+  tumana: 'morveyn',
+};
+
+async function loadHouseCrestDataUrl(houseSlug?: string): Promise<string | undefined> {
+  const asset = houseSlug ? HOUSE_CREST_ASSETS[houseSlug] : undefined;
+  if (!asset) return undefined;
+  try {
+    const response = await fetch(`/game-crests/${asset}.webp`);
+    if (response.ok) return await blobToDataUrl(await response.blob());
+  } catch {
+    // Если герб не загрузился, сработает старая векторная подложка.
+  }
+  return undefined;
+}
+
+function itemAssetPathFor(item: Extract<ShareCardData, { kind: 'loot' }>['item']): string | undefined {
+  if (item.type === 'wand') return wandAssetPath(item.id);
+  if (item.type === 'broom') return broomAssetPath(item.id);
+  if (item.type === 'artifact') return artifactAssetPath(item.id);
+  if (item.type === 'pet') return petAssetPath(item.id);
+  if (item.type === 'grimoire') return grimoireAssetPath(item.id);
+  return undefined;
+}
+
+async function loadItemAssetDataUrl(item?: Extract<ShareCardData, { kind: 'loot' }>['item']): Promise<string | undefined> {
+  const url = item ? itemAssetPathFor(item) : undefined;
+  if (!url) return undefined;
+  try {
+    const response = await fetch(url);
+    if (response.ok) return await blobToDataUrl(await response.blob());
+  } catch {
+    // Если картинка предмета не загрузилась, сработает старая векторная иконка.
+  }
+  return undefined;
+}
+
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -28,6 +75,18 @@ function blobToDataUrl(blob: Blob): Promise<string> {
     reader.onerror = () => reject(new Error('Не удалось прочитать картинку'));
     reader.readAsDataURL(blob);
   });
+}
+
+type NativeShareResult = 'shared' | 'cancelled' | 'unsupported' | 'failed';
+
+function supportsWebAppMethod(webApp: TelegramWebApp, method: 'shareMessage' | 'shareToStory', minVersion: string): boolean {
+  if (typeof webApp[method] !== 'function') return false;
+  if (typeof webApp.isVersionAtLeast !== 'function') return true;
+  try {
+    return webApp.isVersionAtLeast(minVersion);
+  } catch {
+    return true;
+  }
 }
 
 export default function ShareCardModal({ open, onClose, data }: { open: boolean; onClose: () => void; data: ShareCardData }) {
@@ -38,6 +97,7 @@ export default function ShareCardModal({ open, onClose, data }: { open: boolean;
   const [storyBusy, setStoryBusy] = useState(false);
   const [telegramBusy, setTelegramBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const inTelegram = isTelegramEnvironment();
   const dataKey = JSON.stringify(data);
 
   useEffect(() => {
@@ -50,11 +110,15 @@ export default function ShareCardModal({ open, onClose, data }: { open: boolean;
 
     void (async () => {
       try {
-        const portraitDataUrl = await loadPortraitDataUrl(data.character?.portrait, data.house?.slug);
+        const [portraitDataUrl, crestDataUrl, itemDataUrl] = await Promise.all([
+          data.kind === 'loot' ? Promise.resolve(undefined) : loadPortraitDataUrl(data.character?.portrait, data.house?.slug),
+          data.kind === 'sorting' ? loadHouseCrestDataUrl(data.house.slug) : Promise.resolve(undefined),
+          data.kind === 'loot' ? loadItemAssetDataUrl(data.item) : Promise.resolve(undefined),
+        ]);
         if (cancelled) return;
         const { buildShareSvg, svgToPng } = await import('../lib/share');
         if (cancelled) return;
-        const svg = buildShareSvg(data, portraitDataUrl);
+        const svg = buildShareSvg(data, portraitDataUrl, crestDataUrl, itemDataUrl);
         const png = await svgToPng(svg);
         if (cancelled) return;
         setBlob(png);
@@ -94,11 +158,19 @@ export default function ShareCardModal({ open, onClose, data }: { open: boolean;
     toast.show('Картинка сохранена', 'success');
   };
 
-  const tryNativeShare = async (): Promise<'shared' | 'cancelled' | 'unsupported'> => {
+  /** Системное меню «Поделиться»: Telegram/Instagram/WhatsApp и любые другие приложения на телефоне. */
+  const tryNativeShare = async (): Promise<NativeShareResult> => {
     if (!blob) return 'unsupported';
+    const nav = navigator as Navigator & { canShare?: (payload?: ShareData) => boolean };
+    if (typeof nav.share !== 'function') return 'unsupported';
     const file = new File([blob], fileName, { type: 'image/png' });
-    const nav = navigator as Navigator & { canShare?: (payload?: { files?: File[] }) => boolean };
-    if (!nav.share || !nav.canShare?.({ files: [file] })) return 'unsupported';
+    if (typeof nav.canShare === 'function') {
+      try {
+        if (!nav.canShare({ files: [file] })) return 'unsupported';
+      } catch {
+        return 'unsupported';
+      }
+    }
     try {
       await nav.share({
         files: [file],
@@ -109,80 +181,109 @@ export default function ShareCardModal({ open, onClose, data }: { open: boolean;
       return 'shared';
     } catch (shareError) {
       if (shareError instanceof DOMException && shareError.name === 'AbortError') return 'cancelled';
-      return 'unsupported';
+      return 'failed';
     }
   };
 
-  const shareNative = async () => {
+  const shareSystem = async (targetLabel?: string) => {
+    if (!blob) return;
     const result = await tryNativeShare();
     if (result === 'shared' || result === 'cancelled') return;
-    download();
-    toast.show('Картинка сохранена — отправь её в нужном приложении', 'info');
+    haptic('warning');
+    if (result === 'failed') {
+      toast.show('Не удалось открыть меню «Поделиться». Попробуй ещё раз.', 'error');
+      return;
+    }
+    if (inTelegram) {
+      toast.show(
+        targetLabel
+          ? `${targetLabel} нельзя открыть отсюда напрямую. В Telegram отправь в чат или сторис кнопками выше.`
+          : 'Системное меню «Поделиться» в этом окне недоступно. В Telegram используй кнопки отправки в чат и сторис.',
+        'info',
+      );
+      return;
+    }
+    toast.show('Этот браузер не умеет открывать меню «Поделиться». Открой игру с телефона — или нажми «Скачать PNG».', 'info');
   };
 
-  const shareTelegram = async () => {
+  /** Отправка картинки в выбранный чат Telegram через подготовленное сообщение бота. */
+  const shareTelegramChat = async () => {
     if (!blob) return;
     const webApp = getWebApp();
-    if (isTelegramEnvironment() && webApp?.shareMessage) {
-      setTelegramBusy(true);
-      try {
-        const dataUrl = await blobToDataUrl(blob);
-        const prepared = await api.prepareTelegramShare(dataUrl, shareText);
-        webApp.shareMessage(prepared.prepared_message_id);
-        haptic('success');
-      } catch (telegramError) {
-        toast.show(telegramError instanceof Error ? telegramError.message : 'Не получилось подготовить сообщение Telegram', 'error');
-        const native = await tryNativeShare();
-        if (native === 'unsupported') download();
-      } finally {
-        setTelegramBusy(false);
+    if (!inTelegram || !webApp || !supportsWebAppMethod(webApp, 'shareMessage', '8.0')) {
+      const native = await tryNativeShare();
+      if (native === 'shared' || native === 'cancelled' || native === 'failed') {
+        if (native === 'failed') toast.show('Не удалось открыть меню «Поделиться». Попробуй ещё раз.', 'error');
+        return;
       }
+      toast.show('Отправка в чаты Telegram недоступна в этой версии приложения. Попробуй «Сторис Telegram» или обнови Telegram.', 'info');
       return;
     }
-    const native = await tryNativeShare();
-    if (native !== 'unsupported') return;
-    download();
-    toast.show('Картинка сохранена — открой Telegram и отправь её в чат', 'info');
-  };
 
-  const shareSocial = async (kind: 'telegram' | 'whatsapp' | 'viber' | 'instagram') => {
-    if (!blob) return;
-    if (kind === 'telegram') {
-      await shareTelegram();
-      return;
+    setTelegramBusy(true);
+    let failedEvent: string | null = null;
+    const onFailed = (event?: { error?: string }) => {
+      failedEvent = event?.error ?? 'UNKNOWN_ERROR';
+    };
+    try {
+      webApp.onEvent?.('shareMessageFailed', onFailed);
+    } catch {
+      // Событие — необязательное дополнение к колбэку shareMessage.
     }
-    const native = await tryNativeShare();
-    if (native !== 'unsupported') return;
-    download();
-    const appName = kind === 'whatsapp' ? 'WhatsApp' : kind === 'viber' ? 'Viber' : 'Instagram';
-    toast.show(`Картинка сохранена — открой ${appName} и отправь её в сообщение или сторис`, 'info');
+    try {
+      const dataUrl = await blobToDataUrl(blob);
+      const prepared = await api.prepareTelegramShare(dataUrl, shareText);
+      webApp.shareMessage?.(prepared.prepared_message_id, (sent) => {
+        try {
+          webApp.offEvent?.('shareMessageFailed', onFailed);
+        } catch {
+          // ignore
+        }
+        if (sent) {
+          haptic('success');
+          toast.show('Сообщение отправлено в Telegram', 'success');
+          return;
+        }
+        if (failedEvent === 'UNSUPPORTED') {
+          toast.show('Отправка в чаты не поддерживается этой версией Telegram. Используй «Сторис Telegram» или обнови Telegram.', 'info');
+        } else if (failedEvent && failedEvent !== 'USER_DECLINED') {
+          toast.show('Не удалось отправить сообщение. Попробуй ещё раз.', 'error');
+        }
+      });
+    } catch (telegramError) {
+      try {
+        webApp.offEvent?.('shareMessageFailed', onFailed);
+      } catch {
+        // ignore
+      }
+      haptic('error');
+      toast.show(telegramError instanceof Error ? telegramError.message : 'Не получилось подготовить сообщение Telegram', 'error');
+    } finally {
+      setTelegramBusy(false);
+    }
   };
 
-  const shareInstagramStory = async () => {
-    if (!blob) return;
-    const native = await tryNativeShare();
-    if (native !== 'unsupported') return;
-    download();
-    toast.show('Картинка сохранена — открой Instagram и добавь её в сторис', 'info');
-  };
-
+  /** Нативная сторис Telegram: открывает редактор сторис с загруженной картинкой. */
   const shareTelegramStory = async () => {
     if (!blob) return;
     const webApp = getWebApp();
-    if (!isTelegramEnvironment() || !webApp?.shareToStory) {
-      toast.show('Сторис Telegram доступны внутри Telegram', 'info');
+    if (!inTelegram || !webApp || !supportsWebAppMethod(webApp, 'shareToStory', '7.8')) {
+      if (inTelegram) {
+        toast.show('Сторис Telegram недоступны в этой версии приложения. Попробуй обновить Telegram.', 'info');
+      } else {
+        await shareSystem('Сторис');
+      }
       return;
     }
     setStoryBusy(true);
     try {
       const dataUrl = await blobToDataUrl(blob);
       const uploaded = await api.uploadShareCard(dataUrl);
-      webApp.shareToStory(uploaded.url, { text: shareText });
+      webApp.shareToStory?.(uploaded.url, { text: shareText });
       haptic('success');
     } catch (storyError) {
+      haptic('error');
       toast.show(storyError instanceof Error ? storyError.message : 'Не получилось открыть сторис Telegram', 'error');
-      const native = await tryNativeShare();
-      if (native === 'unsupported') download();
     } finally {
       setStoryBusy(false);
     }
@@ -195,9 +296,13 @@ export default function ShareCardModal({ open, onClose, data }: { open: boolean;
           <Sparkles size={14} /> Готово к репосту
         </span>
         <h2 id="share-title" className="display">
-          Картинка результата
+          Поделиться результатом
         </h2>
-        <p className="card-note">Отправь в личные сообщения или добавь в сторис — PNG 1080×1350.</p>
+        <p className="card-note">
+          {inTelegram
+            ? 'Главные кнопки — Telegram и Instagram. «Сторис Telegram» откроет редактор сторис, остальные приложения — через меню «Поделиться».'
+            : 'Главные кнопки — Telegram и Instagram; остальные приложения откроются через системное меню «Поделиться».'}
+        </p>
       </div>
 
       <div className="share-modal__preview">
@@ -212,32 +317,52 @@ export default function ShareCardModal({ open, onClose, data }: { open: boolean;
       </div>
 
       <div className="share-modal__actions">
-        <Button size="lg" full loading={busy} disabled={!blob} onClick={() => void shareNative()} icon={<Share2 size={18} />}>
-          Поделиться картинкой
-        </Button>
-        <div className="share-social-grid">
-          <Button variant="secondary" size="sm" loading={telegramBusy} disabled={!blob || busy || telegramBusy} onClick={() => void shareSocial('telegram')} icon={<Send size={16} />}>
+        <div className="share-main-grid">
+          <Button
+            size="lg"
+            full
+            loading={inTelegram && telegramBusy}
+            disabled={!blob || busy || (inTelegram && telegramBusy)}
+            onClick={() => void (inTelegram ? shareTelegramChat() : shareSystem('Telegram'))}
+            icon={<Send size={18} />}
+          >
             Telegram
           </Button>
-          <Button variant="secondary" size="sm" disabled={!blob || busy} onClick={() => void shareSocial('whatsapp')} icon={<MessageCircle size={16} />}>
-            WhatsApp
-          </Button>
-          <Button variant="secondary" size="sm" disabled={!blob || busy} onClick={() => void shareSocial('viber')} icon={<Phone size={16} />}>
-            Viber
-          </Button>
-          <Button variant="secondary" size="sm" disabled={!blob || busy} onClick={() => void shareSocial('instagram')} icon={<Camera size={16} />}>
+          <Button
+            variant="accent"
+            size="lg"
+            full
+            disabled={!blob || busy}
+            onClick={() => void shareSystem('Instagram')}
+            icon={<Camera size={18} />}
+          >
             Instagram
           </Button>
         </div>
-        <div className="share-social-grid">
-          <Button variant="secondary" size="sm" full loading={storyBusy} disabled={!blob || busy || storyBusy} onClick={() => void shareTelegramStory()} icon={<Send size={16} />}>
-            Сторис Telegram
-          </Button>
-          <Button variant="secondary" size="sm" full disabled={!blob || busy} onClick={() => void shareInstagramStory()} icon={<Camera size={16} />}>
-            Сторис Instagram
+        <div className={cx('share-social-grid', !inTelegram && 'share-social-grid--single')}>
+          {inTelegram && (
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={storyBusy}
+              disabled={!blob || busy || storyBusy}
+              onClick={() => void shareTelegramStory()}
+              icon={<Send size={16} />}
+            >
+              Сторис Telegram
+            </Button>
+          )}
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={!blob || busy}
+            onClick={() => void shareSystem()}
+            icon={<Share2 size={16} />}
+          >
+            Другие приложения
           </Button>
         </div>
-        <Button variant="secondary" full disabled={!blob || busy} onClick={download} icon={<Download size={17} />}>
+        <Button variant="ghost" size="sm" full disabled={!blob || busy} onClick={download} icon={<Download size={16} />}>
           Скачать PNG
         </Button>
       </div>

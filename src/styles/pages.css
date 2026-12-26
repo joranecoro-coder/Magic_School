@@ -1100,12 +1100,15 @@
   display: flex;
   min-width: 0;
   width: 100%;
-  min-height: 92px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  min-height: 0;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
-  padding: 7px 4px 8px;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 3px 6px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 15px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
@@ -1132,24 +1135,37 @@
 }
 
 .collection-item .item-tile {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: clamp(34px, 11vw, 46px);
+  height: clamp(34px, 11vw, 46px);
+  border-radius: 13px;
 }
 
 .collection-item__name {
   display: -webkit-box;
+  width: 100%;
+  min-height: 2.3em;
   overflow: hidden;
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 650;
-  line-height: 1.18;
+  line-height: 1.15;
   color: var(--ink-soft);
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
-.collection-item.is-locked {
+.collection-item.is-locked,
+.collection-item:disabled {
+  cursor: default;
   background: rgba(255, 255, 255, 0.02);
+}
+
+.collection-item.is-locked:hover,
+.collection-item.is-locked:active,
+.collection-item:disabled:hover,
+.collection-item:disabled:active {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  transform: none;
 }
 
 .collection-item.is-locked .item-tile {
@@ -1735,15 +1751,25 @@
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.42));
 }
 
+.modal__sheet.reveal-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: 96dvh;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  overflow: hidden;
+}
+
 .reveal-reveal {
-  gap: 10px;
+  width: 100%;
+  gap: 6px;
 }
 
 .loot-scene {
   position: relative;
   width: 100%;
-  height: 382px;
-  margin: -4px 0 0;
+  height: clamp(225px, 35dvh, 330px);
+  margin: 0;
+  flex: none;
 }
 
 .loot-scene__glow {
@@ -1751,8 +1777,8 @@
   z-index: 0;
   left: 50%;
   bottom: -12px;
-  width: min(380px, 100%);
-  height: 310px;
+  width: min(340px, 100%);
+  height: 250px;
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--loot-accent, #e8b86a) 44%, transparent), transparent 68%);
   filter: blur(6px);
@@ -1766,9 +1792,9 @@
   z-index: 0;
   left: 50%;
   top: 67%;
-  width: 390px;
-  height: 390px;
-  margin: -195px 0 0 -195px;
+  width: 340px;
+  height: 340px;
+  margin: -170px 0 0 -170px;
   background: repeating-conic-gradient(
     from 0deg,
     color-mix(in srgb, var(--loot-accent, #e8b86a) 46%, transparent) 0 5deg,
@@ -1782,81 +1808,64 @@
 }
 
 .loot-scene__chest {
+  --loot-chest-size: clamp(148px, 42vw, 200px);
   position: absolute;
   z-index: 2;
-  left: calc(50% - 110px);
+  left: 0;
+  right: 0;
   bottom: 0;
-  width: 220px;
-  height: 220px;
-  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.55));
+  width: var(--loot-chest-size);
+  height: var(--loot-chest-size);
+  margin: 0 auto;
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.55));
   animation: lootChestIn 1.18s cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
 
-.loot-chest__base,
-.loot-chest__lid {
+.loot-chest__image,
+.loot-chest__fallback {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  margin: 0;
   object-fit: contain;
   pointer-events: none;
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--loot-accent, #e8b86a) 58%, transparent));
 }
 
-.loot-chest__base {
-  z-index: 1;
-  clip-path: polygon(0 var(--seam-l, 43%), 100% var(--seam-r, 43%), 100% 100%, 0 100%);
-}
-
-.loot-chest__lid {
-  z-index: 3;
-  clip-path: polygon(0 0, 100% 0, 100% var(--seam-r, 43%), 0 var(--seam-l, 43%));
-  transform-origin: 50% 100%;
-  animation: lootLidOpen 1.18s cubic-bezier(0.2, 0.9, 0.25, 1) both;
-}
-
-.loot-scene--travel .loot-chest__base,
-.loot-scene--travel .loot-chest__lid {
-  --seam-l: 43%;
-  --seam-r: 44%;
-}
-
-.loot-scene--forged .loot-chest__base,
-.loot-scene--forged .loot-chest__lid {
-  --seam-l: 45%;
-  --seam-r: 43.5%;
-}
-
-.loot-scene--star .loot-chest__base,
-.loot-scene--star .loot-chest__lid {
-  --seam-l: 40%;
-  --seam-r: 39.5%;
+.loot-chest__aura {
+  position: absolute;
+  z-index: -1;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--loot-accent, #e8b86a) 72%, transparent) 0%, color-mix(in srgb, var(--loot-accent, #e8b86a) 28%, transparent) 42%, transparent 72%);
+  filter: blur(9px);
+  opacity: 0;
+  animation: lootChestAura 1.9s ease-in-out 0.45s both;
 }
 
 .loot-chest__core {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   left: 16%;
   right: 16%;
-  top: 29%;
-  height: 34%;
+  top: 27%;
+  height: 38%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 58%, #fff8e6 0%, var(--loot-accent, #e8b86a) 24%, transparent 70%);
-  filter: blur(4px);
+  background: radial-gradient(ellipse at 50% 58%, #fff8e6 0%, var(--loot-accent, #e8b86a) 26%, transparent 72%);
+  filter: blur(5px);
   opacity: 0;
+  pointer-events: none;
   transform-origin: 50% 60%;
-  animation: lootCore 0.95s ease 0.54s both;
-}
-
-.loot-chest__fallback {
-  margin: 14px auto 0;
+  animation: lootCore 1.1s ease 0.54s both;
 }
 
 .loot-scene__sparks {
   position: absolute;
   z-index: 5;
   left: 50%;
-  top: 64%;
+  top: 58%;
   width: 0;
   height: 0;
   pointer-events: none;
@@ -1881,22 +1890,22 @@
 .loot-card {
   position: absolute;
   z-index: 4;
-  top: 0;
+  top: 2px;
   left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  width: min(100%, 286px);
-  padding: 12px 14px 12px;
+  gap: 3px;
+  width: min(100%, 258px);
+  padding: 9px 12px 8px;
   border: 1px solid color-mix(in srgb, var(--loot-accent, #e8b86a) 58%, #ffffff 22%);
-  border-radius: 24px;
+  border-radius: 20px;
   background:
     radial-gradient(70% 60% at 50% 20%, color-mix(in srgb, var(--loot-accent, #e8b86a) 32%, transparent), transparent 72%),
     linear-gradient(155deg, color-mix(in srgb, var(--loot-accent, #e8b86a) 20%, #18224e), #0a1028 78%);
   box-shadow:
-    0 24px 44px -22px rgba(0, 0, 0, 0.95),
-    0 0 38px -12px var(--loot-accent, #e8b86a),
+    0 18px 34px -20px rgba(0, 0, 0, 0.95),
+    0 0 32px -12px var(--loot-accent, #e8b86a),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
   text-align: center;
   opacity: 0;
@@ -1904,12 +1913,18 @@
 }
 
 .loot-card__eyebrow {
-  font-size: 10px;
+  font-size: 9.5px;
   color: var(--gold-2);
 }
 
 .loot-card__art {
   margin: 1px 0;
+}
+
+.loot-card .item-tile--lg {
+  width: 74px;
+  height: 74px;
+  border-radius: 18px;
 }
 
 .loot-card__art .item-tile {
@@ -1918,77 +1933,153 @@
 
 .loot-card .display {
   margin: 0;
-  font-size: clamp(20px, 5.6vw, 26px);
+  font-size: clamp(18px, 5vw, 24px);
   line-height: 1.04;
 }
 
 .loot-card .reveal-card__chips {
-  gap: 5px;
+  gap: 4px;
 }
 
 .loot-card .pill {
-  padding: 4px 9px;
-  font-size: 11px;
+  padding: 3px 8px;
+  font-size: 10.5px;
 }
 
 .reveal-reveal__details {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   width: 100%;
+  min-height: 0;
   animation: lootDetailsIn 0.45s ease 1.32s both;
+}
+
+.reveal-reveal .reveal-card__flavor {
+  max-width: 38ch;
+  font-size: clamp(14px, 3.7vw, 16.5px);
+  line-height: 1.32;
+}
+
+.reveal-reveal .reveal-card__result {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+.reveal-reveal .reveal-card__actions {
+  gap: 6px;
+}
+
+.reveal-reveal .reveal-card__actions .btn {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.reveal-reveal > .card-note {
+  justify-content: center;
+  font-size: 10.5px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+@media (max-height: 680px) {
+  .modal__sheet.reveal-modal {
+    padding-top: 8px;
+    padding-bottom: calc(8px + var(--safe-bottom));
+  }
+
+  .loot-scene {
+    height: clamp(178px, 30dvh, 235px);
+  }
+
+  .loot-scene__chest {
+    --loot-chest-size: clamp(124px, 35vw, 165px);
+  }
+
+  .loot-card {
+    width: min(100%, 236px);
+    padding: 7px 10px 6px;
+  }
+
+  .loot-card .item-tile--lg {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+  }
+
+  .loot-card .display {
+    font-size: clamp(16px, 4.6vw, 21px);
+  }
+
+  .reveal-reveal {
+    gap: 4px;
+  }
+
+  .reveal-reveal__details {
+    gap: 4px;
+  }
+
+  .reveal-reveal .reveal-card__flavor {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .reveal-reveal .reveal-card__actions .btn {
+    min-height: 36px;
+    font-size: 13px;
+  }
 }
 
 @keyframes lootChestIn {
   0% {
     opacity: 0;
-    transform: translateY(34px) scale(0.8) rotate(-2deg);
+    transform: translateY(28px) scale(0.84);
   }
-  14% {
+  16% {
     opacity: 1;
-    transform: translateY(0) scale(1.02) rotate(1.5deg);
+    transform: translateY(0) scale(1.03);
   }
-  24% {
-    transform: translateY(-2px) scale(1.03) rotate(-2deg);
+  28% {
+    transform: translateY(-3px) scale(1.02) rotate(-1deg);
   }
-  34% {
-    transform: translateY(0) scale(1.02) rotate(2deg);
-  }
-  44% {
-    transform: translateY(-1px) scale(1.03) rotate(-1.6deg);
+  40% {
+    transform: translateY(0) scale(1.03) rotate(1deg);
   }
   54% {
-    transform: translateY(0) scale(1.04) rotate(1.2deg);
+    transform: translateY(-2px) scale(1.04) rotate(-0.6deg);
   }
-  62% {
-    transform: translateY(2px) scale(1.07) rotate(0deg);
+  68% {
+    transform: translateY(2px) scale(1.02) rotate(0deg);
   }
-  76% {
-    transform: translateY(10px) scale(0.97) rotate(0deg);
-  }
-  90% {
-    transform: translateY(8px) scale(1.005) rotate(0deg);
+  86% {
+    transform: translateY(6px) scale(0.985);
   }
   100% {
     opacity: 1;
-    transform: translateY(9px) scale(0.97) rotate(0deg);
+    transform: translateY(7px) scale(0.98);
   }
 }
 
-@keyframes lootLidOpen {
-  0%,
-  52% {
-    transform: translateY(0) rotate(0deg) scaleY(1);
+@keyframes lootChestAura {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
   }
-  64% {
-    transform: translateY(-28px) rotate(-4deg) scaleY(1.04);
+  35% {
+    opacity: 0.95;
+    transform: scale(1.22);
   }
-  80% {
-    transform: translateY(-17px) rotate(-2.4deg) scaleY(1);
+  68% {
+    opacity: 0.6;
+    transform: scale(1.06);
   }
   100% {
-    transform: translateY(-21px) rotate(-3deg) scaleY(1);
+    opacity: 0.72;
+    transform: scale(1.1);
   }
 }
 
@@ -1998,15 +2089,15 @@
     transform: scale(0.3);
   }
   35% {
-    opacity: 1;
+    opacity: 0.95;
     transform: scale(1.25);
   }
   70% {
-    opacity: 0.92;
+    opacity: 0.72;
     transform: scale(1);
   }
   100% {
-    opacity: 0.85;
+    opacity: 0.58;
     transform: scale(1.02);
   }
 }
@@ -2489,6 +2580,110 @@
   position: relative;
   z-index: 1;
   filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.5));
+}
+
+.home-room-props {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home-room-prop {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: #f4ecdf;
+  filter: drop-shadow(0 7px 9px rgba(0, 0, 0, 0.5));
+}
+
+.home-room-prop__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.home-room-prop--broom {
+  left: 8.3333%;
+  top: 79.1667%;
+  width: clamp(72px, 23%, 112px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.home-room-prop--grimoire {
+  left: 20.8333%;
+  top: 62.5%;
+  width: clamp(48px, 15%, 74px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  filter:
+    drop-shadow(0 7px 9px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--prop-color, #e8b86a) 35%, transparent));
+}
+
+.home-room-prop--pet {
+  left: 79.1667%;
+  top: 87.5%;
+  width: clamp(56px, 17%, 90px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  filter:
+    drop-shadow(0 7px 9px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--prop-color, #e8b86a) 38%, transparent));
+}
+
+.home-room-prop__pet-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transform: none;
+  animation: homeRoomPetFloat 3.8s ease-in-out infinite;
+}
+
+.home-room-prop__cushion {
+  position: absolute;
+  z-index: 0;
+  bottom: -8px;
+  width: 88%;
+  height: 17px;
+  border: 1px solid color-mix(in srgb, var(--prop-color, #e8b86a) 48%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 32%, color-mix(in srgb, var(--prop-color, #e8b86a) 36%, #2c2345), #120d22 76%);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+@keyframes homeRoomPetFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.home-room-prop--artifact {
+  left: 79.1667%;
+  top: 37.5%;
+  width: clamp(50px, 13%, 70px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  filter:
+    drop-shadow(0 7px 9px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 14px color-mix(in srgb, var(--prop-color, #e8b86a) 45%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-room-prop__pet-image {
+    animation: none;
+  }
 }
 
 .home-hero__body {
@@ -2977,6 +3172,26 @@
   max-width: 100%;
   transform: translateX(-50%);
   filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.5));
+}
+
+/* Inline width/height портрета не должен перебивать высоту сцены на низких окнах Telegram Desktop. */
+.home-hero__stage > .home-hero__char.student-portrait-frame {
+  width: auto !important;
+  height: 100% !important;
+  max-height: 100%;
+  aspect-ratio: 896 / 1152;
+}
+
+.home-hero__stage > .home-hero__char.student-portrait-frame[data-portrait-kind='tall'] {
+  aspect-ratio: 384 / 768;
+}
+
+@media (max-width: 540px) {
+  .home-hero__stage > .home-hero__char,
+  .home-hero__stage > .home-hero__char.student-portrait-frame {
+    height: 80% !important;
+    max-height: 80%;
+  }
 }
 
 .home-hero__plate {
@@ -3793,6 +4008,12 @@ a.task-card:active {
   color: var(--muted);
 }
 
+.study-board__bonus {
+  justify-content: center;
+  text-align: center;
+  color: var(--gold-2);
+}
+
 .study-head {
   position: relative;
   padding-right: 46px;
@@ -3821,6 +4042,10 @@ a.task-card:active {
 
 .study-card--potion {
   --subject: #7ad6c8;
+}
+
+.study-card--spells {
+  --subject: #b9a3ff;
 }
 
 .study-card:active {
@@ -4096,76 +4321,17 @@ a.task-card:active {
   pointer-events: none;
 }
 
-.stir-zone {
-  position: relative;
+.potion-stir {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 8px 0 2px;
+}
+
+.potion-stir__cauldron {
   display: grid;
   place-items: center;
-  width: min(72vw, 220px);
-  aspect-ratio: 1;
-  margin: 0 auto;
-  border-radius: 50%;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.stir-zone:active {
-  cursor: grabbing;
-}
-
-.stir-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.stir-ring__track {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.09);
-  stroke-width: 9;
-}
-
-.stir-ring__fill {
-  fill: none;
-  stroke: var(--stir, #7ad6a4);
-  stroke-width: 9;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--stir, #7ad6a4) 70%, transparent));
-}
-
-.stir-cauldron {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.stir-marker {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  margin: -9px 0 0 -9px;
-  border-radius: 50%;
-  background: var(--stir, #7ad6a4);
-  color: #08101e;
-  font-size: 11px;
-  line-height: 1;
-  pointer-events: none;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--stir, #7ad6a4) 75%, transparent);
-}
-
-.stir-progress {
-  display: flex;
-  justify-content: center;
+  min-height: 126px;
 }
 
 .cauldron-art__bubbles circle {
@@ -4180,6 +4346,26 @@ a.task-card:active {
   animation-delay: 1.2s;
 }
 
+.potion-stir__cauldron.is-stirring .cauldron-art {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cauldronStir 0.28s ease-in-out infinite alternate;
+}
+
+.potion-stir__cauldron.is-stirring .cauldron-art__bubbles circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cauldronBubbleBoil 0.42s ease-in infinite;
+}
+
+.potion-stir__cauldron.is-stirring .cauldron-art__bubbles circle:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.potion-stir__cauldron.is-stirring .cauldron-art__bubbles circle:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
 @keyframes cauldronBubble {
   0%,
   100% {
@@ -4190,6 +4376,36 @@ a.task-card:active {
   50% {
     transform: translateY(-3px);
     opacity: 0.8;
+  }
+}
+
+@keyframes cauldronStir {
+  from {
+    transform: rotate(-2deg) translateY(0);
+  }
+
+  to {
+    transform: rotate(2deg) translateY(-2px);
+  }
+}
+
+@keyframes cauldronBubbleBoil {
+  0%,
+  100% {
+    transform: translateY(1px) scale(0.8);
+    opacity: 0.4;
+  }
+
+  50% {
+    transform: translateY(-9px) scale(1.35);
+    opacity: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .potion-stir__cauldron.is-stirring .cauldron-art,
+  .potion-stir__cauldron.is-stirring .cauldron-art__bubbles circle {
+    animation-duration: 1.4s;
   }
 }
 
@@ -4312,6 +4528,145 @@ a.task-card:active {
   background: rgba(246, 210, 122, 0.14);
   color: #ffe28a;
   box-shadow: 0 0 10px rgba(246, 210, 122, 0.16);
+}
+
+/* --- Заклятья --- */
+
+.spells-stage {
+  border-color: rgba(185, 163, 255, 0.36);
+  background: linear-gradient(160deg, rgba(129, 108, 214, 0.16), rgba(255, 255, 255, 0.025) 64%);
+}
+
+.spells-ready {
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  border: 1px solid rgba(185, 163, 255, 0.22);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(154, 132, 255, 0.2), transparent 64%),
+    linear-gradient(155deg, #0d1533, #161435 56%, #211a45);
+  box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.35);
+}
+
+.spells-ready__sigil {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 1px solid rgba(255, 210, 122, 0.48);
+  border-radius: 50%;
+  color: #ffe08a;
+  background: rgba(255, 210, 122, 0.08);
+  filter: drop-shadow(0 0 18px rgba(255, 210, 122, 0.38));
+}
+
+.spell-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 340 / 220;
+  overflow: hidden;
+  border: 1px solid rgba(185, 163, 255, 0.24);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(154, 132, 255, 0.18), transparent 64%),
+    radial-gradient(circle at 18% 22%, rgba(255, 210, 122, 0.09), transparent 34%),
+    linear-gradient(155deg, #0b1230, #131331 55%, #1c163c);
+  box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.4);
+}
+
+.spell-board svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spell-board--trace {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.spell-canvas {
+  touch-action: none;
+}
+
+.spell-figure__path {
+  fill: none;
+  stroke: #ffd27a;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(255, 224, 150, 0.9)) drop-shadow(0 0 12px rgba(255, 190, 88, 0.55));
+}
+
+.spell-board--show .spell-figure__path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: spellTrace var(--show-ms, 3000ms) linear forwards;
+}
+
+.spell-start-halo {
+  fill: rgba(255, 220, 140, 0.16);
+  stroke: rgba(255, 220, 140, 0.34);
+  stroke-width: 1.5;
+  animation: spellStartPulse 1.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.spell-start-dot {
+  fill: #fff8db;
+  filter: drop-shadow(0 0 6px rgba(255, 224, 150, 0.95));
+  pointer-events: none;
+}
+
+.spell-trail {
+  fill: none;
+  stroke: #ffe08a;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(255, 224, 150, 0.85)) drop-shadow(0 0 10px rgba(255, 190, 88, 0.45));
+  pointer-events: none;
+}
+
+.spell-trail__dot {
+  fill: #fff8db;
+  filter: drop-shadow(0 0 6px rgba(255, 224, 150, 0.95));
+  pointer-events: none;
+}
+
+.spells-preparing {
+  text-align: center;
+}
+
+@keyframes spellTrace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes spellStartPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spell-board--show .spell-figure__path,
+  .spell-start-halo {
+    animation: none;
+  }
+
+  .spell-board--show .spell-figure__path {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* --- Результат занятия --- */
@@ -5278,6 +5633,81 @@ a.task-card:active {
 
 .home-chest-popup__row span {
   font-size: 11px;
+  color: var(--muted);
+}
+
+.chest-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 10px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(8, 13, 34, 0.45);
+  text-align: left;
+}
+
+.chest-guide__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chest-guide__head strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff8ea;
+}
+
+.chest-guide__head span {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.chest-guide__list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.chest-guide__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid color-mix(in srgb, var(--chest, #e8b86a) 32%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--chest, #e8b86a) 8%, transparent);
+}
+
+.chest-guide__row .chest-art {
+  flex: none;
+}
+
+.chest-guide__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.chest-guide__body strong {
+  font-size: 12.5px;
+  color: #fff8ea;
+}
+
+.chest-guide__body span {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.chest-guide__body em {
+  font-size: 9.5px;
+  font-style: normal;
+  line-height: 1.35;
   color: var(--muted);
 }
 

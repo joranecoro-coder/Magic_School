@@ -402,52 +402,19 @@
 
 .letter-envelope {
   position: relative;
-  width: min(300px, 80vw);
-  height: 188px;
+  width: min(320px, 84vw);
+  aspect-ratio: 640 / 484;
   margin-top: 6px;
   filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.5));
   animation: envelopeFloat 4s ease-in-out infinite;
 }
 
-.letter-envelope__sheet {
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 4px;
-  z-index: 1;
-  height: 128px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #fff8e8, #ead7b4);
-}
-
-.letter-envelope__body {
-  position: absolute;
-  inset: 22px 0 0;
-  z-index: 2;
-  border-radius: 10px;
-  background: linear-gradient(160deg, #f2e1c2, #cfb082);
-  box-shadow: inset 0 0 0 1px rgba(120, 86, 40, 0.25), inset 0 -20px 26px rgba(120, 86, 40, 0.16);
-}
-
-.letter-envelope__flap {
-  position: absolute;
-  top: 22px;
-  left: 0;
-  right: 0;
-  z-index: 3;
-  height: 112px;
-  border-radius: 10px 10px 0 0;
-  background: linear-gradient(180deg, #f7e8cd, #c7a674);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  box-shadow: 0 2px 0 rgba(120, 86, 40, 0.18);
-}
-
-.letter-envelope__seal {
-  position: absolute;
-  top: 94px;
-  left: 50%;
-  z-index: 4;
-  transform: translateX(-50%);
+.letter-envelope__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 @keyframes envelopeFloat {
@@ -680,6 +647,8 @@
 }
 
 .letter-hero__crane {
+  display: block;
+  object-fit: contain;
   filter: drop-shadow(0 14px 24px rgba(232, 184, 106, 0.25));
   animation: float 5.5s ease-in-out infinite;
 }
@@ -1888,8 +1857,18 @@
   gap: 8px;
 }
 
+.share-main-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .share-social-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
+}
+
+.share-social-grid--single {
+  grid-template-columns: 1fr;
 }

@@ -103,4 +103,23 @@ describe('сундуки и гарантия', () => {
     expect(roll.forcedByPity).toBe(false);
     expect(roll.counterAfter).toBe(0);
   });
+
+  it('неоткрытые предметы одной редкости выпадают в 3 раза чаще уже открытых', () => {
+    const travel = content.chestById.get('travel')!;
+    const common = content.items.filter((item) => item.rarity === 'common');
+    const first = common[0]!;
+    const second = common[1]!;
+    const owned = new Set([first.id]);
+
+    // Вес первого (уже открытого) — 1, остальных 15 — по 3; всего 46.
+    expect(rollChest(travel, 0, content, 0, 0, owned).itemId).toBe(first.id);
+    expect(rollChest(travel, 0, content, 0, 0.02, owned).itemId).toBe(first.id);
+    expect(rollChest(travel, 0, content, 0, 0.03, owned).itemId).toBe(second.id);
+
+    // Если открыты все, кроме последнего: его вес 3 против 15 открытых по 1.
+    const last = common[common.length - 1]!;
+    const allButLast = new Set(common.slice(0, -1).map((item) => item.id));
+    expect(rollChest(travel, 0, content, 0, 0.82, allButLast).itemId).not.toBe(last.id);
+    expect(rollChest(travel, 0, content, 0, 0.84, allButLast).itemId).toBe(last.id);
+  });
 });

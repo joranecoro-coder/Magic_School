@@ -29,6 +29,7 @@ describe('контент', () => {
     expect(content.items).toHaveLength(36);
     expect(content.chests.map((c) => c.id)).toEqual(['travel', 'forged', 'star']);
     expect(content.onboarding.wand.questions).toHaveLength(6);
+    expect(content.onboarding.wand.questions[1]?.options[0]?.text).toBe('Раскаты первого грома');
     expect(content.onboarding.sorting.questions).toHaveLength(8);
     expect(content.story).toHaveLength(4);
     for (const character of content.characters) {
@@ -44,14 +45,22 @@ describe('контент', () => {
     ]);
     expect(content.config.referral).toEqual({ rewardChestId: 'forged', thresholdPoints: 25, activePerChest: 3, activeFriendPoints: 100 });
     expect(content.study.potion.ingredients).toHaveLength(12);
-    expect(Object.keys(content.study)).toEqual(['potion', 'astrology']);
+    expect(Object.keys(content.study)).toEqual(['potion', 'astrology', 'spells']);
     expect(content.config.studyCooldownHours).toBe(12);
     expect(content.config.studyRewardPoints).toBe(100);
-    expect(content.config.dailyTaskDustReward).toBe(100);
-    expect(content.study.potion).toMatchObject({ recipeLength: 4, boardSize: 12, showMs: 10000, collectSec: 10 });
+    expect(content.study.potion).toMatchObject({ recipeLength: 4, boardSize: 8, showMs: 10000, collectSec: 10 });
     expect(content.study.astrology.starCount).toBe(20);
     expect(content.study.astrology).toMatchObject({ sequenceLength: 5, showMsPerStar: 675, baseTimeSec: 20, secondsPerStar: 2 });
-    expect('spells' in content.study).toBe(false);
+    expect(content.study.spells).toMatchObject({
+      title: 'Заклятья',
+      showMs: 3000,
+      traceSec: 12,
+      tolerance: 26,
+      minCoverage: 0.85,
+      maxStrayRatio: 0.25,
+    });
+    expect(content.study.spells.figures).toHaveLength(18);
+    expect(content.study.spells.figures.every((figure) => figure.id && figure.name && figure.path.startsWith('M '))).toBe(true);
   });
 
   it('предметы: 36 штук — 4 типа (метла, артефакт, питомец, гримуар) × 4 обычных / 3 элитных / 2 мифических', () => {
@@ -76,7 +85,7 @@ describe('контент', () => {
     }
   });
 
-  it('шансы сундуков: Дорожный 85/14/1, Кованый 50/40/10, Звёздный 70/30 + pity на 5-м', () => {
+  it('шансы сундуков: Дорожный 80/17/3, Кованый 50/35/15, Звёздный 60/40 + pity на 5-м', () => {
     const odds = (chestId: string) => {
       const chest = content.chestById.get(chestId)!;
       const total = chest.entries.reduce((sum, entry) => sum + entry.weight, 0);
@@ -89,9 +98,9 @@ describe('контент', () => {
         [...byRarity.entries()].map(([rarity, weight]) => [rarity, Math.round((weight / total) * 100 * 1e6) / 1e6]),
       );
     };
-    expect(odds('travel')).toEqual({ common: 85, elite: 14, mythic: 1 });
-    expect(odds('forged')).toEqual({ common: 50, elite: 40, mythic: 10 });
-    expect(odds('star')).toEqual({ elite: 70, mythic: 30 });
+    expect(odds('travel')).toEqual({ common: 80, elite: 17, mythic: 3 });
+    expect(odds('forged')).toEqual({ common: 50, elite: 35, mythic: 15 });
+    expect(odds('star')).toEqual({ elite: 60, mythic: 40 });
     expect(content.chestById.get('star')?.pity).toEqual({ every: 5, rarity: 'mythic' });
     expect(content.chestById.get('travel')?.pity).toBeNull();
     expect(content.chestById.get('forged')?.pity).toBeNull();

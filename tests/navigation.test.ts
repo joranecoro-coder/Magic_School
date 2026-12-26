@@ -68,6 +68,7 @@ describe('fallbackBackTarget', () => {
   it('с занятия возвращает на вкладку «Занятия»', () => {
     expect(fallbackBackTarget('/study/potion')).toBe('/story');
     expect(fallbackBackTarget('/study/astrology')).toBe('/story');
+    expect(fallbackBackTarget('/study/spells')).toBe('/story');
   });
 
   it('с остальных экранов возвращает на главную', () => {

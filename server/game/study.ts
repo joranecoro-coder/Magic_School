@@ -1,15 +1,19 @@
 import type {
   AstrologyTask,
   PotionTask,
+  SpellsTask,
   StudyIngredient,
   StudyResult,
   StudyStar,
   StudySubject,
   StudyTask,
 } from '../../shared/types';
+import { MAX_STUDY_ATTEMPTS, studyAttemptReward } from '../../shared/constants';
 import type { AppContent } from '../content';
+import { gradeSpellStroke, sampleSpellPath, type SpellPoint } from './spells';
 
-export const STUDY_SUBJECTS: StudySubject[] = ['potion', 'astrology'];
+/** Запас после сбора на нажатие «Перемешать» и анимацию котла (1.4 с). */
+const POTION_STIR_GRACE_SEC = 6;
 
 export function studyTaskKey(sessionKey: string, subject: StudySubject): string {
   return `${sessionKey}:${subject}`;
@@ -74,10 +78,9 @@ function buildPotionTask(
     taskKey: studyTaskKey(sessionKey, 'potion'),
     title: recipe.name,
     maxPoints,
-    timeLimitSec: config.collectSec + config.stirSec,
+    timeLimitSec: config.collectSec + POTION_STIR_GRACE_SEC,
     showMs: config.showMs,
     collectSec: config.collectSec,
-    stirSec: config.stirSec,
     recipeName: recipe.name,
     recipeDescription: recipe.description,
     recipe: recipeIngredients,
@@ -118,7 +121,31 @@ function buildAstrologyTask(
   };
 }
 
-/** Публичное задание занятия не раскрывает серверный ключ верного ответа. */
+function buildSpellsTask(
+  content: AppContent,
+  playerId: number,
+  sessionKey: string,
+  maxPoints: number,
+): SpellsTask {
+  const config = content.study.spells;
+  const rng = mulberry32(hashSeed(`${playerId}|${sessionKey}|spells`));
+  const figure = config.figures[Math.floor(rng() * config.figures.length)]!;
+  const start = sampleSpellPath(figure.path).points[0]!;
+  return {
+    subject: 'spells',
+    taskKey: studyTaskKey(sessionKey, 'spells'),
+    title: 'Магический росчерк',
+    maxPoints,
+    timeLimitSec: config.traceSec,
+    showMs: config.showMs,
+    traceSec: config.traceSec,
+    figureId: figure.id,
+    figureName: figure.name,
+    figurePath: figure.path,
+    figureStart: [start[0], start[1]],
+  };
+}
+
 export function buildStudyTask(
   content: AppContent,
   subject: StudySubject,
@@ -127,7 +154,8 @@ export function buildStudyTask(
 ): StudyTask {
   const maxPoints = content.config.studyRewardPoints;
   if (subject === 'potion') return buildPotionTask(content, playerId, sessionKey, maxPoints);
-  return buildAstrologyTask(content, playerId, sessionKey, maxPoints);
+  if (subject === 'astrology') return buildAstrologyTask(content, playerId, sessionKey, maxPoints);
+  return buildSpellsTask(content, playerId, sessionKey, maxPoints);
 }
 
 export interface StudyGradeInput {
@@ -136,6 +164,7 @@ export interface StudyGradeInput {
   playerId: number;
   sessionKey: string;
   elapsedMs: number;
+  attemptNumber?: number;
   gameDay: string;
   weekKey: string;
   submission: Record<string, unknown>;
@@ -143,15 +172,14 @@ export interface StudyGradeInput {
 
 export function gradeStudyTask(input: StudyGradeInput): StudyResult {
   const { content, subject, playerId, sessionKey, elapsedMs, gameDay, weekKey, submission } = input;
+  const attemptNumber = Math.min(MAX_STUDY_ATTEMPTS, Math.max(1, input.attemptNumber ?? 1));
   const task = buildStudyTask(content, subject, playerId, sessionKey);
   const maxPoints = task.maxPoints;
   const elapsed = Math.max(0, Math.floor(Number.isFinite(elapsedMs) ? elapsedMs : maxPoints * 1000));
   let correctCount = 0;
   let totalCount = 0;
   let fullSuccess = false;
-  let partialSuccess = false;
   let successNote = '';
-  let partialNote = '';
   let failNote = '';
 
   if (task.subject === 'potion') {
@@ -162,40 +190,54 @@ export function gradeStudyTask(input: StudyGradeInput): StudyResult {
     correctCount = recipeMatches + Number(stirred);
     totalCount = expected.length + 1;
     fullSuccess = raw.length === expected.length && recipeMatches === expected.length && stirred;
-    const recipeRatio = expected.length > 0 ? recipeMatches / expected.length : 0;
-    // Частичный зачёт: больше половины рецепта верно, но задание не завершено полностью.
-    partialSuccess = !fullSuccess && recipeRatio > 0.5;
     successNote = 'Рецепт собран по порядку, зелье готово!';
-    partialNote =
-      recipeMatches === expected.length
-        ? 'Рецепт верный, но зелье не помешано — начислено 50% награды.'
-        : 'Больше половины рецепта верно — начислено 50% награды.';
-    failNote = 'Нужно собрать ингредиенты строго по порядку и помешать зелье.';
-  } else {
+    failNote = recipeMatches > expected.length / 2
+      ? 'Почти получилось, но для очков нужно собрать и помешать зелье полностью.'
+      : 'Нужно собрать ингредиенты строго по порядку и помешать зелье.';
+  } else if (task.subject === 'astrology') {
     const expected = task.sequence;
     const raw = Array.isArray(submission.input) ? submission.input.slice(0, expected.length).map(String) : [];
     correctCount = expected.reduce((count, id, index) => count + Number(raw[index] === id), 0);
     totalCount = expected.length;
     fullSuccess = raw.length === expected.length && correctCount === expected.length;
-    const patternRatio = expected.length > 0 ? correctCount / expected.length : 0;
-    // Частичный зачёт: больше половины созвездия верно, но не все звёзды.
-    partialSuccess = !fullSuccess && patternRatio > 0.5;
     successNote = 'Созвездие восстановлено!';
-    partialNote = 'Больше половины созвездия верно — начислено 50% награды.';
-    failNote = 'Узор сбился — в следующий раз попробуй ещё раз.';
+    failNote = correctCount > expected.length / 2
+      ? 'Почти получилось, но для очков нужно восстановить всё созвездие.'
+      : 'Узор сбился — попробуй ещё раз.';
+  } else {
+    const stroke: SpellPoint[] = [];
+    if (Array.isArray(submission.stroke)) {
+      for (const point of submission.stroke.slice(0, 4000)) {
+        if (!Array.isArray(point) || point.length < 2) continue;
+        const x = Number(point[0]);
+        const y = Number(point[1]);
+        if (Number.isFinite(x) && Number.isFinite(y)) stroke.push([x, y]);
+      }
+    }
+    const config = content.study.spells;
+    const grade = gradeSpellStroke(task.figurePath, stroke, {
+      tolerance: config.tolerance,
+      minCoverage: config.minCoverage,
+      maxStrayRatio: config.maxStrayRatio,
+    });
+    correctCount = Math.round(grade.accuracy * 100);
+    totalCount = 100;
+    fullSuccess = grade.passed;
+    successNote = 'Фигура повторена — заклинание сработало!';
+    if (grade.reason === 'start') failNote = 'Росчерк начался не с золотой точки — попробуй ещё раз.';
+    else if (grade.reason === 'incomplete') failNote = 'Фигура не завершена — проведи линию до конца.';
+    else if (grade.reason === 'stray') failNote = 'Линия ушла в сторону от фигуры — попробуй ещё раз.';
+    else failNote = 'Линия не совпала с фигурой — попробуй ещё раз.';
   }
 
   const onTime = Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= task.timeLimitSec * 1000;
   const passed = fullSuccess && onTime;
-  const partial = !passed && partialSuccess && onTime;
-  const score = passed ? maxPoints : partial ? Math.round(maxPoints * 0.5) : 0;
+  const score = passed ? studyAttemptReward(maxPoints, attemptNumber) : 0;
   const note = !onTime
     ? 'Время вышло — попробуй ещё раз.'
     : passed
       ? successNote
-      : partial
-        ? partialNote
-        : failNote;
+      : failNote;
 
   return {
     subject,
@@ -204,6 +246,8 @@ export function gradeStudyTask(input: StudyGradeInput): StudyResult {
     score,
     maxScore: maxPoints,
     pointsAwarded: score,
+    attemptNumber,
+    attemptsRemaining: passed ? 0 : MAX_STUDY_ATTEMPTS - attemptNumber,
     correctCount,
     totalCount,
     elapsedMs: elapsed,

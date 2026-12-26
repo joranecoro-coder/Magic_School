@@ -1,22 +1,16 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { StudyResponse, StudyResult, StudySubject, StudySubjectState } from '../../shared/types';
-import { getPlayerById, type AppContext, type PlayerRow } from '../context';
+import { getPlayerById, grantChests, type AppContext, type PlayerRow } from '../context';
 import { transaction } from '../db';
 import { conflict, notFound } from '../errors';
-import { dailyTaskReward } from '../game/equipment';
+import { STUDY_SUBJECTS } from '../../shared/constants';
+import { equippedCoefficientHundredths } from '../game/equipment';
 import { maybeRewardReferrer } from '../game/referrals';
-import { buildStudyTask, gradeStudyTask, STUDY_SUBJECTS, studySessionKey, studyTaskKey } from '../game/study';
+import { buildStudyTask, gradeStudyTask } from '../game/study';
+import { resolveStudyRound, type StudyAttemptRow } from '../game/study-rounds';
 import { weekInfo } from '../time';
 import { parseBody, requireReady } from './helpers';
-
-interface StudyAttemptHistoryRow {
-  id: number;
-  task_key: string;
-  session_key: string;
-  result_json: string;
-  created_at: string;
-}
 
 const inputSubmitSchema = z.object({
   taskKey: z.string().min(1),
@@ -31,6 +25,15 @@ const potionSubmitSchema = z.object({
   elapsedMs: z.number().min(0).max(120_000),
 });
 
+const spellSubmitSchema = z.object({
+  taskKey: z.string().min(1),
+  stroke: z
+    .array(z.tuple([z.number().finite().min(-100).max(500), z.number().finite().min(-100).max(400)]))
+    .min(1)
+    .max(2000),
+  elapsedMs: z.number().min(0).max(120_000),
+});
+
 const startSchema = z.object({
   taskKey: z.string().min(1),
 });
@@ -40,26 +43,32 @@ type StudySubmitBody = {
   input?: string[];
   collected?: string[];
   stirred?: boolean;
+  stroke?: [number, number][];
   elapsedMs: number;
 };
 
-function latestAttempt(ctx: AppContext, playerId: number, subject: StudySubject): StudyAttemptHistoryRow | undefined {
+function latestAttempt(ctx: AppContext, playerId: number, subject: StudySubject): StudyAttemptRow | undefined {
   return ctx.db
     .prepare(
-      `SELECT id, task_key, session_key, result_json, created_at FROM study_attempts
+      `SELECT id, task_key, session_key, attempt_number, score, result_json, created_at FROM study_attempts
        WHERE player_id = ? AND subject = ?
        ORDER BY created_at DESC, id DESC LIMIT 1`,
     )
-    .get(playerId, subject) as StudyAttemptHistoryRow | undefined;
+    .get(playerId, subject) as StudyAttemptRow | undefined;
 }
 
-function cooldownEndsAt(latest: StudyAttemptHistoryRow | undefined, cooldownHours: number): number {
-  if (!latest) return 0;
-  const createdAt = new Date(latest.created_at).getTime();
-  return Number.isFinite(createdAt) ? createdAt + cooldownHours * 60 * 60 * 1000 : 0;
+function allDailySubjectsPassed(ctx: AppContext, playerId: number, gameDay: string): boolean {
+  const row = ctx.db
+    .prepare(
+      `SELECT COUNT(DISTINCT subject) AS count FROM study_attempts
+       WHERE player_id = ? AND game_day = ? AND score > 0
+         AND subject IN ('potion', 'astrology', 'spells')`,
+    )
+    .get(playerId, gameDay) as { count: number };
+  return Number(row.count) >= STUDY_SUBJECTS.length;
 }
 
-/** Сводка ежедневных занятий: 100 × множитель очков и пыли, частичный успех — 50%, кулдаун 12 часов. */
+/** Ежедневные задания: до трёх попыток, только полное прохождение даёт очки; кулдаун 12 часов. */
 export function buildStudy(ctx: AppContext, player: PlayerRow): StudyResponse {
   const now = ctx.clock();
   const config = ctx.content.config;
@@ -70,8 +79,8 @@ export function buildStudy(ctx: AppContext, player: PlayerRow): StudyResponse {
   const subjects: StudySubjectState[] = STUDY_SUBJECTS.map((subject) => {
     const meta = ctx.content.study[subject];
     const latest = latestAttempt(ctx, player.id, subject);
-    const availableAtMs = cooldownEndsAt(latest, cooldownHours);
-    if (latest && now.getTime() < availableAtMs) {
+    const round = resolveStudyRound(subject, latest, cooldownHours, now);
+    if (round.status === 'cooldown' && latest) {
       let result: StudyResult | undefined;
       try {
         result = JSON.parse(latest.result_json) as StudyResult;
@@ -84,25 +93,27 @@ export function buildStudy(ctx: AppContext, player: PlayerRow): StudyResponse {
         subtitle: meta.subtitle,
         maxPoints: rewardPoints,
         status: 'cooldown',
-        nextAvailableAt: new Date(availableAtMs).toISOString(),
+        nextAvailableAt: round.nextAvailableAt,
+        attemptNumber: round.attemptNumber,
+        attemptsRemaining: round.attemptsRemaining,
         result,
       };
     }
-    const sessionKey = studySessionKey(subject, latest?.id ?? 0);
     return {
       subject,
       title: meta.title,
       subtitle: meta.subtitle,
       maxPoints: rewardPoints,
       status: 'available',
-      task: buildStudyTask(ctx.content, subject, player.id, sessionKey),
+      attemptNumber: round.attemptNumber,
+      attemptsRemaining: round.attemptsRemaining,
+      task: buildStudyTask(ctx.content, subject, player.id, round.sessionKey),
     };
   });
 
   return {
     cooldownHours,
     rewardPoints,
-    dustReward: config.dailyTaskDustReward,
     subjects,
   };
 }
@@ -125,16 +136,30 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
 
     const now = ctx.clock();
     const latest = latestAttempt(ctx, fresh.id, subject);
-    const sessionKey = studySessionKey(subject, latest?.id ?? 0);
-    const expectedKey = studyTaskKey(sessionKey, subject);
-    if (taskKey !== expectedKey) {
+    const round = resolveStudyRound(subject, latest, ctx.content.config.studyCooldownHours, now);
+    if (round.status === 'cooldown') {
+      throw conflict('STUDY_COOLDOWN', 'Занятие ещё восстанавливается. Загляни позже.', {
+        nextAvailableAt: round.nextAvailableAt,
+      });
+    }
+    if (taskKey !== round.taskKey) {
       throw conflict('STUDY_CHANGED', 'Занятие уже обновилось. Открой новое.');
     }
-    const availableAtMs = cooldownEndsAt(latest, ctx.content.config.studyCooldownHours);
-    if (latest && now.getTime() < availableAtMs) {
-      throw conflict('STUDY_COOLDOWN', 'Занятие ещё восстанавливается. Загляни позже.', {
-        nextAvailableAt: new Date(availableAtMs).toISOString(),
-      });
+    const task = buildStudyTask(ctx.content, subject, fresh.id, round.sessionKey);
+    const timeLimitMs = task.timeLimitSec * 1000;
+    const existing = ctx.db
+      .prepare('SELECT task_key, started_at FROM study_sessions WHERE player_id = ? AND subject = ?')
+      .get(fresh.id, subject) as { task_key: string; started_at: string } | undefined;
+    // Повторный start для той же попытки не перезаписывает время: таймер продолжает идти.
+    if (existing && existing.task_key === round.taskKey) {
+      const startedAtMs = new Date(existing.started_at).getTime();
+      if (Number.isFinite(startedAtMs)) {
+        const elapsedMs = Math.max(0, now.getTime() - startedAtMs);
+        return {
+          startedAt: existing.started_at,
+          remainingMs: Math.max(0, timeLimitMs - elapsedMs),
+        };
+      }
     }
     const nowIso = now.toISOString();
     ctx.db
@@ -143,8 +168,8 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
          VALUES (?, ?, ?, ?)
          ON CONFLICT(player_id, subject) DO UPDATE SET task_key = excluded.task_key, started_at = excluded.started_at`,
       )
-      .run(fresh.id, subject, expectedKey, nowIso);
-    return { startedAt: nowIso };
+      .run(fresh.id, subject, round.taskKey, nowIso);
+    return { startedAt: nowIso, remainingMs: timeLimitMs };
   });
 
   app.post<{ Params: { subject: string } }>('/study/:subject/submit', async (req) => {
@@ -153,7 +178,11 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
     if (!STUDY_SUBJECTS.includes(subject)) throw notFound('Такого занятия нет');
 
     const body: StudySubmitBody =
-      subject === 'potion' ? parseBody(potionSubmitSchema, req.body) : parseBody(inputSubmitSchema, req.body);
+      subject === 'potion'
+        ? parseBody(potionSubmitSchema, req.body)
+        : subject === 'astrology'
+          ? parseBody(inputSubmitSchema, req.body)
+          : parseBody(spellSubmitSchema, req.body);
 
     const now = ctx.clock();
     const config = ctx.content.config;
@@ -162,37 +191,30 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
     const nowIso = now.toISOString();
 
     return transaction(ctx.db, () => {
-      const existing = ctx.db
-        .prepare('SELECT id FROM study_attempts WHERE player_id = ? AND task_key = ?')
-        .get(req.player.id, body.taskKey);
-      if (existing) throw conflict('ALREADY_DONE', 'Это занятие уже пройдено');
-
       const fresh = getPlayerById(ctx.db, req.player.id) ?? req.player;
       if (!fresh.house_slug) throw conflict('NO_HOUSE', 'Сначала пройдите распределение');
 
       const latest = latestAttempt(ctx, fresh.id, subject);
-      const sessionKey = studySessionKey(subject, latest?.id ?? 0);
-      const expectedKey = studyTaskKey(sessionKey, subject);
-      if (body.taskKey !== expectedKey) {
-        throw conflict('STUDY_CHANGED', 'Занятие уже обновилось. Открой новое.');
-      }
-      const availableAtMs = cooldownEndsAt(latest, config.studyCooldownHours);
-      if (latest && now.getTime() < availableAtMs) {
+      const round = resolveStudyRound(subject, latest, config.studyCooldownHours, now);
+      if (round.status === 'cooldown') {
         throw conflict('STUDY_COOLDOWN', 'Занятие ещё восстанавливается. Загляни позже.', {
-          nextAvailableAt: new Date(availableAtMs).toISOString(),
+          nextAvailableAt: round.nextAvailableAt,
         });
+      }
+      if (body.taskKey !== round.taskKey) {
+        throw conflict('STUDY_CHANGED', 'Занятие уже обновилось. Открой новое.');
       }
 
       const session = ctx.db
         .prepare('SELECT task_key, started_at FROM study_sessions WHERE player_id = ? AND subject = ?')
         .get(fresh.id, subject) as { task_key: string; started_at: string } | undefined;
-      if (!session || session.task_key !== expectedKey) {
+      if (!session || session.task_key !== round.taskKey) {
         throw conflict('STUDY_NOT_STARTED', 'Сначала начни задание заново.');
       }
       const startedAtMs = new Date(session.started_at).getTime();
       if (!Number.isFinite(startedAtMs)) throw conflict('STUDY_NOT_STARTED', 'Сначала начни задание заново.');
       const serverElapsedMs = Math.max(0, now.getTime() - startedAtMs);
-      const minPlayMs = subject === 'potion' ? 800 : 400;
+      const minPlayMs = subject === 'potion' ? 800 : subject === 'astrology' ? 400 : 350;
       if (serverElapsedMs < minPlayMs) {
         throw conflict('STUDY_TOO_FAST', 'Слишком быстро — начни задание заново.');
       }
@@ -201,35 +223,35 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
         content: ctx.content,
         subject,
         playerId: fresh.id,
-        sessionKey,
+        sessionKey: round.sessionKey,
         elapsedMs: serverElapsedMs,
+        attemptNumber: round.attemptNumber,
         gameDay: info.gameDay,
         weekKey: info.weekKey,
         submission: body as unknown as Record<string, unknown>,
       });
       const success = result.score > 0;
-      const rewardFactor = result.maxScore > 0 ? result.score / result.maxScore : 0;
-      const reward = dailyTaskReward(ctx.content, ctx.db, fresh.id, result.score, ctx.content.config.dailyTaskDustReward);
-      const dustAwarded = success
-        ? Math.round((ctx.content.config.dailyTaskDustReward * rewardFactor * reward.coefficientHundredths) / 100)
-        : 0;
-      result.coefficient = reward.coefficientHundredths / 100;
-      result.pointsAwarded = success ? reward.pointsAwarded : 0;
+      const coefficientHundredths = equippedCoefficientHundredths(ctx.content, ctx.db, fresh.id);
+      result.coefficient = coefficientHundredths / 100;
+      result.pointsAwarded = success ? Math.round((result.score * coefficientHundredths) / 100) : 0;
       result.personalPointsAwarded = result.pointsAwarded;
-      result.dustAwarded = dustAwarded;
-      result.nextAvailableAt = new Date(now.getTime() + cooldownMs).toISOString();
+      result.attemptsRemaining = success ? 0 : round.attemptsRemaining - 1;
+      if (success || result.attemptsRemaining === 0) {
+        result.nextAvailableAt = new Date(now.getTime() + cooldownMs).toISOString();
+      }
 
       ctx.db
         .prepare(
           `INSERT INTO study_attempts
-            (player_id, task_key, subject, session_key, game_day, week_key, score, max_score, points_awarded, result_json, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            (player_id, task_key, subject, session_key, attempt_number, game_day, week_key, score, max_score, points_awarded, result_json, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           fresh.id,
-          expectedKey,
+          round.taskKey,
           subject,
-          sessionKey,
+          round.sessionKey,
+          round.attemptNumber,
           info.gameDay,
           info.weekKey,
           result.score,
@@ -250,18 +272,32 @@ export function registerStudyRoutes(app: FastifyInstance, ctx: AppContext): void
             fresh.id,
             fresh.house_slug,
             result.pointsAwarded,
-            reward.personalHundredths,
-            expectedKey,
+            result.personalPointsAwarded! * 100,
+            round.taskKey,
             info.gameDay,
             info.weekKey,
             nowIso,
           );
-        if (result.dustAwarded && result.dustAwarded > 0) {
-          ctx.db.prepare('UPDATE players SET dust = dust + ?, practice_count = practice_count + 1 WHERE id = ?').run(result.dustAwarded, fresh.id);
-        } else {
-          ctx.db.prepare('UPDATE players SET practice_count = practice_count + 1 WHERE id = ?').run(fresh.id);
-        }
+        ctx.db.prepare('UPDATE players SET practice_count = practice_count + 1 WHERE id = ?').run(fresh.id);
         maybeRewardReferrer(ctx, fresh.id, nowIso);
+
+        // Бонус за все три задания, полностью пройденные в один игровой день.
+        if (allDailySubjectsPassed(ctx, fresh.id, info.gameDay)) {
+          const [bonus] = grantChests(
+            ctx.db,
+            ctx.content,
+            fresh.id,
+            [
+              {
+                chestId: 'travel',
+                sourceKey: `study-all:${info.gameDay}`,
+                sourceLabel: 'Бонус за все 3 задания за день',
+              },
+            ],
+            nowIso,
+          );
+          if (bonus) result.bonusChest = bonus;
+        }
       }
       ctx.db.prepare('DELETE FROM study_sessions WHERE player_id = ? AND subject = ?').run(fresh.id, subject);
 

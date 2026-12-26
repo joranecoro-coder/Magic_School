@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen, Info, Sparkles, Trophy, User } from 'lucide-react';
+import { profileRules } from '@shared/rules';
 import { api } from '../lib/api';
 import { formatPoints } from '../lib/format';
 import { queryKeys, useMe } from '../lib/queries';
@@ -18,6 +19,7 @@ export function ProfilePage() {
   const { player, house, starterWand, config, character, equipped } = me;
   const inTelegram = isTelegramEnvironment();
   const dustWord = player.dust === 1 ? 'пылинка' : player.dust > 1 && player.dust < 5 ? 'пылинки' : 'пыли';
+  const rules = profileRules(config);
 
   return (
     <div
@@ -97,24 +99,11 @@ export function ProfilePage() {
             <Info size={17} /> Правила академии
           </summary>
           <ul>
-            <li>
-              <b>Поступление.</b> Письмо → палочка → распределение → персонаж. Персонаж, палочка и факультет выбираются один раз и остаются на весь сезон.
-            </li>
-            <li>
-              <b>Ежедневные задания.</b> Два задания: зельеварение и астрология. После прохождения задание снова доступно через {config.studyCooldownHours} часов. За выполнение — {config.studyRewardPoints} × множитель очков факультету и {config.dailyTaskDustReward} × множитель Магической пыли. Если верно больше половины, но не всё — начисляется 50% награды.
-            </li>
-            <li>
-              <b>Множитель.</b> База ×1.00; надетые предметы дают +0.05 (обычный), +0.10 (элитный) и +0.15 (мифический), максимум ×1.45. Палочка множитель не меняет.
-            </li>
-            <li>
-              <b>Кубок школы.</b> Недельная гонка факультетов: все очки учеников за неделю суммируются, среднее не считается. Вкладка «Кубок факультетов» показывает гонку, «Рейтинг факультета» — лучших учеников недели.
-            </li>
-            <li>
-              <b>Сундуки и вечная коллекция.</b> Все 36 предметов открываются из сундуков и остаются в коллекции навсегда. Дубликаты распыляются в пыль: обычный +50, элитный +120, мифический +300. «Дорожный» — 300 пыли, «Кованый» — 1000 пыли раз в 24 часа, 75 ⭐ или бесплатно за каждых {config.referral.activePerChest} активных друзей, «Звёздный» — 250 ⭐ с гарантией мифического предмета на 5-м открытии.
-            </li>
-            <li>
-              <b>Друзья.</b> Активный друг — тот, кто набрал {config.referral.thresholdPoints} очков факультету. За каждого активного друга ты получаешь +{config.referral.activeFriendPoints} очков факультету и +{config.referral.activeFriendPoints} личных очков. Каждые {config.referral.activePerChest} активных друга дают бесплатный «Кованый сундук».
-            </li>
+            {rules.map((rule) => (
+              <li key={rule.title}>
+                <b>{rule.title}.</b> {rule.text}
+              </li>
+            ))}
           </ul>
         </details>
       </Card>

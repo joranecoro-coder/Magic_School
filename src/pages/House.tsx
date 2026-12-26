@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Crown, Info, Trophy, Users } from 'lucide-react';
+import { houseStudyRatingNote, houseStudyRule } from '@shared/rules';
 import type { HouseCupRow } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
 import { formatPoints, formatWeekRange, initials, plural, withCount } from '../lib/format';
@@ -25,6 +26,10 @@ export function HousePage() {
   const cup = cupQuery.data;
   const ownHouse = cup.houses.find((row) => row.isPlayerHouse);
   const maxTotal = Math.max(1, ...cup.houses.map((row) => row.totalPoints));
+  const studyConfig = {
+    studyRewardPoints: me?.config.studyRewardPoints ?? 100,
+    studyCooldownHours: me?.config.studyCooldownHours ?? 12,
+  };
 
   return (
     <div
@@ -145,10 +150,7 @@ export function HousePage() {
             )}
           </Card>
 
-          <p className="home__note house-rating__note">
-            В рейтинг попадают лучшие ученики факультета (топ-5) по очкам факультету за текущую неделю: зельеварение и
-            астрология с учётом множителя образа.
-          </p>
+          <p className="home__note house-rating__note">{houseStudyRatingNote()}</p>
         </>
       ) : (
         <EmptyState
@@ -171,11 +173,7 @@ export function HousePage() {
             <li>В Кубок факультетов идут все очки учеников за неделю: они суммируются, среднее не считается.</li>
             <li>Активный участник — ученик, который заходил в приложение хотя бы в один из дней этой недели.</li>
             <li>Неделя — с понедельника по воскресенье по Москве.</li>
-            <li>
-              Зельеварение и астрология приносят 100 × множитель очков факультету и 100 × множитель Магической пыли.
-              Если верно больше половины задания, но не всё — 50% награды. Надетые метла, артефакт и питомец увеличивают
-              множитель до ×1.45.
-            </li>
+            <li>{houseStudyRule(studyConfig)}</li>
           </ul>
           <Button size="md" full onClick={() => setInfoOpen(false)}>
             Понятно

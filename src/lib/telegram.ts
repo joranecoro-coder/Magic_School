@@ -12,10 +12,13 @@ export interface TelegramWebApp {
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
   disableVerticalSwipes?: () => void;
+  isVersionAtLeast?: (version: string) => boolean;
+  onEvent?: (eventType: string, eventHandler: (event?: { error?: string }) => void) => void;
+  offEvent?: (eventType: string, eventHandler: (event?: { error?: string }) => void) => void;
   openInvoice?: (url: string, callback?: (status: string) => void) => void;
   openTelegramLink?: (url: string) => void;
   shareToStory?: (mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }) => void;
-  shareMessage?: (preparedMessageId: string) => void;
+  shareMessage?: (preparedMessageId: string, callback?: (sent: boolean) => void) => void;
   BackButton?: {
     isVisible?: boolean;
     show: () => void;
