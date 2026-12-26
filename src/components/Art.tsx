@@ -875,6 +875,24 @@ export function PetGlyphPaths({ item }: { item: ItemGlyphItem }) {
       </>
     );
   }
+  if (glyph === 'dormouse') {
+    return (
+      <>
+        <path d="M10 30 Q6 15 18 12 Q20 4 26 8 Q29 3 33 9 Q42 12 40 26 Q44 38 32 41 Q24 44 16 40 Q10 37 10 30 Z" fill="currentColor" />
+        <circle cx="17" cy="18" r="4" fill="currentColor" />
+        <circle cx="33" cy="18" r="4" fill="currentColor" />
+        <circle cx="17" cy="18" r="2" fill={accent} opacity="0.8" />
+        <circle cx="33" cy="18" r="2" fill={accent} opacity="0.8" />
+        <circle cx="20" cy="27" r="2.2" fill="var(--tile-deep, #0b1026)" />
+        <circle cx="30" cy="27" r="2.2" fill="var(--tile-deep, #0b1026)" />
+        <circle cx="20.7" cy="26.3" r="0.8" fill="#fff" />
+        <circle cx="30.7" cy="26.3" r="0.8" fill="#fff" />
+        <ellipse cx="25" cy="33" rx="2.2" ry="1.6" fill={accent} />
+        <path d="M14 39 Q24 43 35 38" fill="none" stroke={accent} strokeWidth="1.4" strokeLinecap="round" opacity="0.75" />
+        <path d="M39 32 Q46 33 44 41 Q42 45 36 44" fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round" />
+      </>
+    );
+  }
   if (glyph === 'cat') {
     return (
       <>

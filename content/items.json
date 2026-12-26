@@ -241,15 +241,15 @@
   },
   {
     "id": "pet-common-moth",
-    "name": "Тихий мотылёк",
+    "name": "Карманная соня",
     "type": "pet",
     "rarity": "common",
     "lootable": true,
-    "color": "#D8C7E8",
-    "trim": "#F4EAFF",
-    "glyph": "moth",
+    "color": "#C9A982",
+    "trim": "#FFE8C2",
+    "glyph": "dormouse",
     "variant": 3,
-    "flavor": "Маленькая ночная бабочка — маленькое чудо рядом."
+    "flavor": "Спит днём, чтобы ночью охранять твои сны."
   },
   {
     "id": "pet-common-turtle",
