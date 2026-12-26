@@ -12,150 +12,42 @@
       "Обмен пыли"
     ],
     "entries": [
-      {
-        "itemId": "broom-starter",
-        "weight": 85
-      },
-      {
-        "itemId": "broom-herald",
-        "weight": 85
-      },
-      {
-        "itemId": "broom-common-ash",
-        "weight": 85
-      },
-      {
-        "itemId": "broom-common-reed",
-        "weight": 85
-      },
-      {
-        "itemId": "artifact-compass",
-        "weight": 85
-      },
-      {
-        "itemId": "artifact-lantern",
-        "weight": 85
-      },
-      {
-        "itemId": "artifact-inkwell",
-        "weight": 85
-      },
-      {
-        "itemId": "artifact-bell",
-        "weight": 85
-      },
-      {
-        "itemId": "pet-paper-crane",
-        "weight": 85
-      },
-      {
-        "itemId": "pet-common-sparrow",
-        "weight": 85
-      },
-      {
-        "itemId": "pet-common-moth",
-        "weight": 85
-      },
-      {
-        "itemId": "pet-common-turtle",
-        "weight": 85
-      },
-      {
-        "itemId": "broom-azure",
-        "weight": 14
-      },
-      {
-        "itemId": "broom-jade",
-        "weight": 14
-      },
-      {
-        "itemId": "broom-copper",
-        "weight": 14
-      },
-      {
-        "itemId": "broom-silver",
-        "weight": 14
-      },
-      {
-        "itemId": "artifact-sextant",
-        "weight": 14
-      },
-      {
-        "itemId": "artifact-key",
-        "weight": 14
-      },
-      {
-        "itemId": "artifact-mirror",
-        "weight": 14
-      },
-      {
-        "itemId": "artifact-feather",
-        "weight": 14
-      },
-      {
-        "itemId": "pet-glass-swallow",
-        "weight": 14
-      },
-      {
-        "itemId": "pet-frost-fox",
-        "weight": 14
-      },
-      {
-        "itemId": "pet-amber-owl",
-        "weight": 14
-      },
-      {
-        "itemId": "pet-mint-frog",
-        "weight": 14
-      },
-      {
-        "itemId": "broom-starfall",
-        "weight": 1
-      },
-      {
-        "itemId": "broom-sun",
-        "weight": 1
-      },
-      {
-        "itemId": "broom-void",
-        "weight": 1
-      },
-      {
-        "itemId": "broom-crown",
-        "weight": 1
-      },
-      {
-        "itemId": "artifact-mythic-crown",
-        "weight": 1
-      },
-      {
-        "itemId": "artifact-mythic-heart",
-        "weight": 1
-      },
-      {
-        "itemId": "artifact-mythic-eye",
-        "weight": 1
-      },
-      {
-        "itemId": "artifact-mythic-comet",
-        "weight": 1
-      },
-      {
-        "itemId": "pet-phoenix",
-        "weight": 1
-      },
-      {
-        "itemId": "pet-gold-griffin",
-        "weight": 1
-      },
-      {
-        "itemId": "pet-celestial-dragon",
-        "weight": 1
-      },
-      {
-        "itemId": "pet-emerald-serpent",
-        "weight": 1
-      }
+      { "itemId": "broom-starter", "weight": 255 },
+      { "itemId": "broom-herald", "weight": 255 },
+      { "itemId": "broom-common-ash", "weight": 255 },
+      { "itemId": "broom-common-reed", "weight": 255 },
+      { "itemId": "artifact-compass", "weight": 255 },
+      { "itemId": "artifact-lantern", "weight": 255 },
+      { "itemId": "artifact-inkwell", "weight": 255 },
+      { "itemId": "artifact-bell", "weight": 255 },
+      { "itemId": "pet-paper-crane", "weight": 255 },
+      { "itemId": "pet-heather-toad", "weight": 255 },
+      { "itemId": "pet-common-moth", "weight": 255 },
+      { "itemId": "pet-common-turtle", "weight": 255 },
+      { "itemId": "grimoire-primer", "weight": 255 },
+      { "itemId": "grimoire-herbs", "weight": 255 },
+      { "itemId": "grimoire-household", "weight": 255 },
+      { "itemId": "grimoire-potions", "weight": 255 },
+      { "itemId": "broom-azure", "weight": 56 },
+      { "itemId": "broom-jade", "weight": 56 },
+      { "itemId": "broom-silver", "weight": 56 },
+      { "itemId": "artifact-sextant", "weight": 56 },
+      { "itemId": "artifact-key", "weight": 56 },
+      { "itemId": "artifact-feather", "weight": 56 },
+      { "itemId": "pet-ink-weaver", "weight": 56 },
+      { "itemId": "pet-amber-owl", "weight": 56 },
+      { "itemId": "pet-gold-griffin", "weight": 56 },
+      { "itemId": "grimoire-bestiary", "weight": 56 },
+      { "itemId": "grimoire-transfiguration", "weight": 56 },
+      { "itemId": "grimoire-astronomy", "weight": 56 },
+      { "itemId": "broom-starfall", "weight": 6 },
+      { "itemId": "broom-void", "weight": 6 },
+      { "itemId": "artifact-mythic-crown", "weight": 6 },
+      { "itemId": "artifact-mythic-eye", "weight": 6 },
+      { "itemId": "pet-phoenix", "weight": 6 },
+      { "itemId": "pet-star-ray", "weight": 6 },
+      { "itemId": "grimoire-chronicle", "weight": 6 },
+      { "itemId": "grimoire-tales", "weight": 6 }
     ],
     "pity": null
   },
@@ -172,150 +64,42 @@
       "Обмен пыли"
     ],
     "entries": [
-      {
-        "itemId": "broom-starter",
-        "weight": 50
-      },
-      {
-        "itemId": "broom-herald",
-        "weight": 50
-      },
-      {
-        "itemId": "broom-common-ash",
-        "weight": 50
-      },
-      {
-        "itemId": "broom-common-reed",
-        "weight": 50
-      },
-      {
-        "itemId": "artifact-compass",
-        "weight": 50
-      },
-      {
-        "itemId": "artifact-lantern",
-        "weight": 50
-      },
-      {
-        "itemId": "artifact-inkwell",
-        "weight": 50
-      },
-      {
-        "itemId": "artifact-bell",
-        "weight": 50
-      },
-      {
-        "itemId": "pet-paper-crane",
-        "weight": 50
-      },
-      {
-        "itemId": "pet-common-sparrow",
-        "weight": 50
-      },
-      {
-        "itemId": "pet-common-moth",
-        "weight": 50
-      },
-      {
-        "itemId": "pet-common-turtle",
-        "weight": 50
-      },
-      {
-        "itemId": "broom-azure",
-        "weight": 40
-      },
-      {
-        "itemId": "broom-jade",
-        "weight": 40
-      },
-      {
-        "itemId": "broom-copper",
-        "weight": 40
-      },
-      {
-        "itemId": "broom-silver",
-        "weight": 40
-      },
-      {
-        "itemId": "artifact-sextant",
-        "weight": 40
-      },
-      {
-        "itemId": "artifact-key",
-        "weight": 40
-      },
-      {
-        "itemId": "artifact-mirror",
-        "weight": 40
-      },
-      {
-        "itemId": "artifact-feather",
-        "weight": 40
-      },
-      {
-        "itemId": "pet-glass-swallow",
-        "weight": 40
-      },
-      {
-        "itemId": "pet-frost-fox",
-        "weight": 40
-      },
-      {
-        "itemId": "pet-amber-owl",
-        "weight": 40
-      },
-      {
-        "itemId": "pet-mint-frog",
-        "weight": 40
-      },
-      {
-        "itemId": "broom-starfall",
-        "weight": 10
-      },
-      {
-        "itemId": "broom-sun",
-        "weight": 10
-      },
-      {
-        "itemId": "broom-void",
-        "weight": 10
-      },
-      {
-        "itemId": "broom-crown",
-        "weight": 10
-      },
-      {
-        "itemId": "artifact-mythic-crown",
-        "weight": 10
-      },
-      {
-        "itemId": "artifact-mythic-heart",
-        "weight": 10
-      },
-      {
-        "itemId": "artifact-mythic-eye",
-        "weight": 10
-      },
-      {
-        "itemId": "artifact-mythic-comet",
-        "weight": 10
-      },
-      {
-        "itemId": "pet-phoenix",
-        "weight": 10
-      },
-      {
-        "itemId": "pet-gold-griffin",
-        "weight": 10
-      },
-      {
-        "itemId": "pet-celestial-dragon",
-        "weight": 10
-      },
-      {
-        "itemId": "pet-emerald-serpent",
-        "weight": 10
-      }
+      { "itemId": "broom-starter", "weight": 15 },
+      { "itemId": "broom-herald", "weight": 15 },
+      { "itemId": "broom-common-ash", "weight": 15 },
+      { "itemId": "broom-common-reed", "weight": 15 },
+      { "itemId": "artifact-compass", "weight": 15 },
+      { "itemId": "artifact-lantern", "weight": 15 },
+      { "itemId": "artifact-inkwell", "weight": 15 },
+      { "itemId": "artifact-bell", "weight": 15 },
+      { "itemId": "pet-paper-crane", "weight": 15 },
+      { "itemId": "pet-heather-toad", "weight": 15 },
+      { "itemId": "pet-common-moth", "weight": 15 },
+      { "itemId": "pet-common-turtle", "weight": 15 },
+      { "itemId": "grimoire-primer", "weight": 15 },
+      { "itemId": "grimoire-herbs", "weight": 15 },
+      { "itemId": "grimoire-household", "weight": 15 },
+      { "itemId": "grimoire-potions", "weight": 15 },
+      { "itemId": "broom-azure", "weight": 16 },
+      { "itemId": "broom-jade", "weight": 16 },
+      { "itemId": "broom-silver", "weight": 16 },
+      { "itemId": "artifact-sextant", "weight": 16 },
+      { "itemId": "artifact-key", "weight": 16 },
+      { "itemId": "artifact-feather", "weight": 16 },
+      { "itemId": "pet-ink-weaver", "weight": 16 },
+      { "itemId": "pet-amber-owl", "weight": 16 },
+      { "itemId": "pet-gold-griffin", "weight": 16 },
+      { "itemId": "grimoire-bestiary", "weight": 16 },
+      { "itemId": "grimoire-transfiguration", "weight": 16 },
+      { "itemId": "grimoire-astronomy", "weight": 16 },
+      { "itemId": "broom-starfall", "weight": 6 },
+      { "itemId": "broom-void", "weight": 6 },
+      { "itemId": "artifact-mythic-crown", "weight": 6 },
+      { "itemId": "artifact-mythic-eye", "weight": 6 },
+      { "itemId": "pet-phoenix", "weight": 6 },
+      { "itemId": "pet-star-ray", "weight": 6 },
+      { "itemId": "grimoire-chronicle", "weight": 6 },
+      { "itemId": "grimoire-tales", "weight": 6 }
     ],
     "pity": null
   },
@@ -332,102 +116,26 @@
       "Обмен пыли"
     ],
     "entries": [
-      {
-        "itemId": "broom-azure",
-        "weight": 70
-      },
-      {
-        "itemId": "broom-jade",
-        "weight": 70
-      },
-      {
-        "itemId": "broom-copper",
-        "weight": 70
-      },
-      {
-        "itemId": "broom-silver",
-        "weight": 70
-      },
-      {
-        "itemId": "artifact-sextant",
-        "weight": 70
-      },
-      {
-        "itemId": "artifact-key",
-        "weight": 70
-      },
-      {
-        "itemId": "artifact-mirror",
-        "weight": 70
-      },
-      {
-        "itemId": "artifact-feather",
-        "weight": 70
-      },
-      {
-        "itemId": "pet-glass-swallow",
-        "weight": 70
-      },
-      {
-        "itemId": "pet-frost-fox",
-        "weight": 70
-      },
-      {
-        "itemId": "pet-amber-owl",
-        "weight": 70
-      },
-      {
-        "itemId": "pet-mint-frog",
-        "weight": 70
-      },
-      {
-        "itemId": "broom-starfall",
-        "weight": 30
-      },
-      {
-        "itemId": "broom-sun",
-        "weight": 30
-      },
-      {
-        "itemId": "broom-void",
-        "weight": 30
-      },
-      {
-        "itemId": "broom-crown",
-        "weight": 30
-      },
-      {
-        "itemId": "artifact-mythic-crown",
-        "weight": 30
-      },
-      {
-        "itemId": "artifact-mythic-heart",
-        "weight": 30
-      },
-      {
-        "itemId": "artifact-mythic-eye",
-        "weight": 30
-      },
-      {
-        "itemId": "artifact-mythic-comet",
-        "weight": 30
-      },
-      {
-        "itemId": "pet-phoenix",
-        "weight": 30
-      },
-      {
-        "itemId": "pet-gold-griffin",
-        "weight": 30
-      },
-      {
-        "itemId": "pet-celestial-dragon",
-        "weight": 30
-      },
-      {
-        "itemId": "pet-emerald-serpent",
-        "weight": 30
-      }
+      { "itemId": "broom-azure", "weight": 14 },
+      { "itemId": "broom-jade", "weight": 14 },
+      { "itemId": "broom-silver", "weight": 14 },
+      { "itemId": "artifact-sextant", "weight": 14 },
+      { "itemId": "artifact-key", "weight": 14 },
+      { "itemId": "artifact-feather", "weight": 14 },
+      { "itemId": "pet-ink-weaver", "weight": 14 },
+      { "itemId": "pet-amber-owl", "weight": 14 },
+      { "itemId": "pet-gold-griffin", "weight": 14 },
+      { "itemId": "grimoire-bestiary", "weight": 14 },
+      { "itemId": "grimoire-transfiguration", "weight": 14 },
+      { "itemId": "grimoire-astronomy", "weight": 14 },
+      { "itemId": "broom-starfall", "weight": 9 },
+      { "itemId": "broom-void", "weight": 9 },
+      { "itemId": "artifact-mythic-crown", "weight": 9 },
+      { "itemId": "artifact-mythic-eye", "weight": 9 },
+      { "itemId": "pet-phoenix", "weight": 9 },
+      { "itemId": "pet-star-ray", "weight": 9 },
+      { "itemId": "grimoire-chronicle", "weight": 9 },
+      { "itemId": "grimoire-tales", "weight": 9 }
     ],
     "pity": {
       "every": 5,

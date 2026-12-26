@@ -1,7 +1,11 @@
 import { equipmentCoefficientHundredths, personalPointsHundredths, SLOT_ORDER } from '../../shared/constants';
-import type { EquipmentSlot, Item } from '../../shared/types';
+import type { EquipmentSlot, Item, ItemType } from '../../shared/types';
 import type { AppContent } from '../content';
 import type { Db } from '../db';
+
+export function isEquipmentSlot(type: ItemType): type is EquipmentSlot {
+  return type === 'broom' || type === 'artifact' || type === 'pet';
+}
 
 export interface EquipmentRow {
   slot: EquipmentSlot;

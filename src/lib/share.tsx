@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Character, EquipmentSlot, House, Item, Wand } from '@shared/types';
-import { RARITY_META } from '@shared/constants';
+import { ITEM_TYPE_LABELS, RARITY_META } from '@shared/constants';
 import { Character as CharacterArt } from '../components/Character';
 import { SymbolGlyph } from '../components/Art';
 
@@ -377,7 +377,7 @@ function PanelContent({ data, accent, soft }: { data: ShareCardData; accent: str
     return (
       <g>
         <text x="108" y="1024" fontFamily={BODY} fontSize="17" fontWeight="700" letterSpacing="2.4" fill={GOLD}>
-          {RARITY_META[data.item.rarity].label.toUpperCase()} · {data.item.type === 'broom' ? 'МЕТЛА' : data.item.type === 'artifact' ? 'АРТЕФАКТ' : data.item.type === 'wand' ? 'ПАЛОЧКА' : 'ПИТОМЕЦ'}
+          {RARITY_META[data.item.rarity].label.toUpperCase()} · {ITEM_TYPE_LABELS[data.item.type].toUpperCase()}
         </text>
         <Lines text={data.item.description} x={108} y={1070} size={27} lineHeight={35} maxChars={40} maxLines={2} fill={INK} font={BODY} weight={500} />
         <text x="108" y="1172" fontFamily={DISPLAY} fontSize="27" fontStyle="italic" fontWeight="600" fill={soft}>

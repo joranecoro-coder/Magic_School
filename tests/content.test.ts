@@ -54,15 +54,16 @@ describe('контент', () => {
     expect('spells' in content.study).toBe(false);
   });
 
-  it('предметы: 36 штук — по 4 на каждый слот × редкость (broom/artifact/pet × common/elite/mythic)', () => {
-    const types = ['broom', 'artifact', 'pet'] as const;
-    const rarities = ['common', 'elite', 'mythic'] as const;
+  it('предметы: 36 штук — 4 типа (метла, артефакт, питомец, гримуар) × 4 обычных / 3 элитных / 2 мифических', () => {
+    const types = ['broom', 'artifact', 'pet', 'grimoire'] as const;
+    const counts = { common: 4, elite: 3, mythic: 2 } as const;
     for (const type of types) {
-      for (const rarity of rarities) {
+      for (const rarity of ['common', 'elite', 'mythic'] as const) {
         const group = content.items.filter((item) => item.type === type && item.rarity === rarity);
-        expect(group, `${type}/${rarity}`).toHaveLength(4);
+        expect(group, `${type}/${rarity}`).toHaveLength(counts[rarity]);
         expect(group.every((item) => item.lootable), `${type}/${rarity} lootable`).toBe(true);
       }
+      expect(content.items.filter((item) => item.type === type)).toHaveLength(9);
     }
     expect(new Set(content.items.map((item) => item.id)).size).toBe(36);
     const lootableIds = new Set(content.items.map((item) => item.id));

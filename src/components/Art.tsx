@@ -338,6 +338,23 @@ export function wandAssetPath(id?: string): string | undefined {
   return asset ? `/wands/${asset}.webp` : undefined;
 }
 
+// Растровые иллюстрации мётел (прозрачный PNG). Если картинки нет — рисуем SVG-глиф.
+const BROOM_ASSETS: Record<string, string> = {
+  'broom-starter': 'heather-twig',
+  'broom-herald': 'herald-of-dawn',
+  'broom-common-ash': 'ash-spark',
+  'broom-common-reed': 'reed-wind',
+};
+
+export function broomAssetName(id?: string): string | undefined {
+  return id ? BROOM_ASSETS[id] : undefined;
+}
+
+export function broomAssetPath(id?: string): string | undefined {
+  const asset = broomAssetName(id);
+  return asset ? `/brooms/${asset}.png` : undefined;
+}
+
 export function WandArt({
   wand,
   size = 132,
@@ -547,10 +564,122 @@ export function ArtifactGlyphPaths({ item }: { item: ItemGlyphItem }) {
   );
 }
 
+function GrimoireEmblem({ glyph, accent, trim }: { glyph: string; accent: string; trim: string }): ReactNode {
+  switch (glyph) {
+    case 'book-herbs':
+      return (
+        <>
+          <path d="M16 31 Q21 22 32 14" fill="none" stroke={trim} strokeWidth="2" strokeLinecap="round" />
+          <path d="M21 25 Q15 23 15 17 Q21 18 23 23 Z" fill={trim} />
+          <path d="M25 21 Q27 14 33 13 Q32 19 27 22 Z" fill={trim} />
+          <path d="M28 16 Q31 12 35 12 Q34 15 31 17 Z" fill={trim} opacity="0.8" />
+        </>
+      );
+    case 'book-home':
+      return (
+        <>
+          <path d="M15 22 L24.5 14 L34 22" fill="none" stroke={trim} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="18" y="22" width="13" height="9.5" rx="1.5" fill={trim} fillOpacity="0.85" />
+          <rect x="22.5" y="25.5" width="4" height="6" rx="1" fill={accent} />
+          <path d="M29 15.5 V11 H32 V18.5" fill={trim} opacity="0.8" />
+          <path d="M17 33 H32" stroke={trim} strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+        </>
+      );
+    case 'book-potion':
+      return (
+        <>
+          <path d="M21 14 H28 V20 L33 30 Q33.5 33.5 29.5 33.5 H19.5 Q15.5 33.5 16 30 L21 20 Z" fill={trim} fillOpacity="0.9" />
+          <path d="M17.5 28 Q24.5 25 31 28 L32 30 Q32.5 32.5 29.5 32.5 H19.5 Q16.5 32.5 17 30 Z" fill={accent} opacity="0.75" />
+          <circle cx="22" cy="30" r="1.6" fill={trim} opacity="0.8" />
+          <circle cx="27" cy="27.5" r="1.3" fill={trim} opacity="0.8" />
+          <rect x="20" y="12" width="9" height="3" rx="1.5" fill={trim} />
+        </>
+      );
+    case 'book-bestiary':
+      return (
+        <>
+          <ellipse cx="24.5" cy="27" rx="6.8" ry="5.6" fill={trim} />
+          <ellipse cx="16.5" cy="21" rx="2.6" ry="3.6" fill={trim} transform="rotate(-20 16.5 21)" />
+          <ellipse cx="21" cy="16.5" rx="2.5" ry="3.6" fill={trim} transform="rotate(-6 21 16.5)" />
+          <ellipse cx="28" cy="16.5" rx="2.5" ry="3.6" fill={trim} transform="rotate(6 28 16.5)" />
+          <ellipse cx="32.5" cy="21" rx="2.6" ry="3.6" fill={trim} transform="rotate(20 32.5 21)" />
+        </>
+      );
+    case 'book-transform':
+      return (
+        <>
+          <path d="M16.5 22 A8 8 0 0 1 30 17.5" fill="none" stroke={trim} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M30.5 13.5 L30.5 18.5 L25.5 18.5" fill="none" stroke={trim} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M32.5 25 A8 8 0 0 1 19 29.5" fill="none" stroke={trim} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M18.5 33.5 L18.5 28.5 L23.5 28.5" fill="none" stroke={trim} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={fourPointStar(24.5, 23.5, 3.5)} fill={trim} />
+        </>
+      );
+    case 'book-stars':
+      return (
+        <>
+          <path d="M16.5 29 L21 21 L27 25 L31.5 16" fill="none" stroke={trim} strokeWidth="1.2" opacity="0.65" strokeDasharray="1.5 2.5" />
+          <path d={fourPointStar(16.5, 29, 3.2)} fill={trim} />
+          <path d={fourPointStar(21, 21, 3.8)} fill={trim} />
+          <path d={fourPointStar(27, 25, 3.2)} fill={trim} />
+          <path d={fourPointStar(31.5, 16, 4.4)} fill={trim} />
+        </>
+      );
+    case 'book-chronicle':
+      return (
+        <>
+          <path d="M24.5 15 C19.5 15 18 19 18 23.5 C18 27 16 28.5 14.5 30.5 H34.5 C33 28.5 31 27 31 23.5 C31 19 29.5 15 24.5 15 Z" fill={trim} />
+          <circle cx="24.5" cy="33" r="2.2" fill={trim} />
+          <path d="M24.5 11.5 V13" stroke={trim} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M17 13 L18.5 14.5 M32 13 L30.5 14.5" stroke={trim} strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M20 27.5 Q24.5 29.5 29 27.5" fill="none" stroke={accent} strokeWidth="1.2" opacity="0.6" />
+        </>
+      );
+    case 'book-tales':
+      return (
+        <>
+          <path d="M28.5 14.5 A9 9 0 1 0 29 31.5 A7.5 7.5 0 0 1 28.5 14.5 Z" fill={trim} />
+          <path d={fourPointStar(30.5, 18.5, 4)} fill={trim} />
+          <circle cx="19" cy="18" r="1.3" fill={trim} opacity="0.8" />
+        </>
+      );
+    case 'book-primer':
+    default:
+      return (
+        <>
+          <path d={fourPointStar(24.5, 22, 7)} fill={trim} />
+          <path d="M18 30 H31" stroke={trim} strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+        </>
+      );
+  }
+}
+
+function GrimoireGlyph({ item, className }: { item: ItemGlyphItem; className?: string }) {
+  const accent = item.color ?? 'currentColor';
+  const trim = item.trim ?? 'var(--tile-deep, #0b1026)';
+  const glyph = item.glyph ?? 'book-primer';
+  return (
+    <svg viewBox="0 0 48 48" className={cx('item-glyph', 'item-glyph--book', className)} aria-hidden="true">
+      <rect x="13" y="8" width="29" height="34" rx="3" fill={trim} />
+      <path d="M18 14 H37 M18 18 H37 M18 22 H33" stroke={accent} strokeOpacity="0.35" strokeWidth="1.2" strokeLinecap="round" />
+      <rect x="7.5" y="5" width="29" height="36" rx="4.5" fill={accent} />
+      <rect x="7.5" y="5" width="6" height="36" rx="3" fill="#000" fillOpacity="0.18" />
+      <rect x="16" y="9.5" width="17" height="27" rx="2.5" fill="none" stroke={trim} strokeOpacity="0.55" strokeWidth="1.2" />
+      <path d="M9 11 V35" stroke={trim} strokeOpacity="0.45" strokeWidth="1.1" strokeLinecap="round" />
+      <rect x="35" y="11" width="3" height="26" rx="1.5" fill="#fff" fillOpacity="0.18" />
+      <path d="M30 5 V13 L27.5 11.2 L25 13 V5 Z" fill={trim} />
+      <GrimoireEmblem glyph={glyph} accent={accent} trim={trim} />
+    </svg>
+  );
+}
+
 export function ItemGlyph({ item, className }: { item: ItemGlyphItem; className?: string }) {
   const accent = item.color ?? 'currentColor';
   const trim = item.trim ?? 'var(--tile-deep, #0b1026)';
   const variant = ((item.variant ?? 1) - 1) % 4;
+  if (item.type === 'grimoire') {
+    return <GrimoireGlyph item={item} className={className} />;
+  }
   if (item.type === 'wand') {
     return (
       <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
@@ -586,103 +715,140 @@ export function ItemGlyph({ item, className }: { item: ItemGlyphItem; className?
     );
   }
 
+  return (
+    <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
+      <PetGlyphPaths item={item} />
+    </svg>
+  );
+}
+
+/** Символ питомца в системе координат 48×48 (плитка, сцена и персонаж). */
+export function PetGlyphPaths({ item }: { item: ItemGlyphItem }) {
+  const accent = item.color ?? 'currentColor';
   const glyph = item.glyph ?? '';
   const bird = glyph === 'crane' || glyph === 'swallow' || glyph === 'sparrow' || glyph === 'owl' || glyph === 'phoenix' || glyph === 'griffin';
   if (glyph === 'phoenix') {
     return (
-      <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
+      <>
         <path d="M24 4 C27 10 31 12 36 14 C41 16 44 21 44 27 C40 25 36 25 32 27 C35 32 35 38 31 44 C30 38 27 35 24 34 C21 35 18 38 17 44 C13 38 13 32 16 27 C12 25 8 25 4 27 C4 21 7 16 12 14 C17 12 21 10 24 4 Z" fill="currentColor" />
         <path d="M24 18 C26 22 29 25 28 30 C27 34 25 35 24 35 C22 35 20 33 21 30 C22 26 23 22 24 18 Z" fill={accent} />
-      </svg>
+      </>
     );
   }
   if (bird) {
-    return (
-      <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
-        {glyph === 'owl' ? (
-          <>
-            <path d="M10 16 Q6 8 13 10 L18 14 Q24 10 30 14 L35 10 Q42 8 38 16 Q42 24 38 33 Q34 41 24 41 Q14 41 10 33 Q6 24 10 16 Z" fill="currentColor" />
-            <circle cx="18" cy="24" r="5" fill={accent} /><circle cx="30" cy="24" r="5" fill={accent} />
-            <circle cx="18" cy="24" r="2" fill="var(--tile-deep,#0b1026)" /><circle cx="30" cy="24" r="2" fill="var(--tile-deep,#0b1026)" />
-            <path d="M24 28 L21 33 H27 Z" fill={accent} />
-          </>
-        ) : (
-          <>
-            <path d="M24 22 Q14 6 3 12 Q12 18 16 26 Q7 26 2 34 Q14 30 24 30 Q34 30 46 34 Q41 26 32 26 Q36 18 45 12 Q34 6 24 22 Z" fill="currentColor" />
-            <ellipse cx="24" cy="28" rx="6" ry="10" fill={accent} />
-            <path d="M24 38 L20 46 M24 38 L28 46" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-          </>
-        )}
-      </svg>
+    return glyph === 'owl' ? (
+      <>
+        <path d="M10 16 Q6 8 13 10 L18 14 Q24 10 30 14 L35 10 Q42 8 38 16 Q42 24 38 33 Q34 41 24 41 Q14 41 10 33 Q6 24 10 16 Z" fill="currentColor" />
+        <circle cx="18" cy="24" r="5" fill={accent} /><circle cx="30" cy="24" r="5" fill={accent} />
+        <circle cx="18" cy="24" r="2" fill="var(--tile-deep,#0b1026)" /><circle cx="30" cy="24" r="2" fill="var(--tile-deep,#0b1026)" />
+        <path d="M24 28 L21 33 H27 Z" fill={accent} />
+      </>
+    ) : (
+      <>
+        <path d="M24 22 Q14 6 3 12 Q12 18 16 26 Q7 26 2 34 Q14 30 24 30 Q34 30 46 34 Q41 26 32 26 Q36 18 45 12 Q34 6 24 22 Z" fill="currentColor" />
+        <ellipse cx="24" cy="28" rx="6" ry="10" fill={accent} />
+        <path d="M24 38 L20 46 M24 38 L28 46" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </>
     );
   }
   if (glyph === 'fox' || glyph === 'griffin') {
     return (
-      <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
+      <>
         <path d="M6 10 L16 18 Q24 14 32 18 L42 10 L40 28 Q35 39 24 42 Q13 39 8 28 Z" fill="currentColor" />
         <path d="M13 9 L17 18 L9 17 Z M35 9 L31 18 L39 17 Z" fill={accent} />
         <circle cx="18" cy="27" r="2.2" fill="var(--tile-deep,#0b1026)" /><circle cx="30" cy="27" r="2.2" fill="var(--tile-deep,#0b1026)" />
         <path d="M24 31 L20 35 H28 Z" fill={accent} />
-      </svg>
+      </>
     );
   }
   if (glyph === 'salamander' || glyph === 'serpent' || glyph === 'dragon') {
     return (
-      <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
+      <>
         <path d="M8 35 C13 22 22 22 27 29 C32 36 38 33 37 22" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" />
         <circle cx="36" cy="17" r="7" fill="currentColor" />
         <circle cx="39" cy="15" r="1.6" fill="var(--tile-deep,#0b1026)" />
         <path d="M10 34 L3 41 M17 30 L13 40" stroke={accent} strokeWidth="3" strokeLinecap="round" />
         {glyph === 'dragon' && <path d="M27 27 Q38 8 44 18 Q36 20 37 31 Z" fill={accent} />}
-      </svg>
+      </>
     );
   }
   if (glyph === 'turtle') {
     return (
-      <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
+      <>
         <ellipse cx="15" cy="18" rx="5" ry="6" fill="currentColor" /><ellipse cx="33" cy="18" rx="5" ry="6" fill="currentColor" />
         <ellipse cx="24" cy="27" rx="15" ry="11" fill="currentColor" />
         <path d="M24 16 V38 M15 20 Q24 28 33 20 M13 29 Q24 24 35 29" fill="none" stroke={accent} strokeWidth="2" />
         <path d="M16 38 L12 44 M32 38 L36 44" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-      </svg>
+      </>
     );
   }
   if (glyph === 'frog') {
     return (
-      <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
+      <>
         <circle cx="15" cy="16" r="7" fill="currentColor" /><circle cx="33" cy="16" r="7" fill="currentColor" />
         <ellipse cx="24" cy="29" rx="16" ry="13" fill="currentColor" />
         <circle cx="15" cy="16" r="3" fill={accent} /><circle cx="33" cy="16" r="3" fill={accent} />
         <path d="M16 32 Q24 38 32 32" fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
+      </>
     );
   }
   if (glyph === 'seahorse') {
     return (
-      <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
+      <>
         <path d="M27 8 Q16 8 17 19 Q18 26 25 27 Q34 29 32 37 Q30 42 23 42 Q18 42 17 46" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" />
         <path d="M25 13 L14 9 M26 18 L14 20" stroke={accent} strokeWidth="3" strokeLinecap="round" />
         <circle cx="25" cy="13" r="1.7" fill="var(--tile-deep,#0b1026)" />
-      </svg>
+      </>
     );
   }
   if (glyph === 'moth') {
     return (
-      <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
+      <>
         <path d="M24 24 Q6 4 4 22 Q8 31 24 27 Z M24 24 Q42 4 44 22 Q40 31 24 27 Z" fill="currentColor" />
         <path d="M24 25 Q11 33 10 42 Q20 37 24 30 Z M24 25 Q37 33 38 42 Q28 37 24 30 Z" fill={accent} opacity="0.8" />
         <rect x="22.5" y="15" width="3" height="22" rx="1.5" fill={accent} />
         <path d="M23 16 Q19 9 15 8 M25 16 Q29 9 33 8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
+      </>
     );
   }
-  // Улитка/морской конёк/феникс — если глиф неизвестен, оставляем милую звезду-спутник.
+  if (glyph === 'spider') {
+    return (
+      <>
+        <path
+          d="M24 26 L9 16 M24 26 L6 23 M24 26 L7 34 M24 26 L13 41 M24 26 L39 16 M24 26 L42 23 M24 26 L41 34 M24 26 L35 41"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <ellipse cx="24" cy="29" rx="10" ry="11" fill="currentColor" />
+        <circle cx="24" cy="18" r="6.5" fill="currentColor" />
+        <path d={fourPointStar(24, 30, 5)} fill={accent} opacity="0.9" />
+        <circle cx="21.5" cy="17" r="1.3" fill={accent} />
+        <circle cx="26.5" cy="17" r="1.3" fill={accent} />
+        <path d="M18 34 Q24 38 30 34" stroke={accent} strokeWidth="1.4" fill="none" opacity="0.7" />
+      </>
+    );
+  }
+  if (glyph === 'ray') {
+    return (
+      <>
+        <path d="M24 10 Q29 16 44 22 Q38 29 28 28 Q25 35 22 46 Q21 36 20 28 Q10 29 4 22 Q19 16 24 10 Z" fill="currentColor" />
+        <path d="M24 14 V27 M14 24 Q24 21 34 24" fill="none" stroke={accent} strokeWidth="1.6" strokeLinecap="round" opacity="0.8" />
+        <circle cx="19" cy="17" r="1.5" fill={accent} />
+        <circle cx="29" cy="17" r="1.5" fill={accent} />
+        <path d={fourPointStar(39, 10, 4)} fill={accent} />
+        <path d={fourPointStar(8, 37, 3)} fill={accent} opacity="0.8" />
+      </>
+    );
+  }
+  // Если глиф неизвестен, оставляем милую звезду-спутник.
   return (
-    <svg viewBox="0 0 48 48" className={cx('item-glyph', className)} aria-hidden="true">
+    <>
       <path d={fourPointStar(24, 24, 15)} fill="currentColor" />
       <circle cx="38" cy="12" r="4" fill={accent} />
       <circle cx="11" cy="37" r="3" fill={accent} />
-    </svg>
+    </>
   );
 }
 
@@ -696,10 +862,13 @@ export function ItemTile({
   className?: string;
 }) {
   const wandAsset = item.type === 'wand' ? wandAssetPath(item.id) : undefined;
+  const broomAsset = item.type === 'broom' ? broomAssetPath(item.id) : undefined;
   return (
     <div className={cx('item-tile', `item-tile--${item.rarity}`, `item-tile--${size}`, className)}>
       {wandAsset ? (
         <img className="item-tile__wand" src={wandAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      ) : broomAsset ? (
+        <img className="item-tile__broom" src={broomAsset} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       ) : (
         <ItemGlyph item={item as ItemGlyphItem} />
       )}

@@ -16,7 +16,11 @@ export const ITEM_TYPE_LABELS: Record<ItemType, string> = {
   broom: 'Метла',
   pet: 'Питомец',
   artifact: 'Артефакт',
+  grimoire: 'Гримуар',
 };
+
+/** Порядок типов в коллекции и гардеробе. */
+export const ITEM_TYPE_ORDER: ItemType[] = ['broom', 'artifact', 'pet', 'grimoire', 'wand'];
 
 export const SLOT_LABELS: Record<EquipmentSlot, string> = {
   broom: 'Метла',

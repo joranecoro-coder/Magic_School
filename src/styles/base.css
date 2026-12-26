@@ -378,6 +378,14 @@ svg {
   border-radius: 50%;
 }
 
+.item-tile__broom {
+  display: block;
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+}
+
 .wand-art--asset {
   display: block;
   object-fit: contain;

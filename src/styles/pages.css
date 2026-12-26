@@ -1072,14 +1072,34 @@
 .collection-item {
   display: flex;
   min-width: 0;
+  width: 100%;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   padding: 7px 4px 8px;
   border: 1px solid var(--line);
   border-radius: 15px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  color: inherit;
+  font: inherit;
   text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.collection-item:hover {
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
+  transform: translateY(-1px);
+}
+
+.collection-item:active {
+  transform: scale(0.97);
+}
+
+.collection-item:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .collection-item .item-tile {
@@ -1088,7 +1108,16 @@
   border-radius: 14px;
 }
 
-.collection-item > span {
+.collection-item__rarity {
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.collection-item__name {
   display: -webkit-box;
   overflow: hidden;
   font-size: 9.5px;
@@ -1108,8 +1137,27 @@
   box-shadow: none;
 }
 
-.collection-item.is-locked > span {
+.collection-item.is-locked .collection-item__name,
+.collection-item.is-locked .collection-item__rarity {
   color: var(--faint);
+}
+
+.collection-summary__pill {
+  position: relative;
+  padding-left: 18px;
+}
+
+.collection-summary__pill::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--rarity, var(--gold));
+  box-shadow: 0 0 8px var(--rarity, var(--gold));
 }
 
 .collection-summary {
@@ -2114,6 +2162,70 @@
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink-soft);
+}
+
+/* Карточка предмета коллекции */
+.collection-modal {
+  max-width: 420px;
+}
+
+.collection-popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.collection-popup__art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, var(--loot-accent, #e8b86a) 26%, transparent), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(4, 8, 22, 0.4));
+}
+
+.collection-popup.is-locked .collection-popup__art .item-tile {
+  filter: grayscale(1) brightness(0.62) contrast(1.08);
+  box-shadow: none;
+}
+
+.collection-popup .display {
+  font-size: clamp(25px, 7.2vw, 33px);
+  line-height: 1.06;
+}
+
+.collection-popup__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.collection-popup__desc {
+  max-width: 40ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.collection-popup__flavor {
+  max-width: 40ch;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--gold-2);
+}
+
+.collection-popup__hint {
+  max-width: 40ch;
+  text-align: center;
 }
 
 /* --- Профиль --- */

@@ -3,8 +3,8 @@
 
 export type HouseSlug = 'vspolokh' | 'tumana' | 'zerkala' | 'korney';
 export type Rarity = 'common' | 'elite' | 'mythic';
-export type ItemType = 'wand' | 'broom' | 'pet' | 'artifact';
-/** Надеваемые слоты гардероба. Палочка одна на игрока и в слоты не входит. */
+export type ItemType = 'wand' | 'broom' | 'pet' | 'artifact' | 'grimoire';
+/** Надеваемые слоты гардероба. Палочка и гримуар в слоты не входят. */
 export type EquipmentSlot = 'broom' | 'pet' | 'artifact';
 export type Stage = 'letter' | 'wand_test' | 'wand_result' | 'character' | 'sorting_test' | 'sorting_result' | 'ready';
 

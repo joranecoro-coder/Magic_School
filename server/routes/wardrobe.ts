@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { RARITY_META, RARITY_ORDER, SLOT_ORDER } from '../../shared/constants';
+import { ITEM_TYPE_ORDER, RARITY_META, RARITY_ORDER } from '../../shared/constants';
 import type {
   ChestCooldownState,
   CollectionItemView,
@@ -23,6 +23,7 @@ import { transaction } from '../db';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../errors';
 import {
   equippedCoefficientHundredths,
+  isEquipmentSlot,
   readEquipment,
   resolveEquipped,
   setEquipmentSlot,
@@ -67,13 +68,13 @@ type OpenChestBody = z.infer<typeof openChestSchema>;
 function sortItems(a: Item, b: Item): number {
   const rarityDiff = RARITY_META[a.rarity].order - RARITY_META[b.rarity].order;
   if (rarityDiff !== 0) return rarityDiff;
-  const typeDiff = SLOT_ORDER.indexOf(a.type as EquipmentSlot) - SLOT_ORDER.indexOf(b.type as EquipmentSlot);
+  const typeDiff = ITEM_TYPE_ORDER.indexOf(a.type) - ITEM_TYPE_ORDER.indexOf(b.type);
   if (typeDiff !== 0) return typeDiff;
   return a.name.localeCompare(b.name, 'ru');
 }
 
 function toWardrobeItem(item: Item, equipment: Record<EquipmentSlot, string | null>): WardrobeItem {
-  return { item, quantity: 1, equipped: equipment[item.type as EquipmentSlot] === item.id };
+  return { item, quantity: 1, equipped: isEquipmentSlot(item.type) && equipment[item.type] === item.id };
 }
 
 function toUnopenedChest(ctx: AppContext, row: ChestRow): UnopenedChest | null {
@@ -360,8 +361,9 @@ function openChestForPlayer(ctx: AppContext, playerId: number, body: OpenChestBo
     }
 
     player = getPlayerById(ctx.db, playerId) ?? player;
-    const current = resolveEquipped(ctx.content, ctx.db, playerId)[item.type as EquipmentSlot];
-    const isUpgrade = !current || (current.id !== item.id && RARITY_META[item.rarity].order > RARITY_META[current.rarity].order);
+    const slot = isEquipmentSlot(item.type) ? item.type : null;
+    const current = slot ? resolveEquipped(ctx.content, ctx.db, playerId)[slot] : null;
+    const isUpgrade = slot !== null && (!current || (current.id !== item.id && RARITY_META[item.rarity].order > RARITY_META[current.rarity].order));
 
     return {
       chest: { id: chestRowId, chestId: chest.id, name: chest.name },

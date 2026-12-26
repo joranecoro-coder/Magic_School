@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Character as CharacterModel, EquipmentSlot, House, Item } from '@shared/types';
-import { ArtifactGlyphPaths, wandAssetPath } from './Art';
+import { ArtifactGlyphPaths, broomAssetPath, PetGlyphPaths, wandAssetPath } from './Art';
 import { cx } from './Ui';
 
 /**
@@ -57,6 +57,7 @@ export function CharacterVisual(props: CharacterProps) {
       const portraitBase = houseSlug ? `/students/${houseSlug}/${character.portrait}` : `/students/${character.portrait}`;
       const artifact = equipped?.artifact ?? null;
       const broom = equipped?.broom ?? null;
+      const broomPath = broom ? broomAssetPath(broom.id) : undefined;
       const pet = equipped?.pet ?? null;
       return (
         <span
@@ -70,9 +71,20 @@ export function CharacterVisual(props: CharacterProps) {
           style={{ width, height }}
         >
           {showEquipment && broom && (
-            <svg className="student-portrait__broom" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
-              <PortraitBroom broom={broom} />
-            </svg>
+            broomPath ? (
+              <img
+                className="student-portrait__broom student-portrait__broom--asset"
+                src={broomPath}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <svg className="student-portrait__broom" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+                <PortraitBroom broom={broom} />
+              </svg>
+            )
           )}
           <img
             src={`${portraitBase}.webp`}
@@ -108,6 +120,7 @@ export function CharacterVisual(props: CharacterProps) {
     const wandPath = wandAssetPath(props.wandId);
     const artifact = equipped?.artifact ?? null;
     const broom = equipped?.broom ?? null;
+    const broomPath = broom ? broomAssetPath(broom.id) : undefined;
     const pet = equipped?.pet ?? null;
     return (
       <span
@@ -119,11 +132,21 @@ export function CharacterVisual(props: CharacterProps) {
         )}
         style={{ width: size, height }}
       >
-        {broom && (
-          <svg className="student-portrait__broom" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
-            <PortraitBroom broom={broom} />
-          </svg>
-        )}
+        {broom &&
+          (broomPath ? (
+            <img
+              className="student-portrait__broom student-portrait__broom--asset"
+              src={broomPath}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <svg className="student-portrait__broom" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+              <PortraitBroom broom={broom} />
+            </svg>
+          ))}
         <img
           src={`/students/${character.portrait}.webp`}
           width={size}
@@ -564,47 +587,24 @@ function PetArt({ pet, uid, animated }: { pet: Item; uid: string; animated: bool
   const color = pet.color ?? '#f4e6c8';
   const className = animated ? 'char__pet' : undefined;
 
-  if (pet.id === 'pet-fire-salamander') {
+  if (pet.id === 'pet-phoenix') {
     return (
-      <g className={className} transform="translate(268 82) scale(0.9)">
-        <circle cx="8" cy="8" r="26" fill={`url(#pet-glow-${uid})`} />
-        <ellipse cx="6" cy="12" rx="17" ry="9" fill={color} />
-        <path d="M-8 10 Q-24 4 -30 -6 Q-18 -2 -12 2 Q-20 -8 -16 -16 Q-8 -6 -4 2 Z" fill={color} opacity="0.9" />
-        <circle cx="17" cy="7" r="8" fill={color} />
-        <circle cx="20" cy="5" r="1.6" fill="#3a1d10" />
-        <path d="M-2 20 L4 24 M8 20 L12 25" stroke="#3a1d10" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-      </g>
-    );
-  }
-
-  const isPhoenix = pet.id === 'pet-phoenix';
-  const isSwallow = pet.id === 'pet-glass-swallow';
-  const isLunar = pet.id === 'pet-lunar-crane';
-
-  return (
-    <g className={className} transform={isPhoenix ? 'translate(280 82) scale(0.92)' : 'translate(276 88) scale(0.9)'}>
-      <circle cx="0" cy="0" r={isPhoenix ? 46 : 34} fill={`url(#pet-glow-${uid})`} />
-      {isPhoenix ? (
+      <g className={className} transform="translate(280 82) scale(0.92)" style={{ color }}>
+        <circle cx="0" cy="0" r="46" fill={`url(#pet-glow-${uid})`} />
         <g fill={color}>
           <path d="M0 -28 C4 -16 14 -12 26 -8 C36 -4 42 6 42 18 C32 14 24 14 16 18 C22 28 22 38 14 48 C12 36 6 30 0 28 C-6 30 -12 36 -14 48 C-22 38 -22 28 -16 18 C-24 14 -32 14 -42 18 C-42 6 -36 -4 -26 -8 C-14 -12 -4 -16 0 -28 Z" />
           <path d="M0 -10 C4 0 10 6 8 16 C6 24 2 26 0 26 C-2 26 -6 24 -8 16 C-10 6 -4 0 0 -10 Z" fill="#fff3dc" opacity="0.6" />
         </g>
-      ) : isSwallow ? (
-        <g fill={color} opacity="0.85">
-          <path d="M0 4 Q-18 -14 -38 -6 Q-20 2 -14 10 Q-26 12 -34 22 Q-14 18 0 12 Q14 18 34 22 Q26 12 14 10 Q20 2 38 -6 Q18 -14 0 4 Z" />
-          <circle cx="0" cy="8" r="7" />
-          <path d="M-6 12 L-14 22 M6 12 L14 22" stroke={color} strokeWidth="2.4" strokeLinecap="round" />
-        </g>
-      ) : (
-        <g fill={color}>
-          <path d="M-2 0 L14 -26 L20 4 Z" />
-          <path d="M-2 0 L-22 -14 L-8 6 Z" />
-          <path d="M-16 6 L20 4 L10 24 L-6 20 Z" />
-          <path d="M20 4 L34 -4 L28 8 L34 14 L18 12 Z" />
-          <path d="M-2 0 L20 4 M-2 0 L-6 20" fill="none" stroke="#7a5a2e" strokeOpacity="0.4" strokeWidth="1.4" />
-          {isLunar && <path d={star(30, -18, 6)} fill="#fff6e2" opacity="0.9" />}
-        </g>
-      )}
+      </g>
+    );
+  }
+
+  return (
+    <g className={className} transform="translate(274 92) scale(1.3)" style={{ color }}>
+      <circle cx="0" cy="0" r="36" fill={`url(#pet-glow-${uid})`} />
+      <g transform="translate(-24 -24)">
+        <PetGlyphPaths item={pet} />
+      </g>
     </g>
   );
 }

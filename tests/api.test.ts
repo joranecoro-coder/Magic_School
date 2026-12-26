@@ -218,9 +218,9 @@ describe('API: новая система сундуков, коллекции и
     expect(collection.body.items).toHaveLength(36);
     expect(collection.body.items.every((item) => item.is_unlocked === false)).toBe(true);
     expect(collection.body.progress).toEqual({
-      common: { unlocked: 0, total: 12 },
+      common: { unlocked: 0, total: 16 },
       elite: { unlocked: 0, total: 12 },
-      mythic: { unlocked: 0, total: 12 },
+      mythic: { unlocked: 0, total: 8 },
     });
     expect(collection.body.multiplier).toBe(1);
 
@@ -314,6 +314,39 @@ describe('API: новая система сундуков, коллекции и
     expect(collection.body.progress.mythic.unlocked).toBe(1);
     expect(collection.body.items.find((item) => item.id === 'broom-azure')?.is_unlocked).toBe(true);
     expect(collection.body.items.find((item) => item.id === 'broom-jade')?.is_unlocked).toBe(false);
+  });
+
+  it('гримуары: открываются из сундуков, остаются в коллекции и не надеваются в слоты', async () => {
+    const t = await makeApp();
+    const ready = await completeOnboarding(t);
+    t.ctx.db.prepare('UPDATE players SET dust = 100000 WHERE id = ?').run(ready.player.id);
+
+    // 0.78: редкость common (вес 4080 из 4800), среди 16 обычных предметов — индекс 12, гримуар-букварь.
+    t.setRng(0.78);
+    const opened = await t.post<OpenChestResponse>('/api/chest/open', { chestId: 'travel', method: 'dust' });
+    expect(opened.status).toBe(200);
+    expect(opened.body.item.type).toBe('grimoire');
+    expect(opened.body.item.id).toBe('grimoire-primer');
+    expect(opened.body.is_duplicate).toBe(false);
+    expect(opened.body.is_upgrade).toBe(false);
+
+    const collection = await t.get<CollectionResponse>('/api/wardrobe/collection');
+    expect(collection.body.items.find((item) => item.id === 'grimoire-primer')?.is_unlocked).toBe(true);
+    expect(collection.body.progress.common.unlocked).toBe(1);
+
+    const wardrobe = await t.get<WardrobeResponse>('/api/wardrobe');
+    const entry = wardrobe.body.inventory.find((row) => row.item.id === 'grimoire-primer');
+    expect(entry?.equipped).toBe(false);
+    expect(entry?.item.type).toBe('grimoire');
+
+    for (const slot of ['broom', 'artifact', 'pet']) {
+      const equip = await t.post<{ error: { code: string } }>('/api/wardrobe/equip', {
+        slot,
+        itemId: 'grimoire-primer',
+      });
+      expect(equip.status).toBe(400);
+      expect(equip.body.error.code).toBe('SLOT_MISMATCH');
+    }
   });
 
   it('дубликаты: common +50, elite +120, mythic +300; шансы и гарантия «Звёздного»', async () => {

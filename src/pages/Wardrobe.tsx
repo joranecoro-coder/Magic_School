@@ -4,9 +4,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpen, Gift, Info, Sparkles, Star } from 'lucide-react';
 import type {
   BuyChestResponse,
+  CollectionItemView,
   CollectionResponse,
   EquipmentSlot,
   Item,
+  ItemType,
   OpenChestResponse,
   PaymentStatusResponse,
   Rarity,
@@ -18,7 +20,7 @@ import { api, ApiError, errorMessage } from '../lib/api';
 import { formatDateTime, formatPercent, formatPoints } from '../lib/format';
 import { queryKeys, useInvalidate, useMe } from '../lib/queries';
 import { haptic, isTelegramEnvironment, openInvoice } from '../lib/telegram';
-import { ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemGlyph, ItemTile, WandArt } from '../components/Art';
+import { broomAssetPath, ChestArt, chestAssetPath, GameCrest, HouseCrest, ItemGlyph, ItemTile, WandArt } from '../components/Art';
 import { CharacterVisual } from '../components/Character';
 import { ShareCardButton } from '../components/ShareCard';
 import { ResetCountdown } from '../components/Countdown';
@@ -32,6 +34,19 @@ const RARITY_SECTION_LABELS: Record<Rarity, string> = {
   elite: 'Элитные',
   mythic: 'Мифические',
 };
+
+const COLLECTION_TYPES = ['broom', 'artifact', 'pet', 'grimoire'] as const;
+
+const COLLECTION_TYPE_TITLES: Record<(typeof COLLECTION_TYPES)[number], string> = {
+  broom: 'Мётлы',
+  artifact: 'Артефакты',
+  pet: 'Питомцы',
+  grimoire: 'Гримуары',
+};
+
+function isEquippableType(type: ItemType): type is EquipmentSlot {
+  return type === 'broom' || type === 'artifact' || type === 'pet';
+}
 
 function bonusLabel(rarity: Rarity): string {
   return `+${RARITY_META[rarity].bonus.toFixed(2)}`;
@@ -91,6 +106,7 @@ export function WardrobePage() {
   };
   const [pickerSlot, setPickerSlot] = useState<EquipmentSlot | null>(null);
   const [wandOpen, setWandOpen] = useState(false);
+  const [detailItem, setDetailItem] = useState<CollectionItemView | null>(null);
   const [reveal, setReveal] = useState<OpenChestResponse | null>(null);
   const [revealNonce, setRevealNonce] = useState(0);
   const [equipBusy, setEquipBusy] = useState<string | null>(null);
@@ -270,7 +286,7 @@ export function WardrobePage() {
           {section === 'chests'
             ? 'Три сундука: открывай за Магическую пыль, Telegram Stars или бесплатно за друзей.'
             : section === 'collection'
-              ? 'Все 36 предметов. Открытые сверкают цветом, закрытые ждут своей очереди.'
+              ? 'Все 36 предметов: 4 типа — мётлы, артефакты, питомцы и гримуары. В каждом по 4 обычных, 3 элитных и 2 мифических. Нажми на предмет, чтобы открыть карточку.'
               : 'Используй открытые метлу, артефакт и питомца. Множитель очков растёт от каждого предмета в образе.'}
         </p>
       </div>
@@ -343,7 +359,13 @@ export function WardrobePage() {
                 <HouseCrest size={150} className="char-stage__char" />
               )}
               {equipped.broom && (
-                <div className="wardrobe-prop wardrobe-prop--broom" aria-hidden="true">
+                <div
+                  className={cx(
+                    'wardrobe-prop wardrobe-prop--broom',
+                    broomAssetPath(equipped.broom.id) && 'wardrobe-prop--broom-art',
+                  )}
+                  aria-hidden="true"
+                >
                   <SceneBroom broom={equipped.broom} />
                 </div>
               )}
@@ -404,23 +426,47 @@ export function WardrobePage() {
 
       {section === 'collection' && (
         <div className="collection-sections">
-          {RARITY_ORDER.map((rarity) => {
-            const items = collection.items.filter((item) => item.rarity === rarity);
-            const progress = collection.progress[rarity];
+          <div className="collection-summary" aria-label="Прогресс по редкости">
+            {RARITY_ORDER.map((rarity) => {
+              const progress = collection.progress[rarity];
+              return (
+                <span
+                  key={rarity}
+                  className="pill collection-summary__pill"
+                  style={vars({ '--rarity': RARITY_META[rarity].color })}
+                >
+                  {RARITY_SECTION_LABELS[rarity]} · {progress.unlocked}/{progress.total}
+                </span>
+              );
+            })}
+          </div>
+          {COLLECTION_TYPES.map((type) => {
+            const items = collection.items.filter((item) => item.type === type);
+            const unlocked = items.filter((item) => item.is_unlocked).length;
             return (
-              <section key={rarity} className="collection-section" aria-label={RARITY_SECTION_LABELS[rarity]}>
+              <section key={type} className="collection-section" aria-label={COLLECTION_TYPE_TITLES[type]}>
                 <div className="collection-section__head">
-                  <h2>{RARITY_SECTION_LABELS[rarity]}</h2>
+                  <h2>{COLLECTION_TYPE_TITLES[type]}</h2>
                   <span className="pill">
-                    {progress.unlocked} / {progress.total}
+                    {unlocked} / {items.length}
                   </span>
                 </div>
                 <div className="collection-grid">
                   {items.map((item) => (
-                    <div key={item.id} className={cx('collection-item', !item.is_unlocked && 'is-locked')}>
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={cx('collection-item', !item.is_unlocked && 'is-locked')}
+                      onClick={() => {
+                        haptic('select');
+                        setDetailItem(item);
+                      }}
+                      aria-label={`${item.name} — ${RARITY_META[item.rarity].label.toLowerCase()}, ${ITEM_TYPE_LABELS[item.type].toLowerCase()}, ${item.is_unlocked ? 'открыт' : 'закрыт'}. Открыть карточку`}
+                    >
                       <ItemTile item={item} size="md" />
-                      <span>{item.name}</span>
-                    </div>
+                      <span className="collection-item__rarity">{RARITY_META[item.rarity].label}</span>
+                      <span className="collection-item__name">{item.name}</span>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -654,6 +700,51 @@ export function WardrobePage() {
         </div>
       </Modal>
 
+      {/* Карточка предмета коллекции: крупный арт, тип, редкость, описание и статус */}
+      <Modal
+        open={detailItem !== null}
+        onClose={() => setDetailItem(null)}
+        labelledBy="collection-popup-title"
+        className="collection-modal"
+      >
+        {detailItem && (
+          <div
+            className={cx('collection-popup', !detailItem.is_unlocked && 'is-locked')}
+            style={vars({ '--loot-accent': detailItem.color ?? accent })}
+          >
+            <span className="eyebrow">
+              {detailItem.is_unlocked ? 'Открытый предмет' : 'Пока не открыт'}
+            </span>
+            <div className="collection-popup__art">
+              <ItemTile item={detailItem} size="xl" />
+            </div>
+            <h2 id="collection-popup-title" className="display">{detailItem.name}</h2>
+            <div className="collection-popup__chips">
+              <RarityChip rarity={detailItem.rarity} />
+              <span className="pill">{ITEM_TYPE_LABELS[detailItem.type]}</span>
+              {isEquippableType(detailItem.type) && (
+                <span className="pill">{bonusLabel(detailItem.rarity)} к множителю</span>
+              )}
+              <span className={cx('pill', detailItem.is_unlocked && 'pill--accent')}>
+                {detailItem.is_unlocked ? 'В коллекции' : 'Закрыт'}
+              </span>
+            </div>
+            <p className="collection-popup__desc">{detailItem.description}</p>
+            <p className="collection-popup__flavor">«{detailItem.flavor}»</p>
+            <p className="card-note collection-popup__hint">
+              {detailItem.type === 'grimoire'
+                ? detailItem.is_unlocked
+                  ? 'Гримуары хранятся в вечной коллекции и не занимают слот образа.'
+                  : 'Гримуар можно открыть из сундука — он останется в коллекции навсегда и не займёт слот образа.'
+                : detailItem.is_unlocked
+                  ? 'Открытый предмет можно надеть в гардеробе — он останется в коллекции навсегда.'
+                  : 'Открой предмет из сундука — он останется в коллекции навсегда.'}
+            </p>
+            <Button full onClick={() => setDetailItem(null)}>Закрыть</Button>
+          </div>
+        )}
+      </Modal>
+
       {/* Карточка находки: только предмет, без персонажа */}
       <Modal open={Boolean(reveal)} onClose={() => setReveal(null)} labelledBy="reveal-title" className="reveal-modal">
         {reveal && (() => {
@@ -797,6 +888,10 @@ export function WardrobePage() {
 }
 
 function SceneBroom({ broom }: { broom: Item }) {
+  const assetPath = broomAssetPath(broom.id);
+  if (assetPath) {
+    return <img className="scene-broom-art" src={assetPath} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
+  }
   const wood = broom.color ?? '#9A6A3E';
   const trim = broom.trim ?? '#D9C7A3';
   return (

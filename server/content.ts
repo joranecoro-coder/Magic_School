@@ -87,7 +87,7 @@ const wandSchema = z.object({
 const itemSchema = z.object({
   id: z.string().min(2),
   name: z.string().min(2),
-  type: z.enum(['broom', 'pet', 'artifact']),
+  type: z.enum(['broom', 'pet', 'artifact', 'grimoire']),
   rarity: z.enum(['common', 'elite', 'mythic']),
   lootable: z.boolean(),
   houseSlug: z.enum(HOUSE_SLUGS).optional(),
@@ -342,15 +342,18 @@ export function loadContent(explicitDir?: string): AppContent {
   for (const item of items) {
     if (!item.color) issues.push(`items.json: у «${item.id}» не указан color`);
   }
-  const itemTypes = ['broom', 'pet', 'artifact'] as const;
+  const itemTypes = ['broom', 'artifact', 'pet', 'grimoire'] as const;
+  const rarityCounts = { common: 4, elite: 3, mythic: 2 } as const;
   const rarities = ['common', 'elite', 'mythic'] as const;
   for (const type of itemTypes) {
     for (const rarity of rarities) {
       const count = items.filter((item) => item.type === type && item.rarity === rarity).length;
-      if (count !== 4) issues.push(`items.json: для ${type}/${rarity} должно быть 4 варианта, сейчас ${count}`);
+      if (count !== rarityCounts[rarity]) {
+        issues.push(`items.json: для ${type}/${rarity} должно быть ${rarityCounts[rarity]} варианта, сейчас ${count}`);
+      }
     }
   }
-  if (items.length !== 36) issues.push(`items.json: должно быть 36 предметов (3 слота × 3 редкости × 4), сейчас ${items.length}`);
+  if (items.length !== 36) issues.push(`items.json: должно быть 36 предметов (4 типа × (4 обычных + 3 элитных + 2 мифических)), сейчас ${items.length}`);
   for (const chest of chests) {
     if (chest.pity) {
       const hasRarity = chest.entries.some((entry) => itemById.get(entry.itemId)?.rarity === chest.pity!.rarity);
