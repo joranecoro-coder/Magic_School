@@ -205,7 +205,7 @@
   },
   {
     "id": "artifact-mythic-eye",
-    "name": "Камень жизни",
+    "name": "Камень нового вздоха",
     "type": "artifact",
     "rarity": "mythic",
     "lootable": true,
@@ -213,7 +213,7 @@
     "trim": "#8EE7FF",
     "glyph": "eye",
     "variant": 3,
-    "flavor": "Дар смерти, который не решились забрать обратно."
+    "flavor": "Дар смерти — один вдох сверх положенного."
   },
   {
     "id": "pet-paper-crane",
